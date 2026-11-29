@@ -20,10 +20,6 @@
     <display-name>Nov 30 | Los Angeles Lakers vs Memphis Grizzlies</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/83aaa97845449755481889c3826c1413-thumbnail.jpg" />
   </channel>
-  <channel id="Miami Heat vs Cleveland Cavaliers">
-    <display-name>Nov 30 | Miami Heat vs Cleveland Cavaliers</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="New Orleans Pelicans vs Portland Trail Blazers">
     <display-name>Nov 30 | New Orleans Pelicans vs Portland Trail Blazers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/b44fcf923812794460f23ec64270882e-thumbnail.jpg" />
@@ -59,11 +55,6 @@
   <programme start="20261130050000 +0800" stop="20261130080000 +0800" channel="Los Angeles Lakers vs Memphis Grizzlies">
     <title>Nov 30 | Los Angeles Lakers vs Memphis Grizzlies</title>
     <desc>Live stream: Los Angeles Lakers vs Memphis Grizzlies</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261130043000 +0800" stop="20261130073000 +0800" channel="Miami Heat vs Cleveland Cavaliers">
-    <title>Nov 30 | Miami Heat vs Cleveland Cavaliers</title>
-    <desc>Live stream: Miami Heat vs Cleveland Cavaliers</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="New Orleans Pelicans vs Portland Trail Blazers">
