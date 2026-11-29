@@ -1,12 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Philadelphia 76ers vs Houston Rockets">
-    <display-name>Nov 29 | Philadelphia 76ers vs Houston Rockets</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <programme start="20261129093000 +0800" stop="20261129123000 +0800" channel="Philadelphia 76ers vs Houston Rockets">
-    <title>Nov 29 | Philadelphia 76ers vs Houston Rockets</title>
-    <desc>Live stream: Philadelphia 76ers vs Houston Rockets</desc>
-    <category>NBA</category>
-  </programme>
 </tv>
