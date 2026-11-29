@@ -1,3 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="Boston Celtics vs San Antonio Spurs">
+    <display-name>Nov 30 | Boston Celtics vs San Antonio Spurs</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/d6d8d669397891478cf14725c21de54d-thumbnail.jpg" />
+  </channel>
+  <channel id="Los Angeles Lakers vs Memphis Grizzlies">
+    <display-name>Nov 30 | Los Angeles Lakers vs Memphis Grizzlies</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/83aaa97845449755481889c3826c1413-thumbnail.jpg" />
+  </channel>
+  <channel id="Miami Heat vs Cleveland Cavaliers">
+    <display-name>Nov 30 | Miami Heat vs Cleveland Cavaliers</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/4a56361ce0e0de05042b64a58a980b89-thumbnail.jpg" />
+  </channel>
+  <channel id="Orlando Magic vs Detroit Pistons">
+    <display-name>Nov 30 | Orlando Magic vs Detroit Pistons</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/5a1989b847f4d7a9161e93d7d94c2e6c-thumbnail.jpg" />
+  </channel>
+  <channel id="Phoenix Suns vs Utah Jazz">
+    <display-name>Nov 30 | Phoenix Suns vs Utah Jazz</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/e2030521e5976b30f09613cf0150a2ef-thumbnail.jpg" />
+  </channel>
+  <channel id="WWE Survivor Series">
+    <display-name>WWE Survivor Series</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
+  </channel>
+  <programme start="20261130050000 +0800" stop="20261130080000 +0800" channel="Boston Celtics vs San Antonio Spurs">
+    <title>Nov 30 | Boston Celtics vs San Antonio Spurs</title>
+    <desc>Live stream: Boston Celtics vs San Antonio Spurs</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261130050000 +0800" stop="20261130080000 +0800" channel="Los Angeles Lakers vs Memphis Grizzlies">
+    <title>Nov 30 | Los Angeles Lakers vs Memphis Grizzlies</title>
+    <desc>Live stream: Los Angeles Lakers vs Memphis Grizzlies</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261130043000 +0800" stop="20261130073000 +0800" channel="Miami Heat vs Cleveland Cavaliers">
+    <title>Nov 30 | Miami Heat vs Cleveland Cavaliers</title>
+    <desc>Live stream: Miami Heat vs Cleveland Cavaliers</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Orlando Magic vs Detroit Pistons">
+    <title>Nov 30 | Orlando Magic vs Detroit Pistons</title>
+    <desc>Live stream: Orlando Magic vs Detroit Pistons</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261130060000 +0800" stop="20261130090000 +0800" channel="Phoenix Suns vs Utah Jazz">
+    <title>Nov 30 | Phoenix Suns vs Utah Jazz</title>
+    <desc>Live stream: Phoenix Suns vs Utah Jazz</desc>
+    <category>NBA</category>
+  </programme>
 </tv>
