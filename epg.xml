@@ -24,6 +24,10 @@
     <display-name>Nov 30 | Miami Heat vs Cleveland Cavaliers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/4a56361ce0e0de05042b64a58a980b89-thumbnail.jpg" />
   </channel>
+  <channel id="New Orleans Pelicans vs Portland Trail Blazers">
+    <display-name>Nov 30 | New Orleans Pelicans vs Portland Trail Blazers</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/b44fcf923812794460f23ec64270882e-thumbnail.jpg" />
+  </channel>
   <channel id="Orlando Magic vs Detroit Pistons">
     <display-name>Nov 30 | Orlando Magic vs Detroit Pistons</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/5a1989b847f4d7a9161e93d7d94c2e6c-thumbnail.jpg" />
@@ -60,6 +64,11 @@
   <programme start="20261130043000 +0800" stop="20261130073000 +0800" channel="Miami Heat vs Cleveland Cavaliers">
     <title>Nov 30 | Miami Heat vs Cleveland Cavaliers</title>
     <desc>Live stream: Miami Heat vs Cleveland Cavaliers</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="New Orleans Pelicans vs Portland Trail Blazers">
+    <title>Nov 30 | New Orleans Pelicans vs Portland Trail Blazers</title>
+    <desc>Live stream: New Orleans Pelicans vs Portland Trail Blazers</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Orlando Magic vs Detroit Pistons">
