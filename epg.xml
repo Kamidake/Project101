@@ -1,16 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="Atlanta Hawks vs New York Knicks">
+    <display-name>Nov 30 | Atlanta Hawks vs New York Knicks</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/35cb7ccd2d6f6a4e50afc63579f4f923-thumbnail.jpg" />
+  </channel>
   <channel id="Boston Celtics vs San Antonio Spurs">
     <display-name>Nov 30 | Boston Celtics vs San Antonio Spurs</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/d6d8d669397891478cf14725c21de54d-thumbnail.jpg" />
+  </channel>
+  <channel id="Denver Nuggets vs Toronto Raptors">
+    <display-name>Nov 30 | Denver Nuggets vs Toronto Raptors</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/ec36f5f2255e910a778045fdf9453d5d-thumbnail.jpg" />
+  </channel>
+  <channel id="Los Angeles Clippers vs Golden State Warriors">
+    <display-name>Nov 30 | Los Angeles Clippers vs Golden State Warriors</display-name>
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Miami Heat vs Cleveland Cavaliers">
     <display-name>Nov 30 | Miami Heat vs Cleveland Cavaliers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/4a56361ce0e0de05042b64a58a980b89-thumbnail.jpg" />
   </channel>
+  <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Atlanta Hawks vs New York Knicks">
+    <title>Nov 30 | Atlanta Hawks vs New York Knicks</title>
+    <desc>Live stream: Atlanta Hawks vs New York Knicks</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261130050000 +0800" stop="20261130080000 +0800" channel="Boston Celtics vs San Antonio Spurs">
     <title>Nov 30 | Boston Celtics vs San Antonio Spurs</title>
     <desc>Live stream: Boston Celtics vs San Antonio Spurs</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Denver Nuggets vs Toronto Raptors">
+    <title>Nov 30 | Denver Nuggets vs Toronto Raptors</title>
+    <desc>Live stream: Denver Nuggets vs Toronto Raptors</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261130093000 +0800" stop="20261130123000 +0800" channel="Los Angeles Clippers vs Golden State Warriors">
+    <title>Nov 30 | Los Angeles Clippers vs Golden State Warriors</title>
+    <desc>Live stream: Los Angeles Clippers vs Golden State Warriors</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261130043000 +0800" stop="20261130073000 +0800" channel="Miami Heat vs Cleveland Cavaliers">

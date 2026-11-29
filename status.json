@@ -1,18 +1,18 @@
 {
-  "updated_utc": "2026-11-29T20:32:33.521164+00:00",
-  "pages": 55,
-  "candidate_urls": 59,
-  "live_urls": 2,
-  "unavailable_urls": 24,
+  "updated_utc": "2026-11-29T20:47:33.326999+00:00",
+  "pages": 54,
+  "candidate_urls": 58,
+  "live_urls": 5,
+  "unavailable_urls": 21,
   "unsupported_pages": [],
   "errors": [],
-  "event_groups": 2,
-  "event_posters": 2,
+  "event_groups": 5,
+  "event_posters": 5,
   "roxie_source": "https://roxiestreams.info/",
   "roxie_attempts": [
     {
       "base": "https://roxiestreams.info/",
-      "pages": 55,
+      "pages": 54,
       "errors": []
     }
   ]
