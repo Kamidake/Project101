@@ -24,6 +24,10 @@
     <display-name>Nov 30 | Miami Heat vs Cleveland Cavaliers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/4a56361ce0e0de05042b64a58a980b89-thumbnail.jpg" />
   </channel>
+  <channel id="Phoenix Suns vs Utah Jazz">
+    <display-name>Nov 30 | Phoenix Suns vs Utah Jazz</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/e2030521e5976b30f09613cf0150a2ef-thumbnail.jpg" />
+  </channel>
   <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Atlanta Hawks vs New York Knicks">
     <title>Nov 30 | Atlanta Hawks vs New York Knicks</title>
     <desc>Live stream: Atlanta Hawks vs New York Knicks</desc>
@@ -52,6 +56,11 @@
   <programme start="20261130043000 +0800" stop="20261130073000 +0800" channel="Miami Heat vs Cleveland Cavaliers">
     <title>Nov 30 | Miami Heat vs Cleveland Cavaliers</title>
     <desc>Live stream: Miami Heat vs Cleveland Cavaliers</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261130060000 +0800" stop="20261130090000 +0800" channel="Phoenix Suns vs Utah Jazz">
+    <title>Nov 30 | Phoenix Suns vs Utah Jazz</title>
+    <desc>Live stream: Phoenix Suns vs Utah Jazz</desc>
     <category>NBA</category>
   </programme>
 </tv>
