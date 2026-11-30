@@ -20,10 +20,6 @@
     <display-name>Nov 30 | Orlando Magic vs Detroit Pistons</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/5a1989b847f4d7a9161e93d7d94c2e6c-thumbnail.jpg" />
   </channel>
-  <channel id="Phoenix Suns vs Utah Jazz">
-    <display-name>Nov 30 | Phoenix Suns vs Utah Jazz</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Atlanta Hawks vs New York Knicks">
     <title>Nov 30 | Atlanta Hawks vs New York Knicks</title>
     <desc>Live stream: Atlanta Hawks vs New York Knicks</desc>
@@ -47,11 +43,6 @@
   <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Orlando Magic vs Detroit Pistons">
     <title>Nov 30 | Orlando Magic vs Detroit Pistons</title>
     <desc>Live stream: Orlando Magic vs Detroit Pistons</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261130060000 +0800" stop="20261130090000 +0800" channel="Phoenix Suns vs Utah Jazz">
-    <title>Nov 30 | Phoenix Suns vs Utah Jazz</title>
-    <desc>Live stream: Phoenix Suns vs Utah Jazz</desc>
     <category>NBA</category>
   </programme>
 </tv>
