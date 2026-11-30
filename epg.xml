@@ -1,48 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Atlanta Hawks vs New York Knicks">
-    <display-name>Nov 30 | Atlanta Hawks vs New York Knicks</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <channel id="Denver Nuggets vs Toronto Raptors">
-    <display-name>Nov 30 | Denver Nuggets vs Toronto Raptors</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Los Angeles Clippers vs Golden State Warriors">
     <display-name>Nov 30 | Los Angeles Clippers vs Golden State Warriors</display-name>
     <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
-  <channel id="New Orleans Pelicans vs Portland Trail Blazers">
-    <display-name>Nov 30 | New Orleans Pelicans vs Portland Trail Blazers</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
+  <channel id="Minnesota Timberwolves vs Sacramento Kings">
+    <display-name>Nov 30 | Minnesota Timberwolves vs Sacramento Kings</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/0713a76772e7a8f47e31133b1ece30d4-thumbnail.jpg" />
   </channel>
-  <channel id="Orlando Magic vs Detroit Pistons">
-    <display-name>Nov 30 | Orlando Magic vs Detroit Pistons</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Atlanta Hawks vs New York Knicks">
-    <title>Nov 30 | Atlanta Hawks vs New York Knicks</title>
-    <desc>Live stream: Atlanta Hawks vs New York Knicks</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Denver Nuggets vs Toronto Raptors">
-    <title>Nov 30 | Denver Nuggets vs Toronto Raptors</title>
-    <desc>Live stream: Denver Nuggets vs Toronto Raptors</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261130093000 +0800" stop="20261130123000 +0800" channel="Los Angeles Clippers vs Golden State Warriors">
     <title>Nov 30 | Los Angeles Clippers vs Golden State Warriors</title>
     <desc>Live stream: Los Angeles Clippers vs Golden State Warriors</desc>
     <category>NBA</category>
   </programme>
-  <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="New Orleans Pelicans vs Portland Trail Blazers">
-    <title>Nov 30 | New Orleans Pelicans vs Portland Trail Blazers</title>
-    <desc>Live stream: New Orleans Pelicans vs Portland Trail Blazers</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261130070000 +0800" stop="20261130100000 +0800" channel="Orlando Magic vs Detroit Pistons">
-    <title>Nov 30 | Orlando Magic vs Detroit Pistons</title>
-    <desc>Live stream: Orlando Magic vs Detroit Pistons</desc>
+  <programme start="20261130100000 +0800" stop="20261130130000 +0800" channel="Minnesota Timberwolves vs Sacramento Kings">
+    <title>Nov 30 | Minnesota Timberwolves vs Sacramento Kings</title>
+    <desc>Live stream: Minnesota Timberwolves vs Sacramento Kings</desc>
     <category>NBA</category>
   </programme>
 </tv>
