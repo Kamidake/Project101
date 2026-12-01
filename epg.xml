@@ -16,9 +16,21 @@
     <display-name>Dec 01 | Oklahoma City Thunder vs Brooklyn Nets</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/e18c581f30c20dc7df6d0cb5dd75674d-thumbnail.jpg" />
   </channel>
+  <channel id="San Antonio Spurs vs Milwaukee Bucks">
+    <display-name>Dec 01 | San Antonio Spurs vs Milwaukee Bucks</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/bd7cb54fc408c4debcb249f4fce8b40f-thumbnail.jpg" />
+  </channel>
   <channel id="Washington Wizards vs Charlotte Hornets">
     <display-name>Dec 01 | Washington Wizards vs Charlotte Hornets</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/fec285d386436a7e639e3f63842e4b27-thumbnail.jpg" />
+  </channel>
+  <channel id="WWE NXT">
+    <display-name>Dec 02 | WWE NXT</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/ef5595e08561ede45c52b36a0b62af76-thumbnail.jpg" />
+  </channel>
+  <channel id="WWE RAW">
+    <display-name>Dec 01 | WWE RAW</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
   </channel>
   <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="Boston Celtics vs Dallas Mavericks">
     <title>Dec 01 | Boston Celtics vs Dallas Mavericks</title>
@@ -40,9 +52,34 @@
     <desc>Live stream: Oklahoma City Thunder vs Brooklyn Nets</desc>
     <category>NBA</category>
   </programme>
+  <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="San Antonio Spurs vs Milwaukee Bucks">
+    <title>Dec 01 | San Antonio Spurs vs Milwaukee Bucks</title>
+    <desc>Live stream: San Antonio Spurs vs Milwaukee Bucks</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261201080000 +0800" stop="20261201110000 +0800" channel="Washington Wizards vs Charlotte Hornets">
     <title>Dec 01 | Washington Wizards vs Charlotte Hornets</title>
     <desc>Live stream: Washington Wizards vs Charlotte Hornets</desc>
     <category>NBA</category>
+  </programme>
+  <programme start="20261202090000 +0800" stop="20261202120000 +0800" channel="WWE NXT">
+    <title>Dec 02 | WWE NXT</title>
+    <desc>Live stream: WWE NXT</desc>
+    <category>WWE</category>
+  </programme>
+  <programme start="20261202090000 +0800" stop="20261202120000 +0800" channel="WWE NXT">
+    <title>Dec 02 | WWE NXT</title>
+    <desc>Live stream: WWE NXT (2)</desc>
+    <category>WWE</category>
+  </programme>
+  <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="WWE RAW">
+    <title>Dec 01 | WWE RAW</title>
+    <desc>Live stream: WWE RAW</desc>
+    <category>WWE</category>
+  </programme>
+  <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="WWE RAW">
+    <title>Dec 01 | WWE RAW</title>
+    <desc>Live stream: WWE RAW (2)</desc>
+    <category>WWE</category>
   </programme>
 </tv>
