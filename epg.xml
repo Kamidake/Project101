@@ -72,9 +72,4 @@
     <desc>Live stream: WWE NXT</desc>
     <category>WWE</category>
   </programme>
-  <programme start="20261202090000 +0800" stop="20261202120000 +0800" channel="WWE NXT">
-    <title>Dec 02 | WWE NXT</title>
-    <desc>Live stream: WWE NXT (2)</desc>
-    <category>WWE</category>
-  </programme>
 </tv>
