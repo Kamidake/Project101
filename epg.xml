@@ -1,38 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Boston Celtics vs Dallas Mavericks">
-    <display-name>Dec 01 | Boston Celtics vs Dallas Mavericks</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="New Orleans Pelicans vs Sacramento Kings">
     <display-name>Dec 01 | New Orleans Pelicans vs Sacramento Kings</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/7012e5183ce01eab9f36175b94907574-thumbnail.jpg" />
-  </channel>
-  <channel id="San Antonio Spurs vs Milwaukee Bucks">
-    <display-name>Dec 01 | San Antonio Spurs vs Milwaukee Bucks</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="WWE NXT">
     <display-name>Dec 02 | WWE NXT</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/ef5595e08561ede45c52b36a0b62af76-thumbnail.jpg" />
   </channel>
-  <channel id="WWE RAW">
-    <display-name>Dec 01 | WWE RAW</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
-  </channel>
-  <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="Boston Celtics vs Dallas Mavericks">
-    <title>Dec 01 | Boston Celtics vs Dallas Mavericks</title>
-    <desc>Live stream: Boston Celtics vs Dallas Mavericks</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261201110000 +0800" stop="20261201140000 +0800" channel="New Orleans Pelicans vs Sacramento Kings">
     <title>Dec 01 | New Orleans Pelicans vs Sacramento Kings</title>
     <desc>Live stream: New Orleans Pelicans vs Sacramento Kings</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="San Antonio Spurs vs Milwaukee Bucks">
-    <title>Dec 01 | San Antonio Spurs vs Milwaukee Bucks</title>
-    <desc>Live stream: San Antonio Spurs vs Milwaukee Bucks</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261202090000 +0800" stop="20261202120000 +0800" channel="WWE NXT">
@@ -43,16 +21,6 @@
   <programme start="20261202090000 +0800" stop="20261202120000 +0800" channel="WWE NXT">
     <title>Dec 02 | WWE NXT</title>
     <desc>Live stream: WWE NXT (2)</desc>
-    <category>WWE</category>
-  </programme>
-  <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="WWE RAW">
-    <title>Dec 01 | WWE RAW</title>
-    <desc>Live stream: WWE RAW</desc>
-    <category>WWE</category>
-  </programme>
-  <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="WWE RAW">
-    <title>Dec 01 | WWE RAW</title>
-    <desc>Live stream: WWE RAW (2)</desc>
     <category>WWE</category>
   </programme>
 </tv>
