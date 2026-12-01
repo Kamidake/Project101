@@ -1,18 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="New Orleans Pelicans vs Sacramento Kings">
-    <display-name>Dec 01 | New Orleans Pelicans vs Sacramento Kings</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="WWE NXT">
     <display-name>Dec 02 | WWE NXT</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/ef5595e08561ede45c52b36a0b62af76-thumbnail.jpg" />
   </channel>
-  <programme start="20261201110000 +0800" stop="20261201140000 +0800" channel="New Orleans Pelicans vs Sacramento Kings">
-    <title>Dec 01 | New Orleans Pelicans vs Sacramento Kings</title>
-    <desc>Live stream: New Orleans Pelicans vs Sacramento Kings</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261202090000 +0800" stop="20261202120000 +0800" channel="WWE NXT">
     <title>Dec 02 | WWE NXT</title>
     <desc>Live stream: WWE NXT</desc>
