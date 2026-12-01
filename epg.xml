@@ -2,7 +2,7 @@
 <tv generator-info-name="LivePlaylist">
   <channel id="Boston Celtics vs Dallas Mavericks">
     <display-name>Dec 01 | Boston Celtics vs Dallas Mavericks</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/eea4069ae916603662051d5e72d248b7-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="New Orleans Pelicans vs Sacramento Kings">
     <display-name>Dec 01 | New Orleans Pelicans vs Sacramento Kings</display-name>
@@ -10,7 +10,7 @@
   </channel>
   <channel id="San Antonio Spurs vs Milwaukee Bucks">
     <display-name>Dec 01 | San Antonio Spurs vs Milwaukee Bucks</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/bd7cb54fc408c4debcb249f4fce8b40f-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="WWE NXT">
     <display-name>Dec 02 | WWE NXT</display-name>
