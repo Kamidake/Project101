@@ -1,61 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Boston Celtics vs Dallas Mavericks">
-    <display-name>Dec 01 | Boston Celtics vs Dallas Mavericks</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/eea4069ae916603662051d5e72d248b7-thumbnail.jpg" />
-  </channel>
   <channel id="Denver Nuggets vs Detroit Pistons">
     <display-name>Dec 01 | Denver Nuggets vs Detroit Pistons</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/17b1a9baddba721a33aa3551c71ce537-thumbnail.jpg" />
-  </channel>
-  <channel id="Los Angeles Lakers vs Houston Rockets">
-    <display-name>Dec 01 | Los Angeles Lakers vs Houston Rockets</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/564f3db2e3bc0cfd40a845968843639f-thumbnail.jpg" />
-  </channel>
-  <channel id="New Orleans Pelicans vs Sacramento Kings">
-    <display-name>Dec 01 | New Orleans Pelicans vs Sacramento Kings</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/7012e5183ce01eab9f36175b94907574-thumbnail.jpg" />
-  </channel>
-  <channel id="Oklahoma City Thunder vs Brooklyn Nets">
-    <display-name>Dec 01 | Oklahoma City Thunder vs Brooklyn Nets</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/e18c581f30c20dc7df6d0cb5dd75674d-thumbnail.jpg" />
-  </channel>
-  <channel id="San Antonio Spurs vs Milwaukee Bucks">
-    <display-name>Dec 01 | San Antonio Spurs vs Milwaukee Bucks</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/bd7cb54fc408c4debcb249f4fce8b40f-thumbnail.jpg" />
   </channel>
   <channel id="Washington Wizards vs Charlotte Hornets">
     <display-name>Dec 01 | Washington Wizards vs Charlotte Hornets</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/fec285d386436a7e639e3f63842e4b27-thumbnail.jpg" />
   </channel>
-  <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="Boston Celtics vs Dallas Mavericks">
-    <title>Dec 01 | Boston Celtics vs Dallas Mavericks</title>
-    <desc>Live stream: Boston Celtics vs Dallas Mavericks</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261201080000 +0800" stop="20261201110000 +0800" channel="Denver Nuggets vs Detroit Pistons">
     <title>Dec 01 | Denver Nuggets vs Detroit Pistons</title>
     <desc>Live stream: Denver Nuggets vs Detroit Pistons</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261201083000 +0800" stop="20261201113000 +0800" channel="Los Angeles Lakers vs Houston Rockets">
-    <title>Dec 01 | Los Angeles Lakers vs Houston Rockets</title>
-    <desc>Live stream: Los Angeles Lakers vs Houston Rockets</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261201110000 +0800" stop="20261201140000 +0800" channel="New Orleans Pelicans vs Sacramento Kings">
-    <title>Dec 01 | New Orleans Pelicans vs Sacramento Kings</title>
-    <desc>Live stream: New Orleans Pelicans vs Sacramento Kings</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261201083000 +0800" stop="20261201113000 +0800" channel="Oklahoma City Thunder vs Brooklyn Nets">
-    <title>Dec 01 | Oklahoma City Thunder vs Brooklyn Nets</title>
-    <desc>Live stream: Oklahoma City Thunder vs Brooklyn Nets</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261201090000 +0800" stop="20261201120000 +0800" channel="San Antonio Spurs vs Milwaukee Bucks">
-    <title>Dec 01 | San Antonio Spurs vs Milwaukee Bucks</title>
-    <desc>Live stream: San Antonio Spurs vs Milwaukee Bucks</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261201080000 +0800" stop="20261201110000 +0800" channel="Washington Wizards vs Charlotte Hornets">
