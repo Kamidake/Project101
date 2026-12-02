@@ -8,10 +8,6 @@
     <display-name>Dec 02 | Minnesota Timberwolves vs Portland Trail Blazers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/7880a80e56e10fbedecf078c7891217a-thumbnail.jpg" />
   </channel>
-  <channel id="Toronto Raptors vs Houston Rockets">
-    <display-name>Dec 02 | Toronto Raptors vs Houston Rockets</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Utah Jazz vs Golden State Warriors">
     <display-name>Dec 02 | Utah Jazz vs Golden State Warriors</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/a98e4b8039185eee90dc9b9ad4e9a5ac-thumbnail.jpg" />
@@ -29,11 +25,6 @@
   <programme start="20261202120000 +0800" stop="20261202150000 +0800" channel="Minnesota Timberwolves vs Portland Trail Blazers">
     <title>Dec 02 | Minnesota Timberwolves vs Portland Trail Blazers</title>
     <desc>Live stream: Minnesota Timberwolves vs Portland Trail Blazers (2)</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261202093000 +0800" stop="20261202123000 +0800" channel="Toronto Raptors vs Houston Rockets">
-    <title>Dec 02 | Toronto Raptors vs Houston Rockets</title>
-    <desc>Live stream: Toronto Raptors vs Houston Rockets</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261202110000 +0800" stop="20261202140000 +0800" channel="Utah Jazz vs Golden State Warriors">
