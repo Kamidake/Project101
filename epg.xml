@@ -1,17 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Minnesota Timberwolves vs Portland Trail Blazers">
-    <display-name>Dec 02 | Minnesota Timberwolves vs Portland Trail Blazers</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <programme start="20261202120000 +0800" stop="20261202150000 +0800" channel="Minnesota Timberwolves vs Portland Trail Blazers">
-    <title>Dec 02 | Minnesota Timberwolves vs Portland Trail Blazers</title>
-    <desc>Live stream: Minnesota Timberwolves vs Portland Trail Blazers</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261202120000 +0800" stop="20261202150000 +0800" channel="Minnesota Timberwolves vs Portland Trail Blazers">
-    <title>Dec 02 | Minnesota Timberwolves vs Portland Trail Blazers</title>
-    <desc>Live stream: Minnesota Timberwolves vs Portland Trail Blazers (2)</desc>
-    <category>NBA</category>
-  </programme>
 </tv>
