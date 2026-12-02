@@ -8,10 +8,6 @@
     <display-name>Dec 02 | Minnesota Timberwolves vs Portland Trail Blazers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/7880a80e56e10fbedecf078c7891217a-thumbnail.jpg" />
   </channel>
-  <channel id="New York Knicks vs Chicago Bulls">
-    <display-name>Dec 02 | New York Knicks vs Chicago Bulls</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Toronto Raptors vs Houston Rockets">
     <display-name>Dec 02 | Toronto Raptors vs Houston Rockets</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/f50870fb55a1aaed6c5a513aa6b42683-thumbnail.jpg" />
@@ -19,10 +15,6 @@
   <channel id="Utah Jazz vs Golden State Warriors">
     <display-name>Dec 02 | Utah Jazz vs Golden State Warriors</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/a98e4b8039185eee90dc9b9ad4e9a5ac-thumbnail.jpg" />
-  </channel>
-  <channel id="WWE NXT">
-    <display-name>Dec 02 | WWE NXT</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
   </channel>
   <programme start="20261202100000 +0800" stop="20261202130000 +0800" channel="Los Angeles Clippers vs Phoenix Suns">
     <title>Dec 02 | Los Angeles Clippers vs Phoenix Suns</title>
@@ -39,16 +31,6 @@
     <desc>Live stream: Minnesota Timberwolves vs Portland Trail Blazers (2)</desc>
     <category>NBA</category>
   </programme>
-  <programme start="20261202090000 +0800" stop="20261202120000 +0800" channel="New York Knicks vs Chicago Bulls">
-    <title>Dec 02 | New York Knicks vs Chicago Bulls</title>
-    <desc>Live stream: New York Knicks vs Chicago Bulls</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261202090000 +0800" stop="20261202120000 +0800" channel="New York Knicks vs Chicago Bulls">
-    <title>Dec 02 | New York Knicks vs Chicago Bulls</title>
-    <desc>Live stream: New York Knicks vs Chicago Bulls (2)</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261202093000 +0800" stop="20261202123000 +0800" channel="Toronto Raptors vs Houston Rockets">
     <title>Dec 02 | Toronto Raptors vs Houston Rockets</title>
     <desc>Live stream: Toronto Raptors vs Houston Rockets</desc>
@@ -58,10 +40,5 @@
     <title>Dec 02 | Utah Jazz vs Golden State Warriors</title>
     <desc>Live stream: Utah Jazz vs Golden State Warriors</desc>
     <category>NBA</category>
-  </programme>
-  <programme start="20261202090000 +0800" stop="20261202120000 +0800" channel="WWE NXT">
-    <title>Dec 02 | WWE NXT</title>
-    <desc>Live stream: WWE NXT</desc>
-    <category>WWE</category>
   </programme>
 </tv>
