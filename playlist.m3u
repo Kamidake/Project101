@@ -1,1 +1,33 @@
 #EXTM3U
+#EXTINF:-1 tvg-id="Brooklyn Nets vs Oklahoma City Thunder" tvg-name="Brooklyn Nets vs Oklahoma City Thunder" tvg-logo="https://static.ppvservices.st/assets/thumb/51eac5c2990a5f82dec2e0b4aae77de4-thumbnail.jpg" group-title="NBA",Brooklyn Nets vs Oklahoma City Thunder
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-7
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba7.m3u8
+#EXTINF:-1 tvg-id="Charlotte Hornets vs Boston Celtics" tvg-name="Charlotte Hornets vs Boston Celtics" tvg-logo="https://static.ppvservices.st/assets/thumb/5be0c7ce57acd14d104ba87659894b18-thumbnail.jpg" group-title="NBA",Charlotte Hornets vs Boston Celtics
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-3
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba3.m3u8
+#EXTINF:-1 tvg-id="Denver Nuggets vs Philadelphia 76ers" tvg-name="Denver Nuggets vs Philadelphia 76ers" tvg-logo="https://static.ppvservices.st/assets/thumb/90f8e511b5ca1b8ac295eafe3923c3bc-thumbnail.jpg" group-title="NBA",Denver Nuggets vs Philadelphia 76ers
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-2
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba2.m3u8
+#EXTINF:-1 tvg-id="Los Angeles Lakers vs New Orleans Pelicans" tvg-name="Los Angeles Lakers vs New Orleans Pelicans" tvg-logo="https://static.ppvservices.st/assets/thumb/ee8c170abe547f6de54dd03fbba20ba0-thumbnail.jpg" group-title="NBA",Los Angeles Lakers vs New Orleans Pelicans
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-6
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba6.m3u8
+#EXTINF:-1 tvg-id="Memphis Grizzlies vs Detroit Pistons" tvg-name="Memphis Grizzlies vs Detroit Pistons" tvg-logo="https://static.ppvservices.st/assets/thumb/df1c131767b9629bfe948de0bdc5bddd-thumbnail.jpg" group-title="NBA",Memphis Grizzlies vs Detroit Pistons
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-1
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba.m3u8
+#EXTINF:-1 tvg-id="New York Knicks vs Milwaukee Bucks" tvg-name="New York Knicks vs Milwaukee Bucks" tvg-logo="https://static.ppvservices.st/assets/thumb/56d6cbfa6eac70f51cf114a8c75f0a89-thumbnail.jpg" group-title="NBA",New York Knicks vs Milwaukee Bucks
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-5
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba5.m3u8
+#EXTINF:-1 tvg-id="Orlando Magic vs Dallas Mavericks" tvg-name="Orlando Magic vs Dallas Mavericks" tvg-logo="https://static.ppvservices.st/assets/thumb/bc8c73e5b114fe934ca876bfaf70e109-thumbnail.jpg" group-title="NBA",Orlando Magic vs Dallas Mavericks
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba4.m3u8
+#EXTINF:-1 tvg-id="Orlando Magic vs Dallas Mavericks" tvg-name="Orlando Magic vs Dallas Mavericks" tvg-logo="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" group-title="NBA",Orlando Magic vs Dallas Mavericks
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nbalt.m3u8
