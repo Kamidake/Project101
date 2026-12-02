@@ -4,16 +4,8 @@
     <display-name>Dec 02 | Atlanta Hawks vs Miami Heat</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/699ef457173bd534733a1d8582e4cdcf-thumbnail.jpg" />
   </channel>
-  <channel id="Indiana Pacers vs Cleveland Cavaliers">
-    <display-name>Dec 02 | Indiana Pacers vs Cleveland Cavaliers</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Los Angeles Clippers vs Phoenix Suns">
     <display-name>Dec 02 | Los Angeles Clippers vs Phoenix Suns</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <channel id="Memphis Grizzlies vs Philadelphia 76ers">
-    <display-name>Dec 02 | Memphis Grizzlies vs Philadelphia 76ers</display-name>
     <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Minnesota Timberwolves vs Portland Trail Blazers">
@@ -41,19 +33,9 @@
     <desc>Live stream: Atlanta Hawks vs Miami Heat</desc>
     <category>NBA</category>
   </programme>
-  <programme start="20261202080000 +0800" stop="20261202110000 +0800" channel="Indiana Pacers vs Cleveland Cavaliers">
-    <title>Dec 02 | Indiana Pacers vs Cleveland Cavaliers</title>
-    <desc>Live stream: Indiana Pacers vs Cleveland Cavaliers</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261202100000 +0800" stop="20261202130000 +0800" channel="Los Angeles Clippers vs Phoenix Suns">
     <title>Dec 02 | Los Angeles Clippers vs Phoenix Suns</title>
     <desc>Live stream: Los Angeles Clippers vs Phoenix Suns</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261202080000 +0800" stop="20261202110000 +0800" channel="Memphis Grizzlies vs Philadelphia 76ers">
-    <title>Dec 02 | Memphis Grizzlies vs Philadelphia 76ers</title>
-    <desc>Live stream: Memphis Grizzlies vs Philadelphia 76ers</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261202120000 +0800" stop="20261202150000 +0800" channel="Minnesota Timberwolves vs Portland Trail Blazers">
