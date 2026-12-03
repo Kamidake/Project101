@@ -1,84 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="AEW">
-    <display-name>Dec 03 | AEW</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
-  </channel>
-  <channel id="Brooklyn Nets vs Oklahoma City Thunder">
-    <display-name>Dec 03 | Brooklyn Nets vs Oklahoma City Thunder</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <channel id="Indiana Pacers vs Atlanta Hawks">
-    <display-name>Dec 03 | Indiana Pacers vs Atlanta Hawks</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <channel id="Los Angeles Lakers vs New Orleans Pelicans">
-    <display-name>Dec 03 | Los Angeles Lakers vs New Orleans Pelicans</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Minnesota Timberwolves vs Los Angeles Clippers">
     <display-name>Dec 03 | Minnesota Timberwolves vs Los Angeles Clippers</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <channel id="New York Knicks vs Milwaukee Bucks">
-    <display-name>Dec 03 | New York Knicks vs Milwaukee Bucks</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <channel id="Orlando Magic vs Dallas Mavericks">
-    <display-name>Dec 03 | Orlando Magic vs Dallas Mavericks</display-name>
     <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Sacramento Kings vs Phoenix Suns">
     <display-name>Dec 03 | Sacramento Kings vs Phoenix Suns</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/930aa102b79e1f08504276eb74283f03-thumbnail.jpg" />
   </channel>
-  <channel id="Toronto Raptors vs San Antonio Spurs">
-    <display-name>Dec 03 | Toronto Raptors vs San Antonio Spurs</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="AEW">
-    <title>Dec 03 | AEW</title>
-    <desc>Live stream: AEW</desc>
-    <category>AEW</category>
-  </programme>
-  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Brooklyn Nets vs Oklahoma City Thunder">
-    <title>Dec 03 | Brooklyn Nets vs Oklahoma City Thunder</title>
-    <desc>Live stream: Brooklyn Nets vs Oklahoma City Thunder</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Indiana Pacers vs Atlanta Hawks">
-    <title>Dec 03 | Indiana Pacers vs Atlanta Hawks</title>
-    <desc>Live stream: Indiana Pacers vs Atlanta Hawks</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Los Angeles Lakers vs New Orleans Pelicans">
-    <title>Dec 03 | Los Angeles Lakers vs New Orleans Pelicans</title>
-    <desc>Live stream: Los Angeles Lakers vs New Orleans Pelicans</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261203113000 +0800" stop="20261203143000 +0800" channel="Minnesota Timberwolves vs Los Angeles Clippers">
     <title>Dec 03 | Minnesota Timberwolves vs Los Angeles Clippers</title>
     <desc>Live stream: Minnesota Timberwolves vs Los Angeles Clippers</desc>
     <category>NBA</category>
   </programme>
-  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="New York Knicks vs Milwaukee Bucks">
-    <title>Dec 03 | New York Knicks vs Milwaukee Bucks</title>
-    <desc>Live stream: New York Knicks vs Milwaukee Bucks</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Orlando Magic vs Dallas Mavericks">
-    <title>Dec 03 | Orlando Magic vs Dallas Mavericks</title>
-    <desc>Live stream: Orlando Magic vs Dallas Mavericks</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261203100000 +0800" stop="20261203130000 +0800" channel="Sacramento Kings vs Phoenix Suns">
     <title>Dec 03 | Sacramento Kings vs Phoenix Suns</title>
     <desc>Live stream: Sacramento Kings vs Phoenix Suns</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Toronto Raptors vs San Antonio Spurs">
-    <title>Dec 03 | Toronto Raptors vs San Antonio Spurs</title>
-    <desc>Live stream: Toronto Raptors vs San Antonio Spurs</desc>
     <category>NBA</category>
   </programme>
 </tv>
