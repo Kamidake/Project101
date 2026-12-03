@@ -40,6 +40,10 @@
     <display-name>Dec 03 | Orlando Magic vs Dallas Mavericks</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/bc8c73e5b114fe934ca876bfaf70e109-thumbnail.jpg" />
   </channel>
+  <channel id="Sacramento Kings vs Phoenix Suns">
+    <display-name>Dec 03 | Sacramento Kings vs Phoenix Suns</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/930aa102b79e1f08504276eb74283f03-thumbnail.jpg" />
+  </channel>
   <channel id="Toronto Raptors vs San Antonio Spurs">
     <display-name>Dec 03 | Toronto Raptors vs San Antonio Spurs</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/7a763f5682e880b5afb19d9546d98fd3-thumbnail.jpg" />
@@ -97,6 +101,11 @@
   <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Orlando Magic vs Dallas Mavericks">
     <title>Dec 03 | Orlando Magic vs Dallas Mavericks</title>
     <desc>Live stream: Orlando Magic vs Dallas Mavericks</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261203100000 +0800" stop="20261203130000 +0800" channel="Sacramento Kings vs Phoenix Suns">
+    <title>Dec 03 | Sacramento Kings vs Phoenix Suns</title>
+    <desc>Live stream: Sacramento Kings vs Phoenix Suns</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Toronto Raptors vs San Antonio Spurs">
