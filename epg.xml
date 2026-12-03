@@ -20,6 +20,10 @@
     <display-name>Dec 03 | Indiana Pacers vs Atlanta Hawks</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/ff77d3b5d65ff5223e7b9fba4d344f1f-thumbnail.jpg" />
   </channel>
+  <channel id="Los Angeles Lakers vs New Orleans Pelicans">
+    <display-name>Dec 03 | Los Angeles Lakers vs New Orleans Pelicans</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/ee8c170abe547f6de54dd03fbba20ba0-thumbnail.jpg" />
+  </channel>
   <channel id="Memphis Grizzlies vs Detroit Pistons">
     <display-name>Dec 03 | Memphis Grizzlies vs Detroit Pistons</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/df1c131767b9629bfe948de0bdc5bddd-thumbnail.jpg" />
@@ -27,6 +31,14 @@
   <channel id="Minnesota Timberwolves vs Los Angeles Clippers">
     <display-name>Dec 03 | Minnesota Timberwolves vs Los Angeles Clippers</display-name>
     <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
+  </channel>
+  <channel id="New York Knicks vs Milwaukee Bucks">
+    <display-name>Dec 03 | New York Knicks vs Milwaukee Bucks</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/56d6cbfa6eac70f51cf114a8c75f0a89-thumbnail.jpg" />
+  </channel>
+  <channel id="Orlando Magic vs Dallas Mavericks">
+    <display-name>Dec 03 | Orlando Magic vs Dallas Mavericks</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/bc8c73e5b114fe934ca876bfaf70e109-thumbnail.jpg" />
   </channel>
   <channel id="Toronto Raptors vs San Antonio Spurs">
     <display-name>Dec 03 | Toronto Raptors vs San Antonio Spurs</display-name>
@@ -62,6 +74,11 @@
     <desc>Live stream: Indiana Pacers vs Atlanta Hawks</desc>
     <category>NBA</category>
   </programme>
+  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Los Angeles Lakers vs New Orleans Pelicans">
+    <title>Dec 03 | Los Angeles Lakers vs New Orleans Pelicans</title>
+    <desc>Live stream: Los Angeles Lakers vs New Orleans Pelicans</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261203080000 +0800" stop="20261203110000 +0800" channel="Memphis Grizzlies vs Detroit Pistons">
     <title>Dec 03 | Memphis Grizzlies vs Detroit Pistons</title>
     <desc>Live stream: Memphis Grizzlies vs Detroit Pistons</desc>
@@ -70,6 +87,16 @@
   <programme start="20261203113000 +0800" stop="20261203143000 +0800" channel="Minnesota Timberwolves vs Los Angeles Clippers">
     <title>Dec 03 | Minnesota Timberwolves vs Los Angeles Clippers</title>
     <desc>Live stream: Minnesota Timberwolves vs Los Angeles Clippers</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="New York Knicks vs Milwaukee Bucks">
+    <title>Dec 03 | New York Knicks vs Milwaukee Bucks</title>
+    <desc>Live stream: New York Knicks vs Milwaukee Bucks</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Orlando Magic vs Dallas Mavericks">
+    <title>Dec 03 | Orlando Magic vs Dallas Mavericks</title>
+    <desc>Live stream: Orlando Magic vs Dallas Mavericks</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Toronto Raptors vs San Antonio Spurs">
