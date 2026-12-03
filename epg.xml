@@ -6,15 +6,15 @@
   </channel>
   <channel id="Brooklyn Nets vs Oklahoma City Thunder">
     <display-name>Dec 03 | Brooklyn Nets vs Oklahoma City Thunder</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/51eac5c2990a5f82dec2e0b4aae77de4-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Indiana Pacers vs Atlanta Hawks">
     <display-name>Dec 03 | Indiana Pacers vs Atlanta Hawks</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/ff77d3b5d65ff5223e7b9fba4d344f1f-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Los Angeles Lakers vs New Orleans Pelicans">
     <display-name>Dec 03 | Los Angeles Lakers vs New Orleans Pelicans</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/ee8c170abe547f6de54dd03fbba20ba0-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Minnesota Timberwolves vs Los Angeles Clippers">
     <display-name>Dec 03 | Minnesota Timberwolves vs Los Angeles Clippers</display-name>
@@ -22,11 +22,11 @@
   </channel>
   <channel id="New York Knicks vs Milwaukee Bucks">
     <display-name>Dec 03 | New York Knicks vs Milwaukee Bucks</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/56d6cbfa6eac70f51cf114a8c75f0a89-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Orlando Magic vs Dallas Mavericks">
     <display-name>Dec 03 | Orlando Magic vs Dallas Mavericks</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/bc8c73e5b114fe934ca876bfaf70e109-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Sacramento Kings vs Phoenix Suns">
     <display-name>Dec 03 | Sacramento Kings vs Phoenix Suns</display-name>
@@ -34,7 +34,7 @@
   </channel>
   <channel id="Toronto Raptors vs San Antonio Spurs">
     <display-name>Dec 03 | Toronto Raptors vs San Antonio Spurs</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/7a763f5682e880b5afb19d9546d98fd3-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="AEW">
     <title>Dec 03 | AEW</title>
