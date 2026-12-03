@@ -4,18 +4,9 @@
     <display-name>Dec 03 | Minnesota Timberwolves vs Los Angeles Clippers</display-name>
     <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
-  <channel id="Sacramento Kings vs Phoenix Suns">
-    <display-name>Dec 03 | Sacramento Kings vs Phoenix Suns</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <programme start="20261203113000 +0800" stop="20261203143000 +0800" channel="Minnesota Timberwolves vs Los Angeles Clippers">
     <title>Dec 03 | Minnesota Timberwolves vs Los Angeles Clippers</title>
     <desc>Live stream: Minnesota Timberwolves vs Los Angeles Clippers</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261203100000 +0800" stop="20261203130000 +0800" channel="Sacramento Kings vs Phoenix Suns">
-    <title>Dec 03 | Sacramento Kings vs Phoenix Suns</title>
-    <desc>Live stream: Sacramento Kings vs Phoenix Suns</desc>
     <category>NBA</category>
   </programme>
 </tv>
