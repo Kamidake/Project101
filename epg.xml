@@ -8,10 +8,6 @@
     <display-name>Dec 03 | Brooklyn Nets vs Oklahoma City Thunder</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/51eac5c2990a5f82dec2e0b4aae77de4-thumbnail.jpg" />
   </channel>
-  <channel id="Charlotte Hornets vs Boston Celtics">
-    <display-name>Dec 03 | Charlotte Hornets vs Boston Celtics</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Indiana Pacers vs Atlanta Hawks">
     <display-name>Dec 03 | Indiana Pacers vs Atlanta Hawks</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/ff77d3b5d65ff5223e7b9fba4d344f1f-thumbnail.jpg" />
@@ -48,16 +44,6 @@
   <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Brooklyn Nets vs Oklahoma City Thunder">
     <title>Dec 03 | Brooklyn Nets vs Oklahoma City Thunder</title>
     <desc>Live stream: Brooklyn Nets vs Oklahoma City Thunder</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261203083000 +0800" stop="20261203113000 +0800" channel="Charlotte Hornets vs Boston Celtics">
-    <title>Dec 03 | Charlotte Hornets vs Boston Celtics</title>
-    <desc>Live stream: Charlotte Hornets vs Boston Celtics</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261203083000 +0800" stop="20261203113000 +0800" channel="Charlotte Hornets vs Boston Celtics">
-    <title>Dec 03 | Charlotte Hornets vs Boston Celtics</title>
-    <desc>Live stream: Charlotte Hornets vs Boston Celtics (2)</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261203090000 +0800" stop="20261203120000 +0800" channel="Indiana Pacers vs Atlanta Hawks">
