@@ -1,18 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Utah Jazz vs Portland Trail Blazers">
-    <display-name>Dec 04 | Utah Jazz vs Portland Trail Blazers</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="WWE Smackdown">
     <display-name>Dec 05 | WWE Smackdown</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
   </channel>
-  <programme start="20261204110000 +0800" stop="20261204140000 +0800" channel="Utah Jazz vs Portland Trail Blazers">
-    <title>Dec 04 | Utah Jazz vs Portland Trail Blazers</title>
-    <desc>Live stream: Utah Jazz vs Portland Trail Blazers</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261205090000 +0800" stop="20261205120000 +0800" channel="WWE Smackdown">
     <title>Dec 05 | WWE Smackdown</title>
     <desc>Live stream: WWE Smackdown</desc>
