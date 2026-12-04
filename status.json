@@ -1,10 +1,12 @@
 {
-  "updated_utc": "2026-12-04T19:32:23.671269+00:00",
+  "updated_utc": "2026-12-04T20:02:34.841275+00:00",
   "pages": 29,
   "candidate_urls": 22,
   "live_urls": 3,
-  "unavailable_urls": 3,
-  "unsupported_pages": [],
+  "unavailable_urls": 2,
+  "unsupported_pages": [
+    "https://roxiestreams.info/soccer-streams-10"
+  ],
   "errors": [],
   "event_groups": 3,
   "event_posters": 2,
