@@ -1,22 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="UFC Fight Night: Adesanya vs. Kopylov">
-    <display-name>Dec 05 | UFC Fight Night: Adesanya vs. Kopylov</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/bc896ad9b87b3654a3afd6a342ac29cb-thumbnail.jpg" />
-  </channel>
-  <programme start="20261205230000 +0800" stop="20261206070000 +0800" channel="UFC Fight Night: Adesanya vs. Kopylov">
-    <title>Dec 05 | UFC Fight Night: Adesanya vs. Kopylov</title>
-    <desc>Live stream: UFC Fight Night: Adesanya vs. Kopylov</desc>
-    <category>UFC</category>
-  </programme>
-  <programme start="20261205230000 +0800" stop="20261206070000 +0800" channel="UFC Fight Night: Adesanya vs. Kopylov">
-    <title>Dec 05 | UFC Fight Night: Adesanya vs. Kopylov</title>
-    <desc>Live stream: UFC Fight Night: Adesanya vs. Kopylov (2)</desc>
-    <category>UFC</category>
-  </programme>
-  <programme start="20261205230000 +0800" stop="20261206070000 +0800" channel="UFC Fight Night: Adesanya vs. Kopylov">
-    <title>Dec 05 | UFC Fight Night: Adesanya vs. Kopylov</title>
-    <desc>Live stream: UFC Fight Night: Adesanya vs. Kopylov (3)</desc>
-    <category>UFC</category>
-  </programme>
 </tv>
