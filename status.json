@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-05T13:07:12.830897+00:00",
+  "updated_utc": "2026-12-05T13:17:53.433264+00:00",
   "pages": 54,
   "candidate_urls": 54,
   "live_urls": 0,
@@ -8,124 +8,10 @@
   "errors": [],
   "event_groups": 0,
   "event_posters": 0,
-  "roxie_source": "https://roxiestreams.biz/",
+  "roxie_source": "https://roxiestreams.info/",
   "roxie_attempts": [
     {
       "base": "https://roxiestreams.info/",
-      "pages": 48,
-      "errors": [
-        {
-          "page": "https://roxiestreams.info/mlb",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/motorsports",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/f1",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nba",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nfl",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-6",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nhl-streams-12",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nhl-streams-11",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nhl-streams-1",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nhl-streams-2",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nhl-streams-4",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nhl-streams-3",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nhl-streams-5",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/nhl-streams-9",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-1",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-10",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-11",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-18",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-15",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-19",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-2",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-21",
-          "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-25",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-3",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-26",
-          "error": "The read operation timed out"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-4",
-          "error": "<urlopen error timed out>"
-        },
-        {
-          "page": "https://roxiestreams.info/soccer-streams-5",
-          "error": "<urlopen error timed out>"
-        }
-      ]
-    },
-    {
-      "base": "https://roxiestreams.biz/",
       "pages": 54,
       "errors": []
     }
