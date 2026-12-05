@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="Philadelphia 76ers vs Atlanta Hawks">
+    <display-name>Dec 05 | Philadelphia 76ers vs Atlanta Hawks</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/0484991b4fa2b00731d0902286b236a1-thumbnail.jpg" />
+  </channel>
   <channel id="San Antonio Spurs vs Dallas Mavericks">
     <display-name>Dec 05 | San Antonio Spurs vs Dallas Mavericks</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/099c013aafb0f83b764db732044e6f30-thumbnail.jpg" />
@@ -8,6 +12,16 @@
     <display-name>Dec 05 | WWE Smackdown</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
   </channel>
+  <programme start="20261205080000 +0800" stop="20261205110000 +0800" channel="Philadelphia 76ers vs Atlanta Hawks">
+    <title>Dec 05 | Philadelphia 76ers vs Atlanta Hawks</title>
+    <desc>Live stream: Philadelphia 76ers vs Atlanta Hawks</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261205080000 +0800" stop="20261205110000 +0800" channel="Philadelphia 76ers vs Atlanta Hawks">
+    <title>Dec 05 | Philadelphia 76ers vs Atlanta Hawks</title>
+    <desc>Live stream: Philadelphia 76ers vs Atlanta Hawks (2)</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261205103000 +0800" stop="20261205133000 +0800" channel="San Antonio Spurs vs Dallas Mavericks">
     <title>Dec 05 | San Antonio Spurs vs Dallas Mavericks</title>
     <desc>Live stream: San Antonio Spurs vs Dallas Mavericks</desc>
