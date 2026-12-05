@@ -1,1 +1,5 @@
 #EXTM3U
+#EXTINF:-1 tvg-id="UFC Fight Night: Adesanya vs. Kopylov" tvg-name="UFC Fight Night: Adesanya vs. Kopylov" tvg-logo="https://static.ppvservices.st/assets/thumb/bc896ad9b87b3654a3afd6a342ac29cb-thumbnail.jpg" group-title="UFC",UFC Fight Night: Adesanya vs. Kopylov
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/ufc
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/para.m3u8
