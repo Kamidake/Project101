@@ -1,3 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="Boston Celtics vs Detroit Pistons">
+    <display-name>Dec 06 | Boston Celtics vs Detroit Pistons</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/cb49517d34d8b1028bbb732c025ef540-thumbnail.jpg" />
+  </channel>
+  <channel id="Memphis Grizzlies vs Portland Trail Blazers">
+    <display-name>Dec 06 | Memphis Grizzlies vs Portland Trail Blazers</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/fe7311a7c00d0465667b53a9f7fd3bf3-thumbnail.jpg" />
+  </channel>
+  <channel id="WWE Smackdown">
+    <display-name>WWE Smackdown</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
+  </channel>
+  <programme start="20261206083000 +0800" stop="20261206113000 +0800" channel="Boston Celtics vs Detroit Pistons">
+    <title>Dec 06 | Boston Celtics vs Detroit Pistons</title>
+    <desc>Live stream: Boston Celtics vs Detroit Pistons</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261206083000 +0800" stop="20261206113000 +0800" channel="Boston Celtics vs Detroit Pistons">
+    <title>Dec 06 | Boston Celtics vs Detroit Pistons</title>
+    <desc>Live stream: Boston Celtics vs Detroit Pistons (2)</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261206110000 +0800" stop="20261206140000 +0800" channel="Memphis Grizzlies vs Portland Trail Blazers">
+    <title>Dec 06 | Memphis Grizzlies vs Portland Trail Blazers</title>
+    <desc>Live stream: Memphis Grizzlies vs Portland Trail Blazers</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261206110000 +0800" stop="20261206140000 +0800" channel="Memphis Grizzlies vs Portland Trail Blazers">
+    <title>Dec 06 | Memphis Grizzlies vs Portland Trail Blazers</title>
+    <desc>Live stream: Memphis Grizzlies vs Portland Trail Blazers (2)</desc>
+    <category>NBA</category>
+  </programme>
 </tv>
