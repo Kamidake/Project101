@@ -1,17 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="San Antonio Spurs vs Dallas Mavericks">
-    <display-name>Dec 05 | San Antonio Spurs vs Dallas Mavericks</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <programme start="20261205103000 +0800" stop="20261205133000 +0800" channel="San Antonio Spurs vs Dallas Mavericks">
-    <title>Dec 05 | San Antonio Spurs vs Dallas Mavericks</title>
-    <desc>Live stream: San Antonio Spurs vs Dallas Mavericks</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261205103000 +0800" stop="20261205133000 +0800" channel="San Antonio Spurs vs Dallas Mavericks">
-    <title>Dec 05 | San Antonio Spurs vs Dallas Mavericks</title>
-    <desc>Live stream: San Antonio Spurs vs Dallas Mavericks (2)</desc>
-    <category>NBA</category>
-  </programme>
 </tv>
