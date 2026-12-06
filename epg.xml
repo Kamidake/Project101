@@ -12,10 +12,6 @@
     <display-name>Dec 07 | Orlando Magic vs Cleveland Cavaliers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/de28f3905bf7a384f6bf5e346887335c-thumbnail.jpg" />
   </channel>
-  <channel id="Phoenix Suns vs Houston Rockets">
-    <display-name>Dec 07 | Phoenix Suns vs Houston Rockets</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Washington Wizards vs New York Knicks">
     <display-name>Dec 07 | Washington Wizards vs New York Knicks</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/2700acca25b4e7e37c98f46c1a70c47c-thumbnail.jpg" />
@@ -33,11 +29,6 @@
   <programme start="20261207070000 +0800" stop="20261207100000 +0800" channel="Orlando Magic vs Cleveland Cavaliers">
     <title>Dec 07 | Orlando Magic vs Cleveland Cavaliers</title>
     <desc>Live stream: Orlando Magic vs Cleveland Cavaliers</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261207043000 +0800" stop="20261207073000 +0800" channel="Phoenix Suns vs Houston Rockets">
-    <title>Dec 07 | Phoenix Suns vs Houston Rockets</title>
-    <desc>Live stream: Phoenix Suns vs Houston Rockets</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261207070000 +0800" stop="20261207100000 +0800" channel="Washington Wizards vs New York Knicks">
