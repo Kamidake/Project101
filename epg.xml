@@ -1,35 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Milwaukee Bucks vs Utah Jazz">
-    <display-name>Dec 07 | Milwaukee Bucks vs Utah Jazz</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/93d76fb82e5ca59c91da40ae4110bb90-thumbnail.jpg" />
-  </channel>
-  <channel id="Phoenix Suns vs Houston Rockets">
-    <display-name>Dec 07 | Phoenix Suns vs Houston Rockets</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/6897e85df79e1e5103cbc5b62854b092-thumbnail.jpg" />
-  </channel>
   <channel id="UFC FN: Adesanya vs Kopylov">
     <display-name>UFC FN: Adesanya vs Kopylov</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ufc.png" />
   </channel>
-  <programme start="20261207060000 +0800" stop="20261207090000 +0800" channel="Milwaukee Bucks vs Utah Jazz">
-    <title>Dec 07 | Milwaukee Bucks vs Utah Jazz</title>
-    <desc>Live stream: Milwaukee Bucks vs Utah Jazz</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261207060000 +0800" stop="20261207090000 +0800" channel="Milwaukee Bucks vs Utah Jazz">
-    <title>Dec 07 | Milwaukee Bucks vs Utah Jazz</title>
-    <desc>Live stream: Milwaukee Bucks vs Utah Jazz (2)</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261207043000 +0800" stop="20261207073000 +0800" channel="Phoenix Suns vs Houston Rockets">
-    <title>Dec 07 | Phoenix Suns vs Houston Rockets</title>
-    <desc>Live stream: Phoenix Suns vs Houston Rockets</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261207043000 +0800" stop="20261207073000 +0800" channel="Phoenix Suns vs Houston Rockets">
-    <title>Dec 07 | Phoenix Suns vs Houston Rockets</title>
-    <desc>Live stream: Phoenix Suns vs Houston Rockets (2)</desc>
-    <category>NBA</category>
-  </programme>
 </tv>
