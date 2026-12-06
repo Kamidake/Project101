@@ -1,18 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="AEW Collision">
-    <display-name>Dec 06 | AEW Collision</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
-  </channel>
   <channel id="Memphis Grizzlies vs Portland Trail Blazers">
     <display-name>Dec 06 | Memphis Grizzlies vs Portland Trail Blazers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/fe7311a7c00d0465667b53a9f7fd3bf3-thumbnail.jpg" />
   </channel>
-  <programme start="20261206090000 +0800" stop="20261206120000 +0800" channel="AEW Collision">
-    <title>Dec 06 | AEW Collision</title>
-    <desc>Live stream: AEW Collision</desc>
-    <category>AEW</category>
-  </programme>
   <programme start="20261206110000 +0800" stop="20261206140000 +0800" channel="Memphis Grizzlies vs Portland Trail Blazers">
     <title>Dec 06 | Memphis Grizzlies vs Portland Trail Blazers</title>
     <desc>Live stream: Memphis Grizzlies vs Portland Trail Blazers</desc>
