@@ -1,7 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="UFC FN: Adesanya vs Kopylov">
-    <display-name>UFC FN: Adesanya vs Kopylov</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ufc.png" />
-  </channel>
 </tv>
