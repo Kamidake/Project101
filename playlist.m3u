@@ -1,8 +1,16 @@
 #EXTM3U
+#EXTINF:-1 tvg-id="Los Angeles Lakers vs Oklahoma City Thunder" tvg-name="Los Angeles Lakers vs Oklahoma City Thunder" tvg-logo="https://static.ppvservices.st/assets/thumb/1a1af67ddf0cb1f0d57a79d0467e9866-thumbnail.jpg" group-title="NBA",Los Angeles Lakers vs Oklahoma City Thunder
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-6
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba6.m3u8
 #EXTINF:-1 tvg-id="Milwaukee Bucks vs Utah Jazz" tvg-name="Milwaukee Bucks vs Utah Jazz" tvg-logo="https://static.ppvservices.st/assets/thumb/93d76fb82e5ca59c91da40ae4110bb90-thumbnail.jpg" group-title="NBA",Milwaukee Bucks vs Utah Jazz
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-2
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
 https://admin2.formaturamaxi.com.br/nba2.m3u8
+#EXTINF:-1 tvg-id="Orlando Magic vs Cleveland Cavaliers" tvg-name="Orlando Magic vs Cleveland Cavaliers" tvg-logo="https://static.ppvservices.st/assets/thumb/de28f3905bf7a384f6bf5e346887335c-thumbnail.jpg" group-title="NBA",Orlando Magic vs Cleveland Cavaliers
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-3
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba3.m3u8
 #EXTINF:-1 tvg-id="Phoenix Suns vs Houston Rockets" tvg-name="Phoenix Suns vs Houston Rockets" tvg-logo="https://static.ppvservices.st/assets/thumb/6897e85df79e1e5103cbc5b62854b092-thumbnail.jpg" group-title="NBA",Phoenix Suns vs Houston Rockets
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-1
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
