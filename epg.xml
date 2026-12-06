@@ -1,3 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="Phoenix Suns vs Houston Rockets">
+    <display-name>Dec 07 | Phoenix Suns vs Houston Rockets</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/6897e85df79e1e5103cbc5b62854b092-thumbnail.jpg" />
+  </channel>
+  <programme start="20261207043000 +0800" stop="20261207073000 +0800" channel="Phoenix Suns vs Houston Rockets">
+    <title>Dec 07 | Phoenix Suns vs Houston Rockets</title>
+    <desc>Live stream: Phoenix Suns vs Houston Rockets</desc>
+    <category>NBA</category>
+  </programme>
 </tv>
