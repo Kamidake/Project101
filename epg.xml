@@ -1,12 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Sacramento Kings vs Denver Nuggets">
-    <display-name>Dec 07 | Sacramento Kings vs Denver Nuggets</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
-  <programme start="20261207100000 +0800" stop="20261207130000 +0800" channel="Sacramento Kings vs Denver Nuggets">
-    <title>Dec 07 | Sacramento Kings vs Denver Nuggets</title>
-    <desc>Live stream: Sacramento Kings vs Denver Nuggets</desc>
-    <category>NBA</category>
-  </programme>
 </tv>
