@@ -1,19 +1,29 @@
 {
-  "updated_utc": "2026-12-07T07:02:30.673282+00:00",
-  "pages": 61,
-  "candidate_urls": 60,
-  "live_urls": 0,
-  "unavailable_urls": 6,
+  "updated_utc": "2026-12-08T03:01:05.848839+00:00",
+  "pages": 29,
+  "candidate_urls": 29,
+  "live_urls": 11,
+  "unavailable_urls": 12,
   "unsupported_pages": [],
-  "errors": [],
-  "event_groups": 0,
-  "event_posters": 0,
+  "errors": [
+    {
+      "page": "https://roxiestreams.info/tna",
+      "error": "HTTP Error 404: Not Found"
+    }
+  ],
+  "event_groups": 7,
+  "event_posters": 7,
   "roxie_source": "https://roxiestreams.info/",
   "roxie_attempts": [
     {
       "base": "https://roxiestreams.info/",
-      "pages": 61,
-      "errors": []
+      "pages": 29,
+      "errors": [
+        {
+          "page": "https://roxiestreams.info/tna",
+          "error": "HTTP Error 404: Not Found"
+        }
+      ]
     }
   ]
 }
