@@ -29,7 +29,7 @@ TIMEOUT = 12
 def fetch(url, referer=BASE):
     # Strip invisible Unicode artifacts that crash urllib
     clean_ua = UA.encode('latin-1', 'ignore').decode('latin-1')
-    
+
     for attempt in range(2):
         try:
             req = Request(url, headers={'User-Agent': clean_ua, 'Referer': referer})
@@ -92,36 +92,36 @@ def internal_links(text, page, base=None):
 
 @lru_cache(maxsize=64)
 def load_domains(url, referer):
-    return fetch(url, BASE)
+    return fetch(url, referer or BASE)
 
 
 def extract_sources(text, page, domain_loader=load_domains):
     text = html.unescape(text).replace(r'\/', '/')
     sources = set(re.findall(r'https?://[^\s\'"<>`]+\.m3u8(?:\?[^\s\'"<>`]*)?', text))
-    
+
     calls = re.findall(
-        r"getRandomStream\(\s*['\"]([^'\"]+\.m3u8[^'\"]*)['\"]\s*(?:,\s*['\"]([^'\"]+)['\"])?\s*\)", 
-        text
+        r"getRandomStream\(\s*['\"]([^'\"]+\.m3u8[^'\"]*)['\"]\s*(?:,\s*['\"]([^'\"]+)['\"])?\s*\)",
+        text,
     )
     if not calls:
         return sorted(sources)
-        
+
     default = re.search(r"function\s+getRandomStream\([^)]*subdomain\s*=\s*['\"]([^'\"]+)", text)
     domains = []
-    
+
     for name in set(re.findall(r"fetch\(\s*['\"]([^'\"]+\.txt)['\"]", text)):
-        domain_list = domain_loader(urljoin(page, name), BASE).splitlines()
+        domain_list = domain_loader(urljoin(page, name), page).splitlines()
         domains += [d.strip() for d in domain_list if re.fullmatch(r'[A-Za-z0-9.-]+', d.strip())]
-        
+
     if not domains:
         raise ValueError('No current stream domains could be loaded')
-        
+
     for path, subdomain in calls:
         for domain in sorted(set(domains)):
-            prefix = subdomain or (default.group(1) if default else "admin2")
-            clean_path = path.lstrip("/")
+            prefix = subdomain or (default.group(1) if default else 'admin2')
+            clean_path = path.lstrip('/')
             sources.add(f'https://{prefix}.{domain}/{clean_path}')
-            
+
     return sorted(sources)
 
 
@@ -139,8 +139,7 @@ def live_media(url, referer, depth=0):
     if not segments or '#EXTINF:' not in text:
         return False
     segment = urljoin(url, segments[-1])
-    
-    # Also clean User-Agent here for safety
+
     clean_ua = UA.encode('latin-1', 'ignore').decode('latin-1')
     req = Request(segment, headers={'User-Agent': clean_ua, 'Referer': referer, 'Range': 'bytes=0-1023'})
     with urlopen(req, timeout=TIMEOUT) as response:
@@ -154,20 +153,18 @@ def safe(value):
 def render(entries):
     lines = ['#EXTM3U']
     for entry in entries:
-        display = safe(entry.get("display_name", entry["name"]))
-        
-        # Aggressively remove duplicate tags (like " #2") from the string
+        display = safe(entry.get('display_name', entry['name']))
         shared_name = safe(re.sub(r'\s+#\d+', '', display))
-        
+
         extinf = f'#EXTINF:-1 tvg-id="{shared_name}" tvg-name="{shared_name}" '
         extinf += f'tvg-logo="{safe(entry.get("poster", ""))}" '
         extinf += f'group-title="{safe(entry["group"])}",{shared_name}'
-        
+
         lines.append(extinf)
         lines.append(f'#EXTVLCOPT:http-referrer={entry["page"]}')
         lines.append(f'#EXTVLCOPT:http-user-agent={UA}')
         lines.append(entry['url'])
-        
+
     return '\n'.join(lines) + '\n'
 
 
@@ -175,53 +172,49 @@ def render_epg(entries):
     """Generate an XMLTV format EPG for the live streams with dates and a pipe separator."""
     lines = ['<?xml version="1.0" encoding="UTF-8"?>']
     lines.append('<tv generator-info-name="LivePlaylist">')
-    
+
     seen_channels = set()
     programmes = []
-    
-    # Philippine Time is UTC+8
+
     tz_pht = dt.timezone(dt.timedelta(hours=8))
-    
+
     for entry in entries:
-        display = safe(entry.get("display_name", entry["name"]))
+        display = safe(entry.get('display_name', entry['name']))
         shared_name = safe(re.sub(r'\s+#\d+', '', display))
-        
-        # 1. Parse the date to prepend it with a pipe separator
-        date_prefix = ""
+
+        date_prefix = ''
         start_dt = None
-        if entry.get("starts_at"):
-            start_dt = dt.datetime.fromtimestamp(entry["starts_at"], tz_pht)
-            # Formats as "Oct 30 | "
+        if entry.get('starts_at'):
+            start_dt = dt.datetime.fromtimestamp(entry['starts_at'], tz_pht)
             date_prefix = start_dt.strftime('%b %d | ')
-            
+
         channel_id = html.escape(shared_name, quote=True)
         display_name_with_date = html.escape(date_prefix + shared_name, quote=True)
-        
+
         if channel_id not in seen_channels:
             seen_channels.add(channel_id)
             lines.append(f'  <channel id="{channel_id}">')
             lines.append(f'    <display-name>{display_name_with_date}</display-name>')
-            if entry.get("poster"):
+            if entry.get('poster'):
                 lines.append(f'    <icon src="{html.escape(entry["poster"], quote=True)}" />')
             lines.append('  </channel>')
-            
+
         if start_dt:
-            # Check for UFC or Boxing in the title or group to extend duration
             search_text = f"{display} {entry.get('group', '')}".lower()
             if 'ufc' in search_text or 'boxing' in search_text:
                 stop_dt = start_dt + dt.timedelta(hours=8)
             else:
                 stop_dt = start_dt + dt.timedelta(hours=3)
-            
+
             start_str = start_dt.strftime('%Y%m%d%H%M%S +0800')
             stop_str = stop_dt.strftime('%Y%m%d%H%M%S +0800')
-            
+
             programmes.append(f'  <programme start="{start_str}" stop="{stop_str}" channel="{channel_id}">')
             programmes.append(f'    <title>{display_name_with_date}</title>')
             programmes.append(f'    <desc>Live stream: {html.escape(entry["name"], quote=True)}</desc>')
             programmes.append(f'    <category>{html.escape(entry["group"], quote=True)}</category>')
             programmes.append('  </programme>')
-            
+
     lines.extend(programmes)
     lines.append('</tv>')
     return '\n'.join(lines) + '\n'
@@ -262,8 +255,6 @@ def discover_roxie(base, pool):
             except Exception as exc:
                 pages[page] = ''
                 errors.append({'page': page, 'error': str(exc)})
-    if pending - pages.keys():
-        errors.append({'error': 'Crawl depth limit reached'})
     return pages, labels, errors
 
 
@@ -273,7 +264,7 @@ def collect_roxie(pages, labels):
     unsupported = []
     event_labels = {}
     scheduled = {}
-    
+
     for parent, text in sorted(pages.items()):
         if urlsplit(parent).path.strip('/'):
             for (target, label), stamp in start_times(text, parent, internal_links).items():
@@ -281,8 +272,10 @@ def collect_roxie(pages, labels):
             for target, label in internal_links(text, parent):
                 if label:
                     event_labels.setdefault(target, set()).add(clean_title(label))
-                    
+
     for page, text in sorted(pages.items()):
+        if not text:
+            continue
         try:
             sources = extract_sources(text, page)
             for url in sources:
@@ -291,23 +284,25 @@ def collect_roxie(pages, labels):
                 for name in names:
                     candidates.setdefault(url, []).append({
                         'name': name,
-                        'group': roxie_group(page), 
+                        'group': roxie_group(page),
                         'provider': 'RoxieStreams',
-                        'page': page, 
+                        'page': page,
                         'url': url,
-                        'starts_at': scheduled.get((page, name))
+                        'starts_at': scheduled.get((page, name)),
                     })
             if not sources and re.search(r'<(?:iframe|video)\b', text):
                 unsupported.append(page)
         except Exception as exc:
             errors.append({'page': page, 'error': str(exc)})
-            
+
     return candidates, unsupported, errors
 
 
 def select_roxie(pool):
     global BASE
     attempts = []
+    best = None
+
     for base in dict.fromkeys((BASE, *BACKUPS)):
         BASE = base
         try:
@@ -318,12 +313,19 @@ def select_roxie(pool):
                 errors.append({'error': 'No HLS sources discovered'})
         except Exception as exc:
             pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
-            
+
         attempts.append({'base': base, 'pages': len(pages), 'errors': errors.copy()})
-        if not errors:
-            break
+        has_fatal_error = any('page' not in err for err in errors)
+
+        if candidates and not has_fatal_error:
+            return pages, candidates, unsupported, errors, attempts
+
+        if best is None or len(candidates) > len(best[1]):
+            best = (pages, candidates, unsupported, errors)
+
         print(f'Incomplete discovery on {base}; trying backup', flush=True)
-        
+
+    pages, candidates, unsupported, errors = best
     return pages, candidates, unsupported, errors, attempts
 
 
@@ -331,25 +333,25 @@ def filter_expired_streams(entries):
     """Remove streams whose event stopped more than an hour ago."""
     tz_pht = dt.timezone(dt.timedelta(hours=8))
     now_pht = dt.datetime.now(tz_pht)
-    
+
     active_entries = []
-    
+
     for entry in entries:
-        if entry.get("starts_at"):
-            start_dt = dt.datetime.fromtimestamp(entry["starts_at"], tz_pht)
-            display = safe(entry.get("display_name", entry["name"]))
-            
+        if entry.get('starts_at'):
+            start_dt = dt.datetime.fromtimestamp(entry['starts_at'], tz_pht)
+            display = safe(entry.get('display_name', entry['name']))
+
             search_text = f"{display} {entry.get('group', '')}".lower()
             if 'ufc' in search_text or 'boxing' in search_text:
                 stop_dt = start_dt + dt.timedelta(hours=8)
             else:
                 stop_dt = start_dt + dt.timedelta(hours=3)
-            
+
             if now_pht > stop_dt + dt.timedelta(hours=1):
                 continue
-                
+
         active_entries.append(entry)
-        
+
     return active_entries
 
 
@@ -359,7 +361,7 @@ def main():
         pages, candidates, unsupported, errors, attempts = select_roxie(pool)
         entries, unavailable = [], 0
         print(f'Checking {len(candidates)} HLS URLs from {len(pages)} pages...', flush=True)
-        
+
         def check(aliases):
             for entry in aliases:
                 try:
@@ -368,7 +370,7 @@ def main():
                 except Exception:
                     pass
             return None
-            
+
         for index, result in enumerate(pool.map(check, candidates.values()), 1):
             if index % 10 == 0:
                 print(f'Checked {index}/{len(candidates)} URLs', flush=True)
@@ -376,34 +378,34 @@ def main():
                 entries.extend(result)
             else:
                 unavailable += 1
-                
+
     entries = enrich(decorate(entries))
     entries = filter_expired_streams(entries)
-    
+
     report = {
-        'updated_utc': dt.datetime.now(dt.timezone.utc).isoformat(), 
+        'updated_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
         'pages': len(pages),
-        'candidate_urls': len(candidates), 
-        'live_urls': len(entries), 
+        'candidate_urls': len(candidates),
+        'live_urls': len(entries),
         'unavailable_urls': unavailable,
-        'unsupported_pages': unsupported, 
+        'unsupported_pages': unsupported,
         'errors': errors,
         'event_groups': len({e['event_id'] for e in entries if 'event_id' in e}),
         'event_posters': sum('assets/logos/' not in e.get('poster', 'assets/logos/') for e in entries),
-        'roxie_source': BASE, 
-        'roxie_attempts': attempts
+        'roxie_source': BASE,
+        'roxie_attempts': attempts,
     }
-    
+
     Path('status.json').write_text(json.dumps(report, indent=2) + '\n')
-    print(json.dumps(report, indent=2))
-    
-    if errors or not candidates:
-        raise RuntimeError('Incomplete discovery; playlist was not updated. See status.json.')
-        
-    # Generate and save both the M3U playlist and the XMLTV EPG
+    print(json.dumps(report, indent=2), flush=True)
+
+    # Only fail when no candidate URLs were discovered at all
+    if not candidates:
+        raise RuntimeError('Discovery failed; no candidate HLS URLs found. See status.json.')
+
     m3u_changed = write_playlist_if_changed(render(entries))
     epg_changed = write_playlist_if_changed(render_epg(entries), Path('epg.xml'))
-    
+
     if m3u_changed or epg_changed:
         print('Files generated successfully (playlist.m3u & epg.xml).', flush=True)
     else:
