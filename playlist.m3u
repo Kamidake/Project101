@@ -1,17 +1,1 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="Boston Celtics vs Atlanta Hawks" tvg-name="Boston Celtics vs Atlanta Hawks" tvg-logo="https://static.ppvservices.st/assets/thumb/8d9464e59df8a2438ff3643d4efc09a8-thumbnail.jpg" group-title="NBA",Boston Celtics vs Atlanta Hawks
-#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-1
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
-https://admin.formaturamaxi.com.br/nba.m3u8
-#EXTINF:-1 tvg-id="San Antonio Spurs vs Memphis Grizzlies" tvg-name="San Antonio Spurs vs Memphis Grizzlies" tvg-logo="https://static.ppvservices.st/assets/thumb/96ccc11c610a4d8d4ee1c9825bcf11a9-thumbnail.jpg" group-title="NBA",San Antonio Spurs vs Memphis Grizzlies
-#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-2
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
-https://admin2.formaturamaxi.com.br/nba2.m3u8
-#EXTINF:-1 tvg-id="UFC 335: Oliveira vs. Lopes" tvg-name="UFC 335: Oliveira vs. Lopes" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ufc.png" group-title="UFC",UFC 335: Oliveira vs. Lopes
-#EXTVLCOPT:http-referrer=https://roxiestreams.info/ufc
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
-https://temp.formaturamaxi.com.br/sn.m3u8
-#EXTINF:-1 tvg-id="WWE NXT" tvg-name="WWE NXT" tvg-logo="https://static.ppvservices.st/assets/thumb/ef5595e08561ede45c52b36a0b62af76-thumbnail.jpg" group-title="WWE",WWE NXT
-#EXTVLCOPT:http-referrer=https://roxiestreams.info/wwe-streams
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
-https://admin2.formaturamaxi.com.br/wwe.m3u8
