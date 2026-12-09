@@ -10,7 +10,7 @@
   </channel>
   <channel id="WWE NXT">
     <display-name>Dec 09 | WWE NXT</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/ef5595e08561ede45c52b36a0b62af76-thumbnail.jpg" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
   </channel>
   <programme start="20261209103000 +0800" stop="20261209133000 +0800" channel="San Antonio Spurs vs Memphis Grizzlies">
     <title>Dec 09 | San Antonio Spurs vs Memphis Grizzlies</title>
