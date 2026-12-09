@@ -1,9 +1,9 @@
 {
-  "updated_utc": "2026-12-09T09:32:49.301525+00:00",
-  "pages": 47,
-  "candidate_urls": 45,
+  "updated_utc": "2026-12-09T09:47:43.659623+00:00",
+  "pages": 46,
+  "candidate_urls": 44,
   "live_urls": 1,
-  "unavailable_urls": 41,
+  "unavailable_urls": 40,
   "unsupported_pages": [],
   "errors": [
     {
@@ -17,7 +17,7 @@
   "roxie_attempts": [
     {
       "base": "https://roxiestreams.info/",
-      "pages": 47,
+      "pages": 46,
       "errors": [
         {
           "page": "https://roxiestreams.info/tna",
