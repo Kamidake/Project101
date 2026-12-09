@@ -1,23 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="San Antonio Spurs vs Memphis Grizzlies">
-    <display-name>Dec 09 | San Antonio Spurs vs Memphis Grizzlies</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="UFC 335: Oliveira vs. Lopes">
     <display-name>Dec 13 | UFC 335: Oliveira vs. Lopes</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ufc.png" />
   </channel>
-  <programme start="20261209103000 +0800" stop="20261209133000 +0800" channel="San Antonio Spurs vs Memphis Grizzlies">
-    <title>Dec 09 | San Antonio Spurs vs Memphis Grizzlies</title>
-    <desc>Live stream: San Antonio Spurs vs Memphis Grizzlies</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261209103000 +0800" stop="20261209133000 +0800" channel="San Antonio Spurs vs Memphis Grizzlies">
-    <title>Dec 09 | San Antonio Spurs vs Memphis Grizzlies</title>
-    <desc>Live stream: San Antonio Spurs vs Memphis Grizzlies (2)</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261213060000 +0800" stop="20261213140000 +0800" channel="UFC 335: Oliveira vs. Lopes">
     <title>Dec 13 | UFC 335: Oliveira vs. Lopes</title>
     <desc>Live stream: UFC 335: Oliveira vs. Lopes</desc>
