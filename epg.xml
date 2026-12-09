@@ -8,10 +8,6 @@
     <display-name>Dec 13 | UFC 335: Oliveira vs. Lopes</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ufc.png" />
   </channel>
-  <channel id="WWE NXT">
-    <display-name>Dec 09 | WWE NXT</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
-  </channel>
   <programme start="20261209103000 +0800" stop="20261209133000 +0800" channel="San Antonio Spurs vs Memphis Grizzlies">
     <title>Dec 09 | San Antonio Spurs vs Memphis Grizzlies</title>
     <desc>Live stream: San Antonio Spurs vs Memphis Grizzlies</desc>
@@ -26,10 +22,5 @@
     <title>Dec 13 | UFC 335: Oliveira vs. Lopes</title>
     <desc>Live stream: UFC 335: Oliveira vs. Lopes</desc>
     <category>UFC</category>
-  </programme>
-  <programme start="20261209090000 +0800" stop="20261209120000 +0800" channel="WWE NXT">
-    <title>Dec 09 | WWE NXT</title>
-    <desc>Live stream: WWE NXT</desc>
-    <category>WWE</category>
   </programme>
 </tv>
