@@ -8,6 +8,10 @@
     <display-name>Dec 12 | PFL MENA 12: Al Khobar</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
   </channel>
+  <channel id="Indiana Pacers vs Washington Wizards">
+    <display-name>Dec 11 | Indiana Pacers vs Washington Wizards</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/3bdece99d2afe00ee2c6629478bb2349-thumbnail.jpg" />
+  </channel>
   <programme start="20261212013000 +0800" stop="20261212043000 +0800" channel="FURY vs JOSHUA">
     <title>Dec 12 | FURY vs JOSHUA</title>
     <desc>Live stream: FURY vs JOSHUA</desc>
@@ -17,5 +21,10 @@
     <title>Dec 12 | PFL MENA 12: Al Khobar</title>
     <desc>Live stream: PFL MENA 12: Al Khobar</desc>
     <category>Combat Sports</category>
+  </programme>
+  <programme start="20261211080000 +0800" stop="20261211110000 +0800" channel="Indiana Pacers vs Washington Wizards">
+    <title>Dec 11 | Indiana Pacers vs Washington Wizards</title>
+    <desc>Live stream: Indiana Pacers vs Washington Wizards</desc>
+    <category>NBA</category>
   </programme>
 </tv>
