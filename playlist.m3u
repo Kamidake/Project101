@@ -1,1 +1,13 @@
 #EXTM3U
+#EXTINF:-1 tvg-id="FURY vs JOSHUA" tvg-name="FURY vs JOSHUA" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" group-title="Combat Sports",FURY vs JOSHUA
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/ppv-streams-1
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://temp.formaturamaxi.com.br/ppv.m3u8
+#EXTINF:-1 tvg-id="PFL MENA 12: Al Khobar" tvg-name="PFL MENA 12: Al Khobar" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" group-title="Combat Sports",PFL MENA 12: Al Khobar
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/ppv-streams-1
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://temp.formaturamaxi.com.br/ppv.m3u8
+#EXTINF:-1 tvg-id="The Show Before the Show (Huni vs TKV)" tvg-name="The Show Before the Show (Huni vs TKV)" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" group-title="Combat Sports",The Show Before the Show (Huni vs TKV)
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/ppv-streams-1
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://temp.formaturamaxi.com.br/ppv.m3u8
