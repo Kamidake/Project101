@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="AEW">
+    <display-name>Dec 10 | AEW</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
+  </channel>
   <channel id="UFC 335: Oliveira vs. Lopes">
     <display-name>Dec 13 | UFC 335: Oliveira vs. Lopes</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ufc.png" />
   </channel>
+  <programme start="20261210090000 +0800" stop="20261210120000 +0800" channel="AEW">
+    <title>Dec 10 | AEW</title>
+    <desc>Live stream: AEW</desc>
+    <category>AEW</category>
+  </programme>
   <programme start="20261213060000 +0800" stop="20261213140000 +0800" channel="UFC 335: Oliveira vs. Lopes">
     <title>Dec 13 | UFC 335: Oliveira vs. Lopes</title>
     <desc>Live stream: UFC 335: Oliveira vs. Lopes</desc>
