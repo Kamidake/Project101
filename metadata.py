@@ -41,8 +41,8 @@ def clean_title(value):
 def normalize_for_identity(title):
     """Normalize titles to group matching events across minor formatting differences."""
     t = clean_title(title).lower()
-    t = re.sub(r'\s+(?:vs\.?|v|@|at|-)\s+', ' vs ', t)
-    t = re.sub(r'[^a-z0-9 ]+', '', t)
+    t = re.sub(r'\s+(?:vs\.?|v|@|at)\s+', ' vs ', t)
+    t = re.sub(r'[^a-z0-9 ]+', ' ', t)
     return ' '.join(t.split())
 
 
@@ -67,21 +67,34 @@ def _safe_int(value, default=0):
         return default
 
 
-def _resolve_group(entry, raw_url, search_string, http_referer):
+def _extract_referrer(entry, http_referer):
+    parts = [http_referer]
+    for key in ('referer', 'http_referer', 'referrer'):
+        val = str(entry.get(key) or '').strip().lower()
+        if val:
+            parts.append(val)
+    return ' '.join(parts).strip()
+
+
+def _resolve_group(entry, search_string, http_referer):
     current_group = entry.get('group')
     if current_group in ALLOWED_GROUPS:
         return current_group
+
+    referrer_text = _extract_referrer(entry, http_referer)
+    if referrer_text and PPV_REGEX.search(referrer_text):
+        return PPV_GROUP
+
+    page_val = str(entry.get('page') or '').strip()
+    slug_group = roxie_group(page_val) if page_val else 'Live'
+    if slug_group in ALLOWED_GROUPS:
+        return slug_group
 
     if TNA_REGEX.search(search_string):
         return 'TNA'
     if UFC_REGEX.search(search_string):
         return 'UFC'
-
-    slug_group = roxie_group(entry.get('page') or raw_url)
-    if slug_group in ALLOWED_GROUPS:
-        return slug_group
-
-    if PPV_REGEX.search(http_referer) or PPV_REGEX.search(search_string):
+    if PPV_REGEX.search(search_string):
         return PPV_GROUP
 
     return slug_group
@@ -114,7 +127,7 @@ def decorate(entries):
         name_val = str(entry.get('name') or '').lower()
         search_string = f"{http_referer} {url_val} {name_val}".strip()
 
-        current_group = _resolve_group(entry, raw_url, search_string, http_referer)
+        current_group = _resolve_group(entry, search_string, http_referer)
         entry['group'] = current_group
         if current_group not in ALLOWED_GROUPS:
             continue
@@ -149,7 +162,7 @@ def decorate(entries):
             base_name = entry['display_name']
             entry['name'] = base_name if index == 0 else f"{base_name} ({index + 1})"
 
-            tvg_identity = (event_key[0], entry['name'], event_key[2])
+            tvg_identity = (event_key[0], identity_name, event_key[2], dedup_key)
             digest = hashlib.sha256(repr(tvg_identity).encode('utf-8')).hexdigest()[:16]
             entry['tvg_id'] = f"zerostreams.{digest}"
 
