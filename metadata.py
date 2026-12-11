@@ -2,6 +2,7 @@ import hashlib
 import html
 import re
 import time
+from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 LOGO_BASE = 'https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/'
@@ -11,7 +12,7 @@ GROUPS = {
     'mlb': 'MLB', 'soccer': 'Soccer', 'f1': 'Formula 1', 'nascar': 'NASCAR',
     'motogp': 'MotoGP', 'mxgp': 'MXGP', 'wwe': 'WWE', 'ufc': 'UFC',
     'boxing': 'Boxing', 'fighting': 'Combat Sports', 'motorsports': 'Motorsports',
-    'aew': 'AEW', 'tna': 'TNA', 'ppv': 'Combat Sports',
+    'aew': 'AEW', 'tna': 'TNA', 'ppv': 'PPV',
 }
 
 LOGOS = {
@@ -19,11 +20,13 @@ LOGOS = {
     'Soccer': 'soccer', 'Formula 1': 'formula-1', 'NASCAR': 'nascar', 'MotoGP': 'motogp',
     'MXGP': 'mxgp', 'WWE': 'wwe', 'UFC': 'ufc', 'Boxing': 'boxing',
     'Combat Sports': 'combat-sports', 'Motorsports': 'motorsports',
-    'AEW': 'aew', 'TNA': 'tna',
+    'AEW': 'aew', 'TNA': 'tna', 'PPV': 'ppv',
 }
 
-ALLOWED_GROUPS = {'NBA', 'Combat Sports', 'Boxing', 'AEW', 'WWE', 'UFC', 'TNA'}
-PPV_GROUP = 'Combat Sports'
+ALLOWED_GROUPS = {'NBA', 'Combat Sports', 'Boxing', 'AEW', 'WWE', 'UFC', 'TNA', 'PPV'}
+PPV_GROUP = 'PPV'
+STREAM_DURATION_SECONDS = 10800  # 3 hours
+GRACE_PERIOD_SECONDS = 900       # 15 minutes
 
 TNA_REGEX = re.compile(r'\btna\b', re.IGNORECASE)
 UFC_REGEX = re.compile(r'\bufc\b', re.IGNORECASE)
@@ -52,7 +55,7 @@ def roxie_group(page):
 
 def fallback_logo(group):
     """Return the default logo URL for a given group."""
-    return LOGO_BASE + LOGOS.get(group, 'live') + '.png'
+    return f"{LOGO_BASE}{LOGOS.get(group, 'live')}.png"
 
 
 def _safe_int(value, default=0):
@@ -64,10 +67,31 @@ def _safe_int(value, default=0):
         return default
 
 
+def _resolve_group(entry, raw_url, search_string, http_referer):
+    current_group = entry.get('group')
+    if current_group in ALLOWED_GROUPS:
+        return current_group
+
+    if TNA_REGEX.search(search_string):
+        return 'TNA'
+    if UFC_REGEX.search(search_string):
+        return 'UFC'
+
+    slug_group = roxie_group(entry.get('page') or raw_url)
+    if slug_group in ALLOWED_GROUPS:
+        return slug_group
+
+    if PPV_REGEX.search(http_referer) or PPV_REGEX.search(search_string):
+        return PPV_GROUP
+
+    return slug_group
+
+
 def decorate(entries):
     """Deduplicate events and streams to keep the playlist and EPG clean."""
     events = {}
     now_ts = int(time.time())
+    today_bucket = datetime.fromtimestamp(now_ts, tz=timezone.utc).strftime('%Y-%m-%d')
 
     for source in entries:
         entry = dict(source)
@@ -76,10 +100,10 @@ def decorate(entries):
             continue
 
         starts_at = _safe_int(entry.get('starts_at'), 0)
-        default_end = (starts_at + 10800) if starts_at else 0
+        default_end = (starts_at + STREAM_DURATION_SECONDS) if starts_at else 0
         ends_at = _safe_int(entry.get('ends_at'), default_end)
 
-        if ends_at and now_ts > (ends_at + 900):
+        if ends_at and now_ts > (ends_at + GRACE_PERIOD_SECONDS):
             continue
 
         page_val = str(entry.get('page') or '').lower()
@@ -88,20 +112,9 @@ def decorate(entries):
 
         url_val = raw_url.lower()
         name_val = str(entry.get('name') or '').lower()
-        search_string = f"{http_referer} {url_val} {name_val}"
+        search_string = f"{http_referer} {url_val} {name_val}".strip()
 
-        current_group = entry.get('group')
-        if PPV_REGEX.search(http_referer):
-            if not current_group or current_group not in ALLOWED_GROUPS:
-                current_group = PPV_GROUP
-        elif not current_group or current_group == 'Live':
-            if TNA_REGEX.search(search_string):
-                current_group = 'TNA'
-            elif UFC_REGEX.search(search_string):
-                current_group = 'UFC'
-            else:
-                current_group = roxie_group(entry.get('page') or raw_url)
-
+        current_group = _resolve_group(entry, raw_url, search_string, http_referer)
         entry['group'] = current_group
         if current_group not in ALLOWED_GROUPS:
             continue
@@ -110,10 +123,10 @@ def decorate(entries):
         if not clean_name:
             continue
 
-        identity_name = normalize_for_identity(clean_name)
+        identity_name = normalize_for_identity(clean_name) or clean_name.lower()
         entry['display_name'] = clean_name
 
-        starts_at_rounded = (starts_at // 3600) * 3600 if starts_at else 0
+        starts_at_rounded = (starts_at // 3600) * 3600 if starts_at else f"undated:{today_bucket}"
         event_key = (current_group, identity_name, starts_at_rounded)
 
         parsed = urlsplit(raw_url)
@@ -122,7 +135,7 @@ def decorate(entries):
         events.setdefault(event_key, {})
         if dedup_key not in events[event_key]:
             entry['poster'] = entry.get('poster') or fallback_logo(current_group)
-            entry['event_id'] = f"{current_group}:{clean_name}:{starts_at}"
+            entry['event_id'] = f"{current_group}:{identity_name}:{starts_at_rounded}"
             entry['provider'] = entry.get('provider') or 'RoxieStreams'
             entry['url'] = raw_url
             events[event_key][dedup_key] = entry
@@ -137,9 +150,8 @@ def decorate(entries):
             entry['name'] = base_name if index == 0 else f"{base_name} ({index + 1})"
 
             tvg_identity = (event_key[0], entry['name'], event_key[2])
-            entry['tvg_id'] = 'zerostreams.' + hashlib.sha256(
-                repr(tvg_identity).encode('utf-8')
-            ).hexdigest()[:16]
+            digest = hashlib.sha256(repr(tvg_identity).encode('utf-8')).hexdigest()[:16]
+            entry['tvg_id'] = f"zerostreams.{digest}"
 
             final_entries.append(entry)
 
