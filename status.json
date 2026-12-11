@@ -1,9 +1,9 @@
 {
-  "updated_utc": "2026-12-11T10:51:40.173604+00:00",
-  "pages": 53,
-  "candidate_urls": 51,
+  "updated_utc": "2026-12-11T11:04:32.490416+00:00",
+  "pages": 27,
+  "candidate_urls": 23,
   "live_urls": 0,
-  "unavailable_urls": 36,
+  "unavailable_urls": 20,
   "unsupported_pages": [],
   "errors": [],
   "event_groups": 0,
@@ -12,7 +12,7 @@
   "roxie_attempts": [
     {
       "base": "https://roxiestreams.info/",
-      "pages": 53,
+      "pages": 27,
       "errors": []
     }
   ]
