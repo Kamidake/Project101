@@ -43,6 +43,11 @@
     <desc>Live stream: Detroit Pistons vs Philadelphia 76ers</desc>
     <category>NBA</category>
   </programme>
+  <programme start="20261211080000 +0800" stop="20261211110000 +0800" channel="Detroit Pistons vs Philadelphia 76ers">
+    <title>Dec 11 | Detroit Pistons vs Philadelphia 76ers</title>
+    <desc>Live stream: Detroit Pistons vs Philadelphia 76ers (2)</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261211080000 +0800" stop="20261211110000 +0800" channel="Indiana Pacers vs Washington Wizards">
     <title>Dec 11 | Indiana Pacers vs Washington Wizards</title>
     <desc>Live stream: Indiana Pacers vs Washington Wizards</desc>
