@@ -10,7 +10,7 @@ https://temp2.formaturamaxi.com.br/nba6.m3u8
 #EXTINF:-1 tvg-id="Detroit Pistons vs Philadelphia 76ers" tvg-name="Detroit Pistons vs Philadelphia 76ers" tvg-logo="https://static.ppvservices.st/assets/thumb/ffd23408d8565fb8ba36f0cd2e98b029-thumbnail.jpg" group-title="NBA",Detroit Pistons vs Philadelphia 76ers
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
-https://admin.formaturamaxi.com.br/76ers.m3u8
+https://temp2.formaturamaxi.com.br/76ers.m3u8
 #EXTINF:-1 tvg-id="Detroit Pistons vs Philadelphia 76ers" tvg-name="Detroit Pistons vs Philadelphia 76ers" tvg-logo="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" group-title="NBA",Detroit Pistons vs Philadelphia 76ers
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
@@ -27,6 +27,10 @@ https://temp2.formaturamaxi.com.br/nba5.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-1
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
 https://temp2.formaturamaxi.com.br/nba.m3u8
+#EXTINF:-1 tvg-id="Portland Trail Blazers vs Dallas Mavericks" tvg-name="Portland Trail Blazers vs Dallas Mavericks" tvg-logo="https://static.ppvservices.st/assets/thumb/2e5d014425b38ce1775c306786f9f564-thumbnail.jpg" group-title="NBA",Portland Trail Blazers vs Dallas Mavericks
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-8
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://tedesco.formaturamaxi.com.br/nba8.m3u8
 #EXTINF:-1 tvg-id="Toronto Raptors vs Milwaukee Bucks" tvg-name="Toronto Raptors vs Milwaukee Bucks" tvg-logo="https://static.ppvservices.st/assets/thumb/019219e0cc2d17b189f3ddbf1301026e-thumbnail.jpg" group-title="NBA",Toronto Raptors vs Milwaukee Bucks
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-7
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
