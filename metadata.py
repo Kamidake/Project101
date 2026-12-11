@@ -42,7 +42,7 @@ def normalize_for_identity(title):
     """Normalize titles to group matching events across minor formatting differences."""
     t = clean_title(title).lower()
     t = re.sub(r'\s+(?:vs\.?|v|@|at)\s+', ' vs ', t)
-    t = re.sub(r'[^a-z0-9 ]+', ' ', t)
+    t = re.sub(r'[^a-z0-9 ]+', '', t)
     return ' '.join(t.split())
 
 
@@ -76,7 +76,7 @@ def _extract_referrer(entry, http_referer):
     return ' '.join(parts).strip()
 
 
-def _resolve_group(entry, search_string, http_referer):
+def _resolve_group(entry, raw_url, search_string, http_referer):
     current_group = entry.get('group')
     if current_group in ALLOWED_GROUPS:
         return current_group
@@ -85,15 +85,15 @@ def _resolve_group(entry, search_string, http_referer):
     if referrer_text and PPV_REGEX.search(referrer_text):
         return PPV_GROUP
 
-    page_val = str(entry.get('page') or '').strip()
-    slug_group = roxie_group(page_val) if page_val else 'Live'
-    if slug_group in ALLOWED_GROUPS:
-        return slug_group
-
     if TNA_REGEX.search(search_string):
         return 'TNA'
     if UFC_REGEX.search(search_string):
         return 'UFC'
+
+    slug_group = roxie_group(entry.get('page') or raw_url)
+    if slug_group in ALLOWED_GROUPS:
+        return slug_group
+
     if PPV_REGEX.search(search_string):
         return PPV_GROUP
 
@@ -127,7 +127,7 @@ def decorate(entries):
         name_val = str(entry.get('name') or '').lower()
         search_string = f"{http_referer} {url_val} {name_val}".strip()
 
-        current_group = _resolve_group(entry, search_string, http_referer)
+        current_group = _resolve_group(entry, raw_url, search_string, http_referer)
         entry['group'] = current_group
         if current_group not in ALLOWED_GROUPS:
             continue
