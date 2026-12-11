@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="TBD vs TBD">
-    <display-name>Dec 12 | TBD vs TBD</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
+  <channel id="San Antonio Spurs vs Boston Celtics">
+    <display-name>Dec 12 | San Antonio Spurs vs Boston Celtics</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/8d53f19a53037034cde009067e8b6e27-thumbnail.jpg" />
   </channel>
-  <programme start="20261212090000 +0800" stop="20261212120000 +0800" channel="TBD vs TBD">
-    <title>Dec 12 | TBD vs TBD</title>
-    <desc>Live stream: TBD vs TBD</desc>
+  <programme start="20261212090000 +0800" stop="20261212120000 +0800" channel="San Antonio Spurs vs Boston Celtics">
+    <title>Dec 12 | San Antonio Spurs vs Boston Celtics</title>
+    <desc>Live stream: San Antonio Spurs vs Boston Celtics</desc>
     <category>NBA</category>
   </programme>
 </tv>
