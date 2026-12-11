@@ -39,7 +39,10 @@ jobs:
           git add playlist.m3u status.json epg.xml
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh live playlist and EPG'
-            git push
+            git fetch origin main
+            git reset --soft origin/main
+            git commit -m 'Refresh live playlist and EPG'
+            git push origin main
           else
             echo 'Files unchanged; skipping repository update.'
           fi
