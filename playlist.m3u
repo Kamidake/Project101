@@ -1,5 +1,5 @@
 #EXTM3U
-#EXTINF:-1 tvg-id="Denver Nuggets vs Golden State Warriors" tvg-name="Denver Nuggets vs Golden State Warriors" tvg-logo="https://static.ppvservices.st/assets/thumb/b76f52a95342bf4ddcc2b32a1e3246f2-thumbnail.jpg" group-title="NBA",Denver Nuggets vs Golden State Warriors
+#EXTINF:-1 tvg-id="Denver Nuggets vs Golden State Warriors" tvg-name="Denver Nuggets vs Golden State Warriors" tvg-logo="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" group-title="NBA",Denver Nuggets vs Golden State Warriors
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-10
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
 https://temp2.formaturamaxi.com.br/nba10.m3u8
@@ -7,11 +7,11 @@ https://temp2.formaturamaxi.com.br/nba10.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-13
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
 https://temp2.formaturamaxi.com.br/nba13.m3u8
-#EXTINF:-1 tvg-id="Minnesota Timberwolves vs Sacramento Kings" tvg-name="Minnesota Timberwolves vs Sacramento Kings" tvg-logo="https://static.ppvservices.st/assets/thumb/0713a76772e7a8f47e31133b1ece30d4-thumbnail.jpg" group-title="NBA",Minnesota Timberwolves vs Sacramento Kings
+#EXTINF:-1 tvg-id="Minnesota Timberwolves vs Sacramento Kings" tvg-name="Minnesota Timberwolves vs Sacramento Kings" tvg-logo="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" group-title="NBA",Minnesota Timberwolves vs Sacramento Kings
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-12
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
 https://tedesco.formaturamaxi.com.br/nba12.m3u8
-#EXTINF:-1 tvg-id="Utah Jazz vs Los Angeles Lakers" tvg-name="Utah Jazz vs Los Angeles Lakers" tvg-logo="https://static.ppvservices.st/assets/thumb/42d6fa9068ad6f6a1d6f095df7a12d89-thumbnail.jpg" group-title="NBA",Utah Jazz vs Los Angeles Lakers
+#EXTINF:-1 tvg-id="Utah Jazz vs Los Angeles Lakers" tvg-name="Utah Jazz vs Los Angeles Lakers" tvg-logo="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" group-title="NBA",Utah Jazz vs Los Angeles Lakers
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-11
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
 https://temp2.formaturamaxi.com.br/nba11.m3u8

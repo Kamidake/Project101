@@ -2,7 +2,7 @@
 <tv generator-info-name="LivePlaylist">
   <channel id="Denver Nuggets vs Golden State Warriors">
     <display-name>Dec 11 | Denver Nuggets vs Golden State Warriors</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/b76f52a95342bf4ddcc2b32a1e3246f2-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Houston Rockets vs Los Angeles Clippers">
     <display-name>Dec 11 | Houston Rockets vs Los Angeles Clippers</display-name>
@@ -10,11 +10,11 @@
   </channel>
   <channel id="Minnesota Timberwolves vs Sacramento Kings">
     <display-name>Dec 11 | Minnesota Timberwolves vs Sacramento Kings</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/0713a76772e7a8f47e31133b1ece30d4-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Utah Jazz vs Los Angeles Lakers">
     <display-name>Dec 11 | Utah Jazz vs Los Angeles Lakers</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/42d6fa9068ad6f6a1d6f095df7a12d89-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <programme start="20261211110000 +0800" stop="20261211140000 +0800" channel="Denver Nuggets vs Golden State Warriors">
     <title>Dec 11 | Denver Nuggets vs Golden State Warriors</title>
