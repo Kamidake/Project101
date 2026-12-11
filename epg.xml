@@ -1,17 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="FURY vs JOSHUA">
-    <display-name>Dec 12 | FURY vs JOSHUA</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
-  </channel>
-  <channel id="Monte Carlo Showdown VII">
-    <display-name>Dec 13 | Monte Carlo Showdown VII</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
-  </channel>
-  <channel id="PFL MENA 12: Al Khobar">
-    <display-name>Dec 12 | PFL MENA 12: Al Khobar</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
-  </channel>
   <channel id="Denver Nuggets vs Golden State Warriors">
     <display-name>Dec 11 | Denver Nuggets vs Golden State Warriors</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/b76f52a95342bf4ddcc2b32a1e3246f2-thumbnail.jpg" />
@@ -24,29 +12,10 @@
     <display-name>Dec 11 | Minnesota Timberwolves vs Sacramento Kings</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/0713a76772e7a8f47e31133b1ece30d4-thumbnail.jpg" />
   </channel>
-  <channel id="Oklahoma City Thunder vs Phoenix Suns">
-    <display-name>Dec 11 | Oklahoma City Thunder vs Phoenix Suns</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/25e81dc84a131d09cfd6eb6b81659415-thumbnail.jpg" />
-  </channel>
   <channel id="Utah Jazz vs Los Angeles Lakers">
     <display-name>Dec 11 | Utah Jazz vs Los Angeles Lakers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/42d6fa9068ad6f6a1d6f095df7a12d89-thumbnail.jpg" />
   </channel>
-  <programme start="20261212013000 +0800" stop="20261212043000 +0800" channel="FURY vs JOSHUA">
-    <title>Dec 12 | FURY vs JOSHUA</title>
-    <desc>Live stream: FURY vs JOSHUA</desc>
-    <category>Combat Sports</category>
-  </programme>
-  <programme start="20261213020000 +0800" stop="20261213050000 +0800" channel="Monte Carlo Showdown VII">
-    <title>Dec 13 | Monte Carlo Showdown VII</title>
-    <desc>Live stream: Monte Carlo Showdown VII</desc>
-    <category>Combat Sports</category>
-  </programme>
-  <programme start="20261212230000 +0800" stop="20261213020000 +0800" channel="PFL MENA 12: Al Khobar">
-    <title>Dec 12 | PFL MENA 12: Al Khobar</title>
-    <desc>Live stream: PFL MENA 12: Al Khobar</desc>
-    <category>Combat Sports</category>
-  </programme>
   <programme start="20261211110000 +0800" stop="20261211140000 +0800" channel="Denver Nuggets vs Golden State Warriors">
     <title>Dec 11 | Denver Nuggets vs Golden State Warriors</title>
     <desc>Live stream: Denver Nuggets vs Golden State Warriors</desc>
@@ -60,11 +29,6 @@
   <programme start="20261211110000 +0800" stop="20261211140000 +0800" channel="Minnesota Timberwolves vs Sacramento Kings">
     <title>Dec 11 | Minnesota Timberwolves vs Sacramento Kings</title>
     <desc>Live stream: Minnesota Timberwolves vs Sacramento Kings</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261211100000 +0800" stop="20261211130000 +0800" channel="Oklahoma City Thunder vs Phoenix Suns">
-    <title>Dec 11 | Oklahoma City Thunder vs Phoenix Suns</title>
-    <desc>Live stream: Oklahoma City Thunder vs Phoenix Suns</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261211110000 +0800" stop="20261211140000 +0800" channel="Utah Jazz vs Los Angeles Lakers">
