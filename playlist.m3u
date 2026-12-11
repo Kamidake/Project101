@@ -39,10 +39,6 @@ https://temp2.formaturamaxi.com.br/76ers.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
 https://temp2.formaturamaxi.com.br/nba4.m3u8
-#EXTINF:-1 tvg-id="Indiana Pacers vs Washington Wizards" tvg-name="Indiana Pacers vs Washington Wizards" tvg-logo="https://static.ppvservices.st/assets/thumb/3bdece99d2afe00ee2c6629478bb2349-thumbnail.jpg" group-title="NBA",Indiana Pacers vs Washington Wizards
-#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-3
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
-https://tedesco.formaturamaxi.com.br/nba3.m3u8
 #EXTINF:-1 tvg-id="New Orleans Pelicans vs Brooklyn Nets" tvg-name="New Orleans Pelicans vs Brooklyn Nets" tvg-logo="https://static.ppvservices.st/assets/thumb/32be9e5c97cb2b98d89d77b94ff990b9-thumbnail.jpg" group-title="NBA",New Orleans Pelicans vs Brooklyn Nets
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-5
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
