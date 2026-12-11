@@ -42,7 +42,7 @@ def normalize_for_identity(title):
     """Normalize titles to group matching events across minor formatting differences."""
     t = clean_title(title).lower()
     t = re.sub(r'\s+(?:vs\.?|v|@|at)\s+', ' vs ', t)
-    t = re.sub(r'[^a-z0-9 ]+', '', t)
+    t = re.sub(r'[^a-z0-9 ]+', ' ', t)
     return ' '.join(t.split())
 
 
@@ -106,7 +106,7 @@ def decorate(entries):
     now_ts = int(time.time())
     today_bucket = datetime.fromtimestamp(now_ts, tz=timezone.utc).strftime('%Y-%m-%d')
 
-    for source in entries:
+    for seq, source in enumerate(entries):
         entry = dict(source)
         raw_url = str(entry.get('url') or '').strip()
         if not raw_url:
@@ -145,24 +145,29 @@ def decorate(entries):
         parsed = urlsplit(raw_url)
         dedup_key = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
 
-        events.setdefault(event_key, {})
-        if dedup_key not in events[event_key]:
-            entry['poster'] = entry.get('poster') or fallback_logo(current_group)
-            entry['event_id'] = f"{current_group}:{identity_name}:{starts_at_rounded}"
-            entry['provider'] = entry.get('provider') or 'RoxieStreams'
-            entry['url'] = raw_url
-            events[event_key][dedup_key] = entry
+        entry['poster'] = entry.get('poster') or fallback_logo(current_group)
+        entry['event_id'] = f"{current_group}:{identity_name}:{starts_at_rounded}"
+        entry['provider'] = entry.get('provider') or 'RoxieStreams'
+        entry['url'] = raw_url
+        entry['_dedup_key'] = dedup_key
+        entry['_seq'] = seq
+
+        events.setdefault(event_key, []).append(entry)
 
     final_entries = []
 
-    for event_key, url_dict in events.items():
-        sorted_keys = sorted(url_dict.keys())
-        for index, dedup_key in enumerate(sorted_keys):
-            entry = url_dict[dedup_key]
-            base_name = entry['display_name']
-            entry['name'] = base_name if index == 0 else f"{base_name} ({index + 1})"
+    for event_key, bucket_entries in events.items():
+        seen_dedup = {}
+        for entry in sorted(bucket_entries, key=lambda e: (e['_dedup_key'], e['_seq'])):
+            dedup_key = entry.pop('_dedup_key')
+            seq = entry.pop('_seq')
+            alt_index = seen_dedup.get(dedup_key, 0)
+            seen_dedup[dedup_key] = alt_index + 1
 
-            tvg_identity = (event_key[0], identity_name, event_key[2], dedup_key)
+            base_name = entry['display_name']
+            entry['name'] = base_name if alt_index == 0 else f"{base_name} ({alt_index + 1})"
+
+            tvg_identity = (event_key[0], identity_name, event_key[2], dedup_key, alt_index, seq)
             digest = hashlib.sha256(repr(tvg_identity).encode('utf-8')).hexdigest()[:16]
             entry['tvg_id'] = f"zerostreams.{digest}"
 
