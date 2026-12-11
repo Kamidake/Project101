@@ -1,5 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="FURY vs JOSHUA">
+    <display-name>Dec 12 | FURY vs JOSHUA</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
+  </channel>
+  <channel id="Monte Carlo Showdown VII">
+    <display-name>Dec 13 | Monte Carlo Showdown VII</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
+  </channel>
+  <channel id="PFL MENA 12: Al Khobar">
+    <display-name>Dec 12 | PFL MENA 12: Al Khobar</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
+  </channel>
+  <channel id="Project Series: Diaz vs. Chaves">
+    <display-name>Dec 11 | Project Series: Diaz vs. Chaves</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
+  </channel>
+  <channel id="TNA">
+    <display-name>Dec 11 | TNA</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
+  </channel>
+  <channel id="Tszyu vs. Lara">
+    <display-name>Dec 13 | Tszyu vs. Lara</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
+  </channel>
   <channel id="Chicago Bulls vs Orlando Magic">
     <display-name>Dec 11 | Chicago Bulls vs Orlando Magic</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/3caca740699b47e20575c09e94795e29-thumbnail.jpg" />
@@ -24,6 +48,10 @@
     <display-name>Dec 11 | New York Knicks vs Charlotte Hornets</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/943d1e5c898b68f42cc32cd0497971c2-thumbnail.jpg" />
   </channel>
+  <channel id="Oklahoma City Thunder vs Phoenix Suns">
+    <display-name>Dec 11 | Oklahoma City Thunder vs Phoenix Suns</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/25e81dc84a131d09cfd6eb6b81659415-thumbnail.jpg" />
+  </channel>
   <channel id="Portland Trail Blazers vs Dallas Mavericks">
     <display-name>Dec 11 | Portland Trail Blazers vs Dallas Mavericks</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/2e5d014425b38ce1775c306786f9f564-thumbnail.jpg" />
@@ -32,6 +60,36 @@
     <display-name>Dec 11 | Toronto Raptors vs Milwaukee Bucks</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/019219e0cc2d17b189f3ddbf1301026e-thumbnail.jpg" />
   </channel>
+  <programme start="20261212013000 +0800" stop="20261212043000 +0800" channel="FURY vs JOSHUA">
+    <title>Dec 12 | FURY vs JOSHUA</title>
+    <desc>Live stream: FURY vs JOSHUA</desc>
+    <category>Combat Sports</category>
+  </programme>
+  <programme start="20261213020000 +0800" stop="20261213050000 +0800" channel="Monte Carlo Showdown VII">
+    <title>Dec 13 | Monte Carlo Showdown VII</title>
+    <desc>Live stream: Monte Carlo Showdown VII</desc>
+    <category>Combat Sports</category>
+  </programme>
+  <programme start="20261212230000 +0800" stop="20261213020000 +0800" channel="PFL MENA 12: Al Khobar">
+    <title>Dec 12 | PFL MENA 12: Al Khobar</title>
+    <desc>Live stream: PFL MENA 12: Al Khobar</desc>
+    <category>Combat Sports</category>
+  </programme>
+  <programme start="20261211090000 +0800" stop="20261211120000 +0800" channel="Project Series: Diaz vs. Chaves">
+    <title>Dec 11 | Project Series: Diaz vs. Chaves</title>
+    <desc>Live stream: Project Series: Diaz vs. Chaves</desc>
+    <category>Combat Sports</category>
+  </programme>
+  <programme start="20261211090000 +0800" stop="20261211120000 +0800" channel="TNA">
+    <title>Dec 11 | TNA</title>
+    <desc>Live stream: TNA</desc>
+    <category>Combat Sports</category>
+  </programme>
+  <programme start="20261213080000 +0800" stop="20261213110000 +0800" channel="Tszyu vs. Lara">
+    <title>Dec 13 | Tszyu vs. Lara</title>
+    <desc>Live stream: Tszyu vs. Lara</desc>
+    <category>Combat Sports</category>
+  </programme>
   <programme start="20261211080000 +0800" stop="20261211110000 +0800" channel="Chicago Bulls vs Orlando Magic">
     <title>Dec 11 | Chicago Bulls vs Orlando Magic</title>
     <desc>Live stream: Chicago Bulls vs Orlando Magic</desc>
@@ -65,6 +123,11 @@
   <programme start="20261211080000 +0800" stop="20261211110000 +0800" channel="New York Knicks vs Charlotte Hornets">
     <title>Dec 11 | New York Knicks vs Charlotte Hornets</title>
     <desc>Live stream: New York Knicks vs Charlotte Hornets</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261211100000 +0800" stop="20261211130000 +0800" channel="Oklahoma City Thunder vs Phoenix Suns">
+    <title>Dec 11 | Oklahoma City Thunder vs Phoenix Suns</title>
+    <desc>Live stream: Oklahoma City Thunder vs Phoenix Suns</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261211090000 +0800" stop="20261211120000 +0800" channel="Portland Trail Blazers vs Dallas Mavericks">
