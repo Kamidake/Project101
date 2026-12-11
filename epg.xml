@@ -1,3 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="TBD vs TBD">
+    <display-name>Dec 12 | TBD vs TBD</display-name>
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
+  </channel>
+  <channel id="FURY vs JOSHUA">
+    <display-name>Dec 12 | FURY vs JOSHUA</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+  </channel>
+  <channel id="PFL MENA 12: Al Khobar">
+    <display-name>Dec 12 | PFL MENA 12: Al Khobar</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+  </channel>
+  <programme start="20261212090000 +0800" stop="20261212120000 +0800" channel="TBD vs TBD">
+    <title>Dec 12 | TBD vs TBD</title>
+    <desc>Live stream: TBD vs TBD</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261212013000 +0800" stop="20261212043000 +0800" channel="FURY vs JOSHUA">
+    <title>Dec 12 | FURY vs JOSHUA</title>
+    <desc>Live stream: FURY vs JOSHUA</desc>
+    <category>PPV</category>
+  </programme>
+  <programme start="20261212230000 +0800" stop="20261213020000 +0800" channel="PFL MENA 12: Al Khobar">
+    <title>Dec 12 | PFL MENA 12: Al Khobar</title>
+    <desc>Live stream: PFL MENA 12: Al Khobar</desc>
+    <category>PPV</category>
+  </programme>
 </tv>
