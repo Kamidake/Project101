@@ -16,18 +16,6 @@
     <display-name>Dec 11 | Project Series: Diaz vs. Chaves</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
   </channel>
-  <channel id="TNA">
-    <display-name>Dec 11 | TNA</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
-  </channel>
-  <channel id="Tszyu vs. Lara">
-    <display-name>Dec 13 | Tszyu vs. Lara</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/combat-sports.png" />
-  </channel>
-  <channel id="Chicago Bulls vs Orlando Magic">
-    <display-name>Dec 11 | Chicago Bulls vs Orlando Magic</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Cleveland Cavaliers vs Miami Heat">
     <display-name>Dec 11 | Cleveland Cavaliers vs Miami Heat</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/21928f035125c8fbf3a3fa93c9852c51-thumbnail.jpg" />
@@ -36,10 +24,6 @@
     <display-name>Dec 11 | Denver Nuggets vs Golden State Warriors</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/b76f52a95342bf4ddcc2b32a1e3246f2-thumbnail.jpg" />
   </channel>
-  <channel id="Detroit Pistons vs Philadelphia 76ers">
-    <display-name>Dec 11 | Detroit Pistons vs Philadelphia 76ers</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Minnesota Timberwolves vs Sacramento Kings">
     <display-name>Dec 11 | Minnesota Timberwolves vs Sacramento Kings</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/0713a76772e7a8f47e31133b1ece30d4-thumbnail.jpg" />
@@ -47,10 +31,6 @@
   <channel id="New Orleans Pelicans vs Brooklyn Nets">
     <display-name>Dec 11 | New Orleans Pelicans vs Brooklyn Nets</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/32be9e5c97cb2b98d89d77b94ff990b9-thumbnail.jpg" />
-  </channel>
-  <channel id="New York Knicks vs Charlotte Hornets">
-    <display-name>Dec 11 | New York Knicks vs Charlotte Hornets</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Oklahoma City Thunder vs Phoenix Suns">
     <display-name>Dec 11 | Oklahoma City Thunder vs Phoenix Suns</display-name>
@@ -88,21 +68,6 @@
     <desc>Live stream: Project Series: Diaz vs. Chaves</desc>
     <category>Combat Sports</category>
   </programme>
-  <programme start="20261211090000 +0800" stop="20261211120000 +0800" channel="TNA">
-    <title>Dec 11 | TNA</title>
-    <desc>Live stream: TNA</desc>
-    <category>Combat Sports</category>
-  </programme>
-  <programme start="20261213080000 +0800" stop="20261213110000 +0800" channel="Tszyu vs. Lara">
-    <title>Dec 13 | Tszyu vs. Lara</title>
-    <desc>Live stream: Tszyu vs. Lara</desc>
-    <category>Combat Sports</category>
-  </programme>
-  <programme start="20261211080000 +0800" stop="20261211110000 +0800" channel="Chicago Bulls vs Orlando Magic">
-    <title>Dec 11 | Chicago Bulls vs Orlando Magic</title>
-    <desc>Live stream: Chicago Bulls vs Orlando Magic</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261211083000 +0800" stop="20261211113000 +0800" channel="Cleveland Cavaliers vs Miami Heat">
     <title>Dec 11 | Cleveland Cavaliers vs Miami Heat</title>
     <desc>Live stream: Cleveland Cavaliers vs Miami Heat</desc>
@@ -113,16 +78,6 @@
     <desc>Live stream: Denver Nuggets vs Golden State Warriors</desc>
     <category>NBA</category>
   </programme>
-  <programme start="20261211080000 +0800" stop="20261211110000 +0800" channel="Detroit Pistons vs Philadelphia 76ers">
-    <title>Dec 11 | Detroit Pistons vs Philadelphia 76ers</title>
-    <desc>Live stream: Detroit Pistons vs Philadelphia 76ers</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261211080000 +0800" stop="20261211110000 +0800" channel="Detroit Pistons vs Philadelphia 76ers">
-    <title>Dec 11 | Detroit Pistons vs Philadelphia 76ers</title>
-    <desc>Live stream: Detroit Pistons vs Philadelphia 76ers (2)</desc>
-    <category>NBA</category>
-  </programme>
   <programme start="20261211110000 +0800" stop="20261211140000 +0800" channel="Minnesota Timberwolves vs Sacramento Kings">
     <title>Dec 11 | Minnesota Timberwolves vs Sacramento Kings</title>
     <desc>Live stream: Minnesota Timberwolves vs Sacramento Kings</desc>
@@ -131,11 +86,6 @@
   <programme start="20261211083000 +0800" stop="20261211113000 +0800" channel="New Orleans Pelicans vs Brooklyn Nets">
     <title>Dec 11 | New Orleans Pelicans vs Brooklyn Nets</title>
     <desc>Live stream: New Orleans Pelicans vs Brooklyn Nets</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261211080000 +0800" stop="20261211110000 +0800" channel="New York Knicks vs Charlotte Hornets">
-    <title>Dec 11 | New York Knicks vs Charlotte Hornets</title>
-    <desc>Live stream: New York Knicks vs Charlotte Hornets</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261211100000 +0800" stop="20261211130000 +0800" channel="Oklahoma City Thunder vs Phoenix Suns">
