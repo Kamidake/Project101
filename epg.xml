@@ -21,6 +21,11 @@
     <desc>Live stream: San Antonio Spurs vs Boston Celtics</desc>
     <category>NBA</category>
   </programme>
+  <programme start="20261212090000 +0800" stop="20261212120000 +0800" channel="San Antonio Spurs vs Boston Celtics">
+    <title>Dec 12 | San Antonio Spurs vs Boston Celtics</title>
+    <desc>Live stream: San Antonio Spurs vs Boston Celtics (2)</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261213080000 +0800" stop="20261213110000 +0800" channel="WWE NXT TLC">
     <title>Dec 13 | WWE NXT TLC</title>
     <desc>Live stream: WWE NXT TLC</desc>
