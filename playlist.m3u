@@ -11,10 +11,10 @@ https://admin2.formaturamaxi.com.br/nba.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-1
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
 https://admin2.formaturamaxi.com.br/nbaalt.m3u8
-#EXTINF:-1 tvg-id="Bivol vs Smith" tvg-name="Bivol vs Smith" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" group-title="PPV",Bivol vs Smith
-#EXTVLCOPT:http-referrer=https://roxiestreams.info/ppv-streams-2
+#EXTINF:-1 tvg-id="UFC 335: Oliveira vs. Lopes" tvg-name="UFC 335: Oliveira vs. Lopes" tvg-logo="https://static.ppvservices.st/assets/thumb/eab32ef0996852f9de69bc33963114f1-thumbnail.jpg" group-title="UFC",UFC 335: Oliveira vs. Lopes
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/ufc
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
-https://admin2.formaturamaxi.com.br/ppv2.m3u8
+https://temp2.formaturamaxi.com.br/abbiecadabri.m3u8
 #EXTINF:-1 tvg-id="WWE NXT TLC" tvg-name="WWE NXT TLC" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" group-title="WWE",WWE NXT TLC
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/wwe-streams
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
