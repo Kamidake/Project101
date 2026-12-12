@@ -4,10 +4,6 @@
     <display-name>Dec 13 | Atlanta Hawks vs Portland Trail Blazers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/191e5fbd7ed454f55f00fb7876b15bf0-thumbnail.jpg" />
   </channel>
-  <channel id="Milwaukee Bucks vs Memphis Grizzlies">
-    <display-name>Dec 13 | Milwaukee Bucks vs Memphis Grizzlies</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/0f6395dec6a0f44b15e8620653a01c54-thumbnail.jpg" />
-  </channel>
   <channel id="UFC 335: Oliveira vs. Lopes">
     <display-name>Dec 13 | UFC 335: Oliveira vs. Lopes</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/eab32ef0996852f9de69bc33963114f1-thumbnail.jpg" />
@@ -19,16 +15,6 @@
   <programme start="20261213110000 +0800" stop="20261213140000 +0800" channel="Atlanta Hawks vs Portland Trail Blazers">
     <title>Dec 13 | Atlanta Hawks vs Portland Trail Blazers</title>
     <desc>Live stream: Atlanta Hawks vs Portland Trail Blazers</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261213060000 +0800" stop="20261213090000 +0800" channel="Milwaukee Bucks vs Memphis Grizzlies">
-    <title>Dec 13 | Milwaukee Bucks vs Memphis Grizzlies</title>
-    <desc>Live stream: Milwaukee Bucks vs Memphis Grizzlies</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261213060000 +0800" stop="20261213090000 +0800" channel="Milwaukee Bucks vs Memphis Grizzlies">
-    <title>Dec 13 | Milwaukee Bucks vs Memphis Grizzlies</title>
-    <desc>Live stream: Milwaukee Bucks vs Memphis Grizzlies (2)</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261213060000 +0800" stop="20261213140000 +0800" channel="UFC 335: Oliveira vs. Lopes">
