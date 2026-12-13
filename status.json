@@ -1,9 +1,9 @@
 {
-  "updated_utc": "2026-12-13T22:47:45.339617+00:00",
+  "updated_utc": "2026-12-13T23:02:39.242227+00:00",
   "pages": 53,
   "candidate_urls": 50,
-  "live_urls": 0,
-  "unavailable_urls": 50,
+  "live_urls": 5,
+  "unavailable_urls": 10,
   "unsupported_pages": [],
   "errors": [
     {
@@ -11,8 +11,8 @@
       "error": "HTTP Error 404: Not Found"
     }
   ],
-  "event_groups": 0,
-  "event_posters": 0,
+  "event_groups": 5,
+  "event_posters": 5,
   "roxie_source": "https://roxiestreams.info/",
   "roxie_attempts": [
     {
