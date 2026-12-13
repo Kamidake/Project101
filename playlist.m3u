@@ -1,1 +1,29 @@
 #EXTM3U
+#EXTINF:-1 tvg-id="AEW Collision" tvg-name="AEW Collision" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" group-title="AEW",AEW Collision
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/aew
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://tedesco.formaturamaxi.com.br/aew.m3u8
+#EXTINF:-1 tvg-id="Atlanta Hawks vs Portland Trail Blazers" tvg-name="Atlanta Hawks vs Portland Trail Blazers" tvg-logo="https://static.ppvservices.st/assets/thumb/191e5fbd7ed454f55f00fb7876b15bf0-thumbnail.jpg" group-title="NBA",Atlanta Hawks vs Portland Trail Blazers
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-8
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://tedesco.formaturamaxi.com.br/nba8.m3u8
+#EXTINF:-1 tvg-id="Denver Nuggets vs Utah Jazz" tvg-name="Denver Nuggets vs Utah Jazz" tvg-logo="https://static.ppvservices.st/assets/thumb/4e5dc37469424e4d422f7f5e7c6b41bf-thumbnail.jpg" group-title="NBA",Denver Nuggets vs Utah Jazz
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-7
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba7.m3u8
+#EXTINF:-1 tvg-id="Golden State Warriors vs Cleveland Cavaliers" tvg-name="Golden State Warriors vs Cleveland Cavaliers" tvg-logo="https://static.ppvservices.st/assets/thumb/df149cc046449d5b36f5e91e65929a2b-thumbnail.jpg" group-title="NBA",Golden State Warriors vs Cleveland Cavaliers
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba4.m3u8
+#EXTINF:-1 tvg-id="Minnesota Timberwolves vs Phoenix Suns" tvg-name="Minnesota Timberwolves vs Phoenix Suns" tvg-logo="https://static.ppvservices.st/assets/thumb/c6a4b80f726f5c19a8bf1c56518122f2-thumbnail.jpg" group-title="NBA",Minnesota Timberwolves vs Phoenix Suns
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-6
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba6.m3u8
+#EXTINF:-1 tvg-id="New York Knicks vs Miami Heat" tvg-name="New York Knicks vs Miami Heat" tvg-logo="https://static.ppvservices.st/assets/thumb/7d3f0a960f1c43d2117888432e92d4ef-thumbnail.jpg" group-title="NBA",New York Knicks vs Miami Heat
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/mlb-streams-10
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/mlb10.m3u8
+#EXTINF:-1 tvg-id="Orlando Magic vs Philadelphia 76ers" tvg-name="Orlando Magic vs Philadelphia 76ers" tvg-logo="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" group-title="NBA",Orlando Magic vs Philadelphia 76ers
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-3
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36
+https://admin2.formaturamaxi.com.br/nba3.m3u8

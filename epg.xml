@@ -1,3 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="AEW Collision">
+    <display-name>Dec 13 | AEW Collision</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
+  </channel>
+  <channel id="Atlanta Hawks vs Portland Trail Blazers">
+    <display-name>Dec 13 | Atlanta Hawks vs Portland Trail Blazers</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/191e5fbd7ed454f55f00fb7876b15bf0-thumbnail.jpg" />
+  </channel>
+  <channel id="Denver Nuggets vs Utah Jazz">
+    <display-name>Dec 13 | Denver Nuggets vs Utah Jazz</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/4e5dc37469424e4d422f7f5e7c6b41bf-thumbnail.jpg" />
+  </channel>
+  <channel id="Golden State Warriors vs Cleveland Cavaliers">
+    <display-name>Dec 13 | Golden State Warriors vs Cleveland Cavaliers</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/df149cc046449d5b36f5e91e65929a2b-thumbnail.jpg" />
+  </channel>
+  <channel id="Minnesota Timberwolves vs Phoenix Suns">
+    <display-name>Dec 13 | Minnesota Timberwolves vs Phoenix Suns</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/c6a4b80f726f5c19a8bf1c56518122f2-thumbnail.jpg" />
+  </channel>
+  <channel id="New York Knicks vs Miami Heat">
+    <display-name>Dec 13 | New York Knicks vs Miami Heat</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/7d3f0a960f1c43d2117888432e92d4ef-thumbnail.jpg" />
+  </channel>
+  <channel id="Orlando Magic vs Philadelphia 76ers">
+    <display-name>Dec 13 | Orlando Magic vs Philadelphia 76ers</display-name>
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
+  </channel>
+  <programme start="20261213090000 +0800" stop="20261213120000 +0800" channel="AEW Collision">
+    <title>Dec 13 | AEW Collision</title>
+    <desc>Live stream: AEW Collision</desc>
+    <category>AEW</category>
+  </programme>
+  <programme start="20261213110000 +0800" stop="20261213140000 +0800" channel="Atlanta Hawks vs Portland Trail Blazers">
+    <title>Dec 13 | Atlanta Hawks vs Portland Trail Blazers</title>
+    <desc>Live stream: Atlanta Hawks vs Portland Trail Blazers</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261213103000 +0800" stop="20261213133000 +0800" channel="Denver Nuggets vs Utah Jazz">
+    <title>Dec 13 | Denver Nuggets vs Utah Jazz</title>
+    <desc>Live stream: Denver Nuggets vs Utah Jazz</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261213090000 +0800" stop="20261213120000 +0800" channel="Golden State Warriors vs Cleveland Cavaliers">
+    <title>Dec 13 | Golden State Warriors vs Cleveland Cavaliers</title>
+    <desc>Live stream: Golden State Warriors vs Cleveland Cavaliers</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261213100000 +0800" stop="20261213130000 +0800" channel="Minnesota Timberwolves vs Phoenix Suns">
+    <title>Dec 13 | Minnesota Timberwolves vs Phoenix Suns</title>
+    <desc>Live stream: Minnesota Timberwolves vs Phoenix Suns</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261213093000 +0800" stop="20261213123000 +0800" channel="New York Knicks vs Miami Heat">
+    <title>Dec 13 | New York Knicks vs Miami Heat</title>
+    <desc>Live stream: New York Knicks vs Miami Heat</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261213083000 +0800" stop="20261213113000 +0800" channel="Orlando Magic vs Philadelphia 76ers">
+    <title>Dec 13 | Orlando Magic vs Philadelphia 76ers</title>
+    <desc>Live stream: Orlando Magic vs Philadelphia 76ers</desc>
+    <category>NBA</category>
+  </programme>
 </tv>
