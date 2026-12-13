@@ -24,10 +24,6 @@
     <display-name>Dec 13 | New York Knicks vs Miami Heat</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/7d3f0a960f1c43d2117888432e92d4ef-thumbnail.jpg" />
   </channel>
-  <channel id="Orlando Magic vs Philadelphia 76ers">
-    <display-name>Dec 13 | Orlando Magic vs Philadelphia 76ers</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <programme start="20261213090000 +0800" stop="20261213120000 +0800" channel="AEW Collision">
     <title>Dec 13 | AEW Collision</title>
     <desc>Live stream: AEW Collision</desc>
@@ -56,11 +52,6 @@
   <programme start="20261213093000 +0800" stop="20261213123000 +0800" channel="New York Knicks vs Miami Heat">
     <title>Dec 13 | New York Knicks vs Miami Heat</title>
     <desc>Live stream: New York Knicks vs Miami Heat</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261213083000 +0800" stop="20261213113000 +0800" channel="Orlando Magic vs Philadelphia 76ers">
-    <title>Dec 13 | Orlando Magic vs Philadelphia 76ers</title>
-    <desc>Live stream: Orlando Magic vs Philadelphia 76ers</desc>
     <category>NBA</category>
   </programme>
 </tv>
