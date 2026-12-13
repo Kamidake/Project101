@@ -1,19 +1,29 @@
 {
-  "updated_utc": "2026-12-13T06:17:44.348284+00:00",
-  "pages": 58,
-  "candidate_urls": 66,
+  "updated_utc": "2026-12-13T06:32:48.810662+00:00",
+  "pages": 53,
+  "candidate_urls": 54,
   "live_urls": 0,
-  "unavailable_urls": 66,
+  "unavailable_urls": 54,
   "unsupported_pages": [],
-  "errors": [],
+  "errors": [
+    {
+      "page": "https://roxiestreams.info/ppv-streams-17",
+      "error": "HTTP Error 404: Not Found"
+    }
+  ],
   "event_groups": 0,
   "event_posters": 0,
   "roxie_source": "https://roxiestreams.info/",
   "roxie_attempts": [
     {
       "base": "https://roxiestreams.info/",
-      "pages": 58,
-      "errors": []
+      "pages": 53,
+      "errors": [
+        {
+          "page": "https://roxiestreams.info/ppv-streams-17",
+          "error": "HTTP Error 404: Not Found"
+        }
+      ]
     }
   ]
 }
