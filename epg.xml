@@ -2,19 +2,19 @@
 <tv generator-info-name="LivePlaylist">
   <channel id="Atlanta Hawks vs Portland Trail Blazers">
     <display-name>Dec 13 | Atlanta Hawks vs Portland Trail Blazers</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/191e5fbd7ed454f55f00fb7876b15bf0-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Denver Nuggets vs Utah Jazz">
     <display-name>Dec 13 | Denver Nuggets vs Utah Jazz</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/4e5dc37469424e4d422f7f5e7c6b41bf-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Minnesota Timberwolves vs Phoenix Suns">
     <display-name>Dec 13 | Minnesota Timberwolves vs Phoenix Suns</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/c6a4b80f726f5c19a8bf1c56518122f2-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="New York Knicks vs Miami Heat">
     <display-name>Dec 13 | New York Knicks vs Miami Heat</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/7d3f0a960f1c43d2117888432e92d4ef-thumbnail.jpg" />
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <programme start="20261213110000 +0800" stop="20261213140000 +0800" channel="Atlanta Hawks vs Portland Trail Blazers">
     <title>Dec 13 | Atlanta Hawks vs Portland Trail Blazers</title>
