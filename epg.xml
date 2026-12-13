@@ -1,12 +1,3 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Atlanta Hawks vs Portland Trail Blazers">
-    <display-name>Dec 13 | Atlanta Hawks vs Portland Trail Blazers</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/191e5fbd7ed454f55f00fb7876b15bf0-thumbnail.jpg" />
-  </channel>
-  <programme start="20261213110000 +0800" stop="20261213140000 +0800" channel="Atlanta Hawks vs Portland Trail Blazers">
-    <title>Dec 13 | Atlanta Hawks vs Portland Trail Blazers</title>
-    <desc>Live stream: Atlanta Hawks vs Portland Trail Blazers</desc>
-    <category>NBA</category>
-  </programme>
 </tv>
