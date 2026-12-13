@@ -1,9 +1,9 @@
 {
-  "updated_utc": "2026-12-13T09:03:40.598959+00:00",
-  "pages": 53,
-  "candidate_urls": 55,
+  "updated_utc": "2026-12-13T09:18:39.667786+00:00",
+  "pages": 51,
+  "candidate_urls": 50,
   "live_urls": 2,
-  "unavailable_urls": 45,
+  "unavailable_urls": 40,
   "unsupported_pages": [],
   "errors": [
     {
@@ -17,7 +17,7 @@
   "roxie_attempts": [
     {
       "base": "https://roxiestreams.info/",
-      "pages": 53,
+      "pages": 51,
       "errors": [
         {
           "page": "https://roxiestreams.info/ppv-streams-17",
