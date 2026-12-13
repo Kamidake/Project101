@@ -1,3 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="Boston Celtics vs Brooklyn Nets">
+    <display-name>Dec 14 | Boston Celtics vs Brooklyn Nets</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/8c4de48e4559469269c277a1aaea3417-thumbnail.jpg" />
+  </channel>
+  <channel id="Toronto Raptors vs Oklahoma City Thunder">
+    <display-name>Dec 14 | Toronto Raptors vs Oklahoma City Thunder</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/0eab25a01655f50d57b8747a6594135b-thumbnail.jpg" />
+  </channel>
+  <programme start="20261214040000 +0800" stop="20261214070000 +0800" channel="Boston Celtics vs Brooklyn Nets">
+    <title>Dec 14 | Boston Celtics vs Brooklyn Nets</title>
+    <desc>Live stream: Boston Celtics vs Brooklyn Nets</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261214043000 +0800" stop="20261214073000 +0800" channel="Toronto Raptors vs Oklahoma City Thunder">
+    <title>Dec 14 | Toronto Raptors vs Oklahoma City Thunder</title>
+    <desc>Live stream: Toronto Raptors vs Oklahoma City Thunder</desc>
+    <category>NBA</category>
+  </programme>
 </tv>
