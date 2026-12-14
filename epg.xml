@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="Brooklyn Nets vs Detroit Pistons">
+    <display-name>Dec 15 | Brooklyn Nets vs Detroit Pistons</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/4bf9116f4044ce43d6b7c817f21c4588-thumbnail.jpg" />
+  </channel>
+  <channel id="Philadelphia 76ers vs Orlando Magic">
+    <display-name>Dec 15 | Philadelphia 76ers vs Orlando Magic</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/9db80d04d16595801a6ebc250728faa5-thumbnail.jpg" />
+  </channel>
   <channel id="Toronto Raptors vs Charlotte Hornets">
     <display-name>Dec 15 | Toronto Raptors vs Charlotte Hornets</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/f8999490ec2e096d6465b9304d173fc0-thumbnail.jpg" />
@@ -8,6 +16,16 @@
     <display-name>Dec 15 | WWE RAW (Double Header)</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
   </channel>
+  <programme start="20261215080000 +0800" stop="20261215110000 +0800" channel="Brooklyn Nets vs Detroit Pistons">
+    <title>Dec 15 | Brooklyn Nets vs Detroit Pistons</title>
+    <desc>Live stream: Brooklyn Nets vs Detroit Pistons</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261215080000 +0800" stop="20261215110000 +0800" channel="Philadelphia 76ers vs Orlando Magic">
+    <title>Dec 15 | Philadelphia 76ers vs Orlando Magic</title>
+    <desc>Live stream: Philadelphia 76ers vs Orlando Magic</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261215080000 +0800" stop="20261215110000 +0800" channel="Toronto Raptors vs Charlotte Hornets">
     <title>Dec 15 | Toronto Raptors vs Charlotte Hornets</title>
     <desc>Live stream: Toronto Raptors vs Charlotte Hornets</desc>
