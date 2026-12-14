@@ -8,6 +8,10 @@
     <display-name>Dec 14 | Houston Rockets vs Chicago Bulls</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/c665bea25050eb39e64a6699569f766a-thumbnail.jpg" />
   </channel>
+  <channel id="Los Angeles Clippers vs San Antonio Spurs">
+    <display-name>Dec 14 | Los Angeles Clippers vs San Antonio Spurs</display-name>
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
+  </channel>
   <programme start="20261214060000 +0800" stop="20261214090000 +0800" channel="Detroit Pistons vs Indiana Pacers">
     <title>Dec 14 | Detroit Pistons vs Indiana Pacers</title>
     <desc>Live stream: Detroit Pistons vs Indiana Pacers</desc>
@@ -16,6 +20,11 @@
   <programme start="20261214070000 +0800" stop="20261214100000 +0800" channel="Houston Rockets vs Chicago Bulls">
     <title>Dec 14 | Houston Rockets vs Chicago Bulls</title>
     <desc>Live stream: Houston Rockets vs Chicago Bulls</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261214080000 +0800" stop="20261214110000 +0800" channel="Los Angeles Clippers vs San Antonio Spurs">
+    <title>Dec 14 | Los Angeles Clippers vs San Antonio Spurs</title>
+    <desc>Live stream: Los Angeles Clippers vs San Antonio Spurs</desc>
     <category>NBA</category>
   </programme>
 </tv>
