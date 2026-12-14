@@ -9,4 +9,9 @@
     <desc>Live stream: WWE RAW (Double Header)</desc>
     <category>WWE</category>
   </programme>
+  <programme start="20261215090000 +0800" stop="20261215120000 +0800" channel="WWE RAW (Double Header)">
+    <title>Dec 15 | WWE RAW (Double Header)</title>
+    <desc>Live stream: WWE RAW (Double Header) (2)</desc>
+    <category>WWE</category>
+  </programme>
 </tv>
