@@ -12,6 +12,10 @@
     <display-name>Dec 15 | Toronto Raptors vs Charlotte Hornets</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/f8999490ec2e096d6465b9304d173fc0-thumbnail.jpg" />
   </channel>
+  <channel id="Washington Wizards vs Boston Celtics">
+    <display-name>Dec 15 | Washington Wizards vs Boston Celtics</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/c6257ffae93e9bd9c5d2744d582b51cc-thumbnail.jpg" />
+  </channel>
   <channel id="WWE RAW (Double Header)">
     <display-name>Dec 15 | WWE RAW (Double Header)</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
@@ -31,14 +35,14 @@
     <desc>Live stream: Toronto Raptors vs Charlotte Hornets</desc>
     <category>NBA</category>
   </programme>
-  <programme start="20261215090000 +0800" stop="20261215120000 +0800" channel="WWE RAW (Double Header)">
-    <title>Dec 15 | WWE RAW (Double Header)</title>
-    <desc>Live stream: WWE RAW (Double Header)</desc>
-    <category>WWE</category>
+  <programme start="20261215083000 +0800" stop="20261215113000 +0800" channel="Washington Wizards vs Boston Celtics">
+    <title>Dec 15 | Washington Wizards vs Boston Celtics</title>
+    <desc>Live stream: Washington Wizards vs Boston Celtics</desc>
+    <category>NBA</category>
   </programme>
   <programme start="20261215090000 +0800" stop="20261215120000 +0800" channel="WWE RAW (Double Header)">
     <title>Dec 15 | WWE RAW (Double Header)</title>
-    <desc>Live stream: WWE RAW (Double Header) (2)</desc>
+    <desc>Live stream: WWE RAW (Double Header)</desc>
     <category>WWE</category>
   </programme>
 </tv>
