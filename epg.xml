@@ -8,6 +8,10 @@
     <display-name>Dec 15 | Golden State Warriors vs Memphis Grizzlies</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/bafa03ed95e4c63a924c9130d8f682c4-thumbnail.jpg" />
   </channel>
+  <channel id="Miami Heat vs Chicago Bulls">
+    <display-name>Dec 15 | Miami Heat vs Chicago Bulls</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/1d9ad522196c8f930771fdd4499e482f-thumbnail.jpg" />
+  </channel>
   <channel id="Milwaukee Bucks vs Dallas Mavericks">
     <display-name>Dec 15 | Milwaukee Bucks vs Dallas Mavericks</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/208589e5ba193d4d4e59cbe8e3816590-thumbnail.jpg" />
@@ -38,6 +42,11 @@
     <desc>Live stream: Golden State Warriors vs Memphis Grizzlies</desc>
     <category>NBA</category>
   </programme>
+  <programme start="20261215090000 +0800" stop="20261215120000 +0800" channel="Miami Heat vs Chicago Bulls">
+    <title>Dec 15 | Miami Heat vs Chicago Bulls</title>
+    <desc>Live stream: Miami Heat vs Chicago Bulls</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261215090000 +0800" stop="20261215120000 +0800" channel="Milwaukee Bucks vs Dallas Mavericks">
     <title>Dec 15 | Milwaukee Bucks vs Dallas Mavericks</title>
     <desc>Live stream: Milwaukee Bucks vs Dallas Mavericks</desc>
@@ -61,6 +70,11 @@
   <programme start="20261215090000 +0800" stop="20261215120000 +0800" channel="WWE RAW (Double Header)">
     <title>Dec 15 | WWE RAW (Double Header)</title>
     <desc>Live stream: WWE RAW (Double Header)</desc>
+    <category>WWE</category>
+  </programme>
+  <programme start="20261215090000 +0800" stop="20261215120000 +0800" channel="WWE RAW (Double Header)">
+    <title>Dec 15 | WWE RAW (Double Header)</title>
+    <desc>Live stream: WWE RAW (Double Header) (2)</desc>
     <category>WWE</category>
   </programme>
 </tv>
