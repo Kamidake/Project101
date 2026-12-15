@@ -1,13 +1,13 @@
 {
-  "updated_utc": "2026-12-15T00:47:32.137387+00:00",
+  "updated_utc": "2026-12-15T01:02:35.459276+00:00",
   "pages": 33,
   "candidate_urls": 31,
-  "live_urls": 5,
-  "unavailable_urls": 15,
+  "live_urls": 7,
+  "unavailable_urls": 13,
   "unsupported_pages": [],
   "errors": [],
-  "event_groups": 5,
-  "event_posters": 4,
+  "event_groups": 7,
+  "event_posters": 6,
   "roxie_source": "https://roxiestreams.info/",
   "roxie_attempts": [
     {

@@ -4,6 +4,14 @@
     <display-name>Dec 15 | Brooklyn Nets vs Detroit Pistons</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/4bf9116f4044ce43d6b7c817f21c4588-thumbnail.jpg" />
   </channel>
+  <channel id="Golden State Warriors vs Memphis Grizzlies">
+    <display-name>Dec 15 | Golden State Warriors vs Memphis Grizzlies</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/bafa03ed95e4c63a924c9130d8f682c4-thumbnail.jpg" />
+  </channel>
+  <channel id="Milwaukee Bucks vs Dallas Mavericks">
+    <display-name>Dec 15 | Milwaukee Bucks vs Dallas Mavericks</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/208589e5ba193d4d4e59cbe8e3816590-thumbnail.jpg" />
+  </channel>
   <channel id="Philadelphia 76ers vs Orlando Magic">
     <display-name>Dec 15 | Philadelphia 76ers vs Orlando Magic</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/9db80d04d16595801a6ebc250728faa5-thumbnail.jpg" />
@@ -23,6 +31,16 @@
   <programme start="20261215080000 +0800" stop="20261215110000 +0800" channel="Brooklyn Nets vs Detroit Pistons">
     <title>Dec 15 | Brooklyn Nets vs Detroit Pistons</title>
     <desc>Live stream: Brooklyn Nets vs Detroit Pistons</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261215090000 +0800" stop="20261215120000 +0800" channel="Golden State Warriors vs Memphis Grizzlies">
+    <title>Dec 15 | Golden State Warriors vs Memphis Grizzlies</title>
+    <desc>Live stream: Golden State Warriors vs Memphis Grizzlies</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261215090000 +0800" stop="20261215120000 +0800" channel="Milwaukee Bucks vs Dallas Mavericks">
+    <title>Dec 15 | Milwaukee Bucks vs Dallas Mavericks</title>
+    <desc>Live stream: Milwaukee Bucks vs Dallas Mavericks</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261215080000 +0800" stop="20261215110000 +0800" channel="Philadelphia 76ers vs Orlando Magic">
