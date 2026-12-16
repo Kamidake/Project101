@@ -1,17 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
-  <channel id="Denver Nuggets vs Portland Trail Blazers">
-    <display-name>Dec 16 | Denver Nuggets vs Portland Trail Blazers</display-name>
+  <channel id="Cleveland Cavaliers vs Orlando Magic">
+    <display-name>Dec 17 | Cleveland Cavaliers vs Orlando Magic</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/fde41226886cdbab00a0fd8aba58d595-thumbnail.jpg" />
+  </channel>
+  <channel id="Los Angeles Clippers vs Charlotte Hornets">
+    <display-name>Dec 17 | Los Angeles Clippers vs Charlotte Hornets</display-name>
     <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
-  <programme start="20261216120000 +0800" stop="20261216150000 +0800" channel="Denver Nuggets vs Portland Trail Blazers">
-    <title>Dec 16 | Denver Nuggets vs Portland Trail Blazers</title>
-    <desc>Live stream: Denver Nuggets vs Portland Trail Blazers</desc>
+  <channel id="New York Knicks vs New Orleans Pelicans">
+    <display-name>Dec 17 | New York Knicks vs New Orleans Pelicans</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/a59d688b892e6619f396905d8b10dd35-thumbnail.jpg" />
+  </channel>
+  <channel id="Washington Wizards vs Boston Celtics">
+    <display-name>Dec 17 | Washington Wizards vs Boston Celtics</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/c6257ffae93e9bd9c5d2744d582b51cc-thumbnail.jpg" />
+  </channel>
+  <channel id="WWE NXT">
+    <display-name>WWE NXT</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
+  </channel>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Cleveland Cavaliers vs Orlando Magic">
+    <title>Dec 17 | Cleveland Cavaliers vs Orlando Magic</title>
+    <desc>Live stream: Cleveland Cavaliers vs Orlando Magic</desc>
     <category>NBA</category>
   </programme>
-  <programme start="20261216120000 +0800" stop="20261216150000 +0800" channel="Denver Nuggets vs Portland Trail Blazers">
-    <title>Dec 16 | Denver Nuggets vs Portland Trail Blazers</title>
-    <desc>Live stream: Denver Nuggets vs Portland Trail Blazers (2)</desc>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Los Angeles Clippers vs Charlotte Hornets">
+    <title>Dec 17 | Los Angeles Clippers vs Charlotte Hornets</title>
+    <desc>Live stream: Los Angeles Clippers vs Charlotte Hornets</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Los Angeles Clippers vs Charlotte Hornets">
+    <title>Dec 17 | Los Angeles Clippers vs Charlotte Hornets</title>
+    <desc>Live stream: Los Angeles Clippers vs Charlotte Hornets (2)</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="New York Knicks vs New Orleans Pelicans">
+    <title>Dec 17 | New York Knicks vs New Orleans Pelicans</title>
+    <desc>Live stream: New York Knicks vs New Orleans Pelicans</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Washington Wizards vs Boston Celtics">
+    <title>Dec 17 | Washington Wizards vs Boston Celtics</title>
+    <desc>Live stream: Washington Wizards vs Boston Celtics</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Washington Wizards vs Boston Celtics">
+    <title>Dec 17 | Washington Wizards vs Boston Celtics</title>
+    <desc>Live stream: Washington Wizards vs Boston Celtics (2)</desc>
     <category>NBA</category>
   </programme>
 </tv>
