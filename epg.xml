@@ -1,3 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="Cleveland Cavaliers vs Orlando Magic">
+    <display-name>Dec 17 | Cleveland Cavaliers vs Orlando Magic</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/fde41226886cdbab00a0fd8aba58d595-thumbnail.jpg" />
+  </channel>
+  <channel id="Golden State Warriors vs Indiana Pacers">
+    <display-name>Dec 17 | Golden State Warriors vs Indiana Pacers</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/ec2e450f27bddf9b7d75648215785581-thumbnail.jpg" />
+  </channel>
+  <channel id="Los Angeles Clippers vs Charlotte Hornets">
+    <display-name>Dec 17 | Los Angeles Clippers vs Charlotte Hornets</display-name>
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
+  </channel>
+  <channel id="Los Angeles Lakers vs Minnesota Timberwolves">
+    <display-name>Dec 17 | Los Angeles Lakers vs Minnesota Timberwolves</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/19a6052b4c702ff9b4e0ed09c20ede2b-thumbnail.jpg" />
+  </channel>
+  <channel id="Phoenix Suns vs Detroit Pistons">
+    <display-name>Dec 17 | Phoenix Suns vs Detroit Pistons</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/57a43779e86828836b553a6534cdf88b-thumbnail.jpg" />
+  </channel>
+  <channel id="Washington Wizards vs Boston Celtics">
+    <display-name>Dec 17 | Washington Wizards vs Boston Celtics</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/c6257ffae93e9bd9c5d2744d582b51cc-thumbnail.jpg" />
+  </channel>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Cleveland Cavaliers vs Orlando Magic">
+    <title>Dec 17 | Cleveland Cavaliers vs Orlando Magic</title>
+    <desc>Live stream: Cleveland Cavaliers vs Orlando Magic</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Golden State Warriors vs Indiana Pacers">
+    <title>Dec 17 | Golden State Warriors vs Indiana Pacers</title>
+    <desc>Live stream: Golden State Warriors vs Indiana Pacers</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Los Angeles Clippers vs Charlotte Hornets">
+    <title>Dec 17 | Los Angeles Clippers vs Charlotte Hornets</title>
+    <desc>Live stream: Los Angeles Clippers vs Charlotte Hornets</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217103000 +0800" stop="20261217133000 +0800" channel="Los Angeles Lakers vs Minnesota Timberwolves">
+    <title>Dec 17 | Los Angeles Lakers vs Minnesota Timberwolves</title>
+    <desc>Live stream: Los Angeles Lakers vs Minnesota Timberwolves</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Phoenix Suns vs Detroit Pistons">
+    <title>Dec 17 | Phoenix Suns vs Detroit Pistons</title>
+    <desc>Live stream: Phoenix Suns vs Detroit Pistons</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Washington Wizards vs Boston Celtics">
+    <title>Dec 17 | Washington Wizards vs Boston Celtics</title>
+    <desc>Live stream: Washington Wizards vs Boston Celtics</desc>
+    <category>NBA</category>
+  </programme>
 </tv>
