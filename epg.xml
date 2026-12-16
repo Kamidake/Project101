@@ -8,6 +8,10 @@
     <display-name>Dec 16 | San Antonio Spurs vs Cleveland Cavaliers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/4259539b1ee5937c15ff556462dfb3f5-thumbnail.jpg" />
   </channel>
+  <channel id="WWE NXT">
+    <display-name>Dec 16 | WWE NXT</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/ef5595e08561ede45c52b36a0b62af76-thumbnail.jpg" />
+  </channel>
   <programme start="20261216120000 +0800" stop="20261216150000 +0800" channel="Denver Nuggets vs Portland Trail Blazers">
     <title>Dec 16 | Denver Nuggets vs Portland Trail Blazers</title>
     <desc>Live stream: Denver Nuggets vs Portland Trail Blazers</desc>
@@ -27,5 +31,10 @@
     <title>Dec 16 | San Antonio Spurs vs Cleveland Cavaliers</title>
     <desc>Live stream: San Antonio Spurs vs Cleveland Cavaliers (2)</desc>
     <category>NBA</category>
+  </programme>
+  <programme start="20261216090000 +0800" stop="20261216120000 +0800" channel="WWE NXT">
+    <title>Dec 16 | WWE NXT</title>
+    <desc>Live stream: WWE NXT</desc>
+    <category>WWE</category>
   </programme>
 </tv>
