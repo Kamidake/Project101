@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="AEW">
+    <display-name>Dec 17 | AEW</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
+  </channel>
+  <channel id="AEW: Worlds End">
+    <display-name>Dec 20 | AEW: Worlds End</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
+  </channel>
   <channel id="Cleveland Cavaliers vs Orlando Magic">
     <display-name>Dec 17 | Cleveland Cavaliers vs Orlando Magic</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/fde41226886cdbab00a0fd8aba58d595-thumbnail.jpg" />
@@ -52,6 +60,20 @@
     <display-name>Dec 17 | Washington Wizards vs Boston Celtics</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/c6257ffae93e9bd9c5d2744d582b51cc-thumbnail.jpg" />
   </channel>
+  <channel id="WWE Worlds Collide: Doomsday">
+    <display-name>Dec 17 | WWE Worlds Collide: Doomsday</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
+  </channel>
+  <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="AEW">
+    <title>Dec 17 | AEW</title>
+    <desc>Live stream: AEW</desc>
+    <category>AEW</category>
+  </programme>
+  <programme start="20261220090000 +0800" stop="20261220120000 +0800" channel="AEW: Worlds End">
+    <title>Dec 20 | AEW: Worlds End</title>
+    <desc>Live stream: AEW: Worlds End</desc>
+    <category>AEW</category>
+  </programme>
   <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Cleveland Cavaliers vs Orlando Magic">
     <title>Dec 17 | Cleveland Cavaliers vs Orlando Magic</title>
     <desc>Live stream: Cleveland Cavaliers vs Orlando Magic</desc>
@@ -126,5 +148,10 @@
     <title>Dec 17 | Washington Wizards vs Boston Celtics</title>
     <desc>Live stream: Washington Wizards vs Boston Celtics (2)</desc>
     <category>NBA</category>
+  </programme>
+  <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="WWE Worlds Collide: Doomsday">
+    <title>Dec 17 | WWE Worlds Collide: Doomsday</title>
+    <desc>Live stream: WWE Worlds Collide: Doomsday</desc>
+    <category>WWE</category>
   </programme>
 </tv>
