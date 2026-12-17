@@ -16,6 +16,14 @@
     <display-name>Dec 18 | Portland Trail Blazers vs Indiana Pacers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/5a6d77ad8e722372e9033b91d35bebfd-thumbnail.jpg" />
   </channel>
+  <channel id="East vs West XXVIII">
+    <display-name>Dec 20 | East vs West XXVIII</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+  </channel>
+  <channel id="TNA">
+    <display-name>Dec 18 | TNA</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+  </channel>
   <channel id="WWE Smackdown">
     <display-name>Dec 19 | WWE Smackdown</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
@@ -40,10 +48,15 @@
     <desc>Live stream: Portland Trail Blazers vs Indiana Pacers</desc>
     <category>NBA</category>
   </programme>
-  <programme start="20261218080000 +0800" stop="20261218110000 +0800" channel="Portland Trail Blazers vs Indiana Pacers">
-    <title>Dec 18 | Portland Trail Blazers vs Indiana Pacers</title>
-    <desc>Live stream: Portland Trail Blazers vs Indiana Pacers (2)</desc>
-    <category>NBA</category>
+  <programme start="20261220060000 +0800" stop="20261220090000 +0800" channel="East vs West XXVIII">
+    <title>Dec 20 | East vs West XXVIII</title>
+    <desc>Live stream: East vs West XXVIII</desc>
+    <category>PPV</category>
+  </programme>
+  <programme start="20261218090000 +0800" stop="20261218120000 +0800" channel="TNA">
+    <title>Dec 18 | TNA</title>
+    <desc>Live stream: TNA</desc>
+    <category>PPV</category>
   </programme>
   <programme start="20261219090000 +0800" stop="20261219120000 +0800" channel="WWE Smackdown">
     <title>Dec 19 | WWE Smackdown</title>
