@@ -4,23 +4,9 @@
     <display-name>Dec 20 | AEW: Worlds End</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
   </channel>
-  <channel id="Los Angeles Lakers vs Minnesota Timberwolves">
-    <display-name>Dec 17 | Los Angeles Lakers vs Minnesota Timberwolves</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <programme start="20261220090000 +0800" stop="20261220120000 +0800" channel="AEW: Worlds End">
     <title>Dec 20 | AEW: Worlds End</title>
     <desc>Live stream: AEW: Worlds End</desc>
     <category>AEW</category>
-  </programme>
-  <programme start="20261217103000 +0800" stop="20261217133000 +0800" channel="Los Angeles Lakers vs Minnesota Timberwolves">
-    <title>Dec 17 | Los Angeles Lakers vs Minnesota Timberwolves</title>
-    <desc>Live stream: Los Angeles Lakers vs Minnesota Timberwolves</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261217103000 +0800" stop="20261217133000 +0800" channel="Los Angeles Lakers vs Minnesota Timberwolves">
-    <title>Dec 17 | Los Angeles Lakers vs Minnesota Timberwolves</title>
-    <desc>Live stream: Los Angeles Lakers vs Minnesota Timberwolves (2)</desc>
-    <category>NBA</category>
   </programme>
 </tv>
