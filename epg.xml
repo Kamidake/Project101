@@ -8,6 +8,10 @@
     <display-name>Dec 18 | Atlanta Hawks vs Denver Nuggets</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/a349c9aa20b7b34f991e04ee56ea13a5-thumbnail.jpg" />
   </channel>
+  <channel id="Dallas Mavericks vs Philadelphia 76ers">
+    <display-name>Dec 18 | Dallas Mavericks vs Philadelphia 76ers</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/99b613dd070210f02b5459d60659f472-thumbnail.jpg" />
+  </channel>
   <channel id="Portland Trail Blazers vs Indiana Pacers">
     <display-name>Dec 18 | Portland Trail Blazers vs Indiana Pacers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/5a6d77ad8e722372e9033b91d35bebfd-thumbnail.jpg" />
@@ -24,6 +28,11 @@
   <programme start="20261218100000 +0800" stop="20261218130000 +0800" channel="Atlanta Hawks vs Denver Nuggets">
     <title>Dec 18 | Atlanta Hawks vs Denver Nuggets</title>
     <desc>Live stream: Atlanta Hawks vs Denver Nuggets</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261218080000 +0800" stop="20261218110000 +0800" channel="Dallas Mavericks vs Philadelphia 76ers">
+    <title>Dec 18 | Dallas Mavericks vs Philadelphia 76ers</title>
+    <desc>Live stream: Dallas Mavericks vs Philadelphia 76ers</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261218080000 +0800" stop="20261218110000 +0800" channel="Portland Trail Blazers vs Indiana Pacers">
