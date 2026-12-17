@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="LivePlaylist">
+  <channel id="AEW: Worlds End">
+    <display-name>Dec 20 | AEW: Worlds End</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
+  </channel>
+  <channel id="Atlanta Hawks vs Denver Nuggets">
+    <display-name>Dec 18 | Atlanta Hawks vs Denver Nuggets</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/a349c9aa20b7b34f991e04ee56ea13a5-thumbnail.jpg" />
+  </channel>
   <channel id="Portland Trail Blazers vs Indiana Pacers">
     <display-name>Dec 18 | Portland Trail Blazers vs Indiana Pacers</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/5a6d77ad8e722372e9033b91d35bebfd-thumbnail.jpg" />
@@ -8,9 +16,24 @@
     <display-name>Dec 19 | WWE Smackdown</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
   </channel>
+  <programme start="20261220090000 +0800" stop="20261220120000 +0800" channel="AEW: Worlds End">
+    <title>Dec 20 | AEW: Worlds End</title>
+    <desc>Live stream: AEW: Worlds End</desc>
+    <category>AEW</category>
+  </programme>
+  <programme start="20261218100000 +0800" stop="20261218130000 +0800" channel="Atlanta Hawks vs Denver Nuggets">
+    <title>Dec 18 | Atlanta Hawks vs Denver Nuggets</title>
+    <desc>Live stream: Atlanta Hawks vs Denver Nuggets</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261218080000 +0800" stop="20261218110000 +0800" channel="Portland Trail Blazers vs Indiana Pacers">
     <title>Dec 18 | Portland Trail Blazers vs Indiana Pacers</title>
     <desc>Live stream: Portland Trail Blazers vs Indiana Pacers</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261218080000 +0800" stop="20261218110000 +0800" channel="Portland Trail Blazers vs Indiana Pacers">
+    <title>Dec 18 | Portland Trail Blazers vs Indiana Pacers</title>
+    <desc>Live stream: Portland Trail Blazers vs Indiana Pacers (2)</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261219090000 +0800" stop="20261219120000 +0800" channel="WWE Smackdown">
