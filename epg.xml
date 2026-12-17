@@ -20,6 +20,18 @@
     <display-name>Dec 17 | Los Angeles Lakers vs Minnesota Timberwolves</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/19a6052b4c702ff9b4e0ed09c20ede2b-thumbnail.jpg" />
   </channel>
+  <channel id="Miami Heat vs Memphis Grizzlies">
+    <display-name>Dec 17 | Miami Heat vs Memphis Grizzlies</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/0fa0b9a72ec0628656cbb3f5f51886b4-thumbnail.jpg" />
+  </channel>
+  <channel id="Milwaukee Bucks vs Houston Rockets">
+    <display-name>Dec 17 | Milwaukee Bucks vs Houston Rockets</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/7c2a8b53bf6e8f25374c451550ae9966-thumbnail.jpg" />
+  </channel>
+  <channel id="New York Knicks vs New Orleans Pelicans">
+    <display-name>Dec 17 | New York Knicks vs New Orleans Pelicans</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/a59d688b892e6619f396905d8b10dd35-thumbnail.jpg" />
+  </channel>
   <channel id="Phoenix Suns vs Detroit Pistons">
     <display-name>Dec 17 | Phoenix Suns vs Detroit Pistons</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/57a43779e86828836b553a6534cdf88b-thumbnail.jpg" />
@@ -32,13 +44,13 @@
     <display-name>Dec 17 | San Antonio Spurs vs Toronto Raptors</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/ee01cfeb3c11e68ab769bfaf18dbc26f-thumbnail.jpg" />
   </channel>
+  <channel id="Utah Jazz vs Chicago Bulls">
+    <display-name>Dec 17 | Utah Jazz vs Chicago Bulls</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/d13fec117abd7faab6d49d3edb913db6-thumbnail.jpg" />
+  </channel>
   <channel id="Washington Wizards vs Boston Celtics">
     <display-name>Dec 17 | Washington Wizards vs Boston Celtics</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/c6257ffae93e9bd9c5d2744d582b51cc-thumbnail.jpg" />
-  </channel>
-  <channel id="WWE Worlds Collide: Doomsday">
-    <display-name>Dec 17 | WWE Worlds Collide: Doomsday</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/wwe.png" />
   </channel>
   <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Cleveland Cavaliers vs Orlando Magic">
     <title>Dec 17 | Cleveland Cavaliers vs Orlando Magic</title>
@@ -70,6 +82,21 @@
     <desc>Live stream: Los Angeles Lakers vs Minnesota Timberwolves (2)</desc>
     <category>NBA</category>
   </programme>
+  <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="Miami Heat vs Memphis Grizzlies">
+    <title>Dec 17 | Miami Heat vs Memphis Grizzlies</title>
+    <desc>Live stream: Miami Heat vs Memphis Grizzlies</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217093000 +0800" stop="20261217123000 +0800" channel="Milwaukee Bucks vs Houston Rockets">
+    <title>Dec 17 | Milwaukee Bucks vs Houston Rockets</title>
+    <desc>Live stream: Milwaukee Bucks vs Houston Rockets</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="New York Knicks vs New Orleans Pelicans">
+    <title>Dec 17 | New York Knicks vs New Orleans Pelicans</title>
+    <desc>Live stream: New York Knicks vs New Orleans Pelicans</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Phoenix Suns vs Detroit Pistons">
     <title>Dec 17 | Phoenix Suns vs Detroit Pistons</title>
     <desc>Live stream: Phoenix Suns vs Detroit Pistons</desc>
@@ -85,6 +112,11 @@
     <desc>Live stream: San Antonio Spurs vs Toronto Raptors</desc>
     <category>NBA</category>
   </programme>
+  <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="Utah Jazz vs Chicago Bulls">
+    <title>Dec 17 | Utah Jazz vs Chicago Bulls</title>
+    <desc>Live stream: Utah Jazz vs Chicago Bulls</desc>
+    <category>NBA</category>
+  </programme>
   <programme start="20261217080000 +0800" stop="20261217110000 +0800" channel="Washington Wizards vs Boston Celtics">
     <title>Dec 17 | Washington Wizards vs Boston Celtics</title>
     <desc>Live stream: Washington Wizards vs Boston Celtics</desc>
@@ -94,10 +126,5 @@
     <title>Dec 17 | Washington Wizards vs Boston Celtics</title>
     <desc>Live stream: Washington Wizards vs Boston Celtics (2)</desc>
     <category>NBA</category>
-  </programme>
-  <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="WWE Worlds Collide: Doomsday">
-    <title>Dec 17 | WWE Worlds Collide: Doomsday</title>
-    <desc>Live stream: WWE Worlds Collide: Doomsday</desc>
-    <category>WWE</category>
   </programme>
 </tv>
