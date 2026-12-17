@@ -8,10 +8,6 @@
     <display-name>Dec 20 | AEW: Worlds End</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
   </channel>
-  <channel id="Dallas Mavericks vs Brooklyn Nets">
-    <display-name>Dec 17 | Dallas Mavericks vs Brooklyn Nets</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="Los Angeles Lakers vs Minnesota Timberwolves">
     <display-name>Dec 17 | Los Angeles Lakers vs Minnesota Timberwolves</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/19a6052b4c702ff9b4e0ed09c20ede2b-thumbnail.jpg" />
@@ -27,14 +23,6 @@
   <channel id="New York Knicks vs New Orleans Pelicans">
     <display-name>Dec 17 | New York Knicks vs New Orleans Pelicans</display-name>
     <icon src="https://static.ppvservices.st/assets/thumb/a59d688b892e6619f396905d8b10dd35-thumbnail.jpg" />
-  </channel>
-  <channel id="Sacramento Kings vs Oklahoma City Thunder">
-    <display-name>Dec 17 | Sacramento Kings vs Oklahoma City Thunder</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/6b2d08543de77c447e0523360b9ae001-thumbnail.jpg" />
-  </channel>
-  <channel id="San Antonio Spurs vs Toronto Raptors">
-    <display-name>Dec 17 | San Antonio Spurs vs Toronto Raptors</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
   </channel>
   <channel id="Utah Jazz vs Chicago Bulls">
     <display-name>Dec 17 | Utah Jazz vs Chicago Bulls</display-name>
@@ -53,11 +41,6 @@
     <title>Dec 20 | AEW: Worlds End</title>
     <desc>Live stream: AEW: Worlds End</desc>
     <category>AEW</category>
-  </programme>
-  <programme start="20261217083000 +0800" stop="20261217113000 +0800" channel="Dallas Mavericks vs Brooklyn Nets">
-    <title>Dec 17 | Dallas Mavericks vs Brooklyn Nets</title>
-    <desc>Live stream: Dallas Mavericks vs Brooklyn Nets</desc>
-    <category>NBA</category>
   </programme>
   <programme start="20261217103000 +0800" stop="20261217133000 +0800" channel="Los Angeles Lakers vs Minnesota Timberwolves">
     <title>Dec 17 | Los Angeles Lakers vs Minnesota Timberwolves</title>
@@ -82,16 +65,6 @@
   <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="New York Knicks vs New Orleans Pelicans">
     <title>Dec 17 | New York Knicks vs New Orleans Pelicans</title>
     <desc>Live stream: New York Knicks vs New Orleans Pelicans</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="Sacramento Kings vs Oklahoma City Thunder">
-    <title>Dec 17 | Sacramento Kings vs Oklahoma City Thunder</title>
-    <desc>Live stream: Sacramento Kings vs Oklahoma City Thunder</desc>
-    <category>NBA</category>
-  </programme>
-  <programme start="20261217083000 +0800" stop="20261217113000 +0800" channel="San Antonio Spurs vs Toronto Raptors">
-    <title>Dec 17 | San Antonio Spurs vs Toronto Raptors</title>
-    <desc>Live stream: San Antonio Spurs vs Toronto Raptors</desc>
     <category>NBA</category>
   </programme>
   <programme start="20261217090000 +0800" stop="20261217120000 +0800" channel="Utah Jazz vs Chicago Bulls">
