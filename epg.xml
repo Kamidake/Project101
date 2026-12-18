@@ -4,6 +4,42 @@
     <display-name>Dec 20 | AEW: Worlds End</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
   </channel>
+  <channel id="Chicago Bulls vs San Antonio Spurs">
+    <display-name>Dec 19 | Chicago Bulls vs San Antonio Spurs</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/c46b678f04adf6167968cceb03b5de0a-thumbnail.jpg" />
+  </channel>
+  <channel id="Golden State Warriors vs Toronto Raptors">
+    <display-name>Dec 19 | Golden State Warriors vs Toronto Raptors</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/34fcbe719531e310f50afc03f46990f9-thumbnail.jpg" />
+  </channel>
+  <channel id="Houston Rockets vs Memphis Grizzlies">
+    <display-name>Dec 19 | Houston Rockets vs Memphis Grizzlies</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/8c03b4e4d5168a970430d08f1e66e312-thumbnail.jpg" />
+  </channel>
+  <channel id="Los Angeles Clippers vs Miami Heat">
+    <display-name>Dec 19 | Los Angeles Clippers vs Miami Heat</display-name>
+    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
+  </channel>
+  <channel id="Los Angeles Lakers vs Minnesota Timberwolves">
+    <display-name>Dec 19 | Los Angeles Lakers vs Minnesota Timberwolves</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/19a6052b4c702ff9b4e0ed09c20ede2b-thumbnail.jpg" />
+  </channel>
+  <channel id="New York Knicks vs Washington Wizards">
+    <display-name>Dec 19 | New York Knicks vs Washington Wizards</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/f9706a08caabbb06ec4d9e18501df825-thumbnail.jpg" />
+  </channel>
+  <channel id="Oklahoma City Thunder vs Charlotte Hornets">
+    <display-name>Dec 19 | Oklahoma City Thunder vs Charlotte Hornets</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/ad804f2c8a917c29698fbc8c51f245b9-thumbnail.jpg" />
+  </channel>
+  <channel id="Phoenix Suns vs Milwaukee Bucks">
+    <display-name>Dec 19 | Phoenix Suns vs Milwaukee Bucks</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/3b4c5448827d9f8f4db54de3a5082a80-thumbnail.jpg" />
+  </channel>
+  <channel id="Utah Jazz vs Boston Celtics">
+    <display-name>Dec 19 | Utah Jazz vs Boston Celtics</display-name>
+    <icon src="https://static.ppvservices.st/assets/thumb/23fac821bcc58731ba33df6dc7d72b6d-thumbnail.jpg" />
+  </channel>
   <channel id="East vs West XXVIII">
     <display-name>Dec 20 | East vs West XXVIII</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
@@ -16,6 +52,51 @@
     <title>Dec 20 | AEW: Worlds End</title>
     <desc>Live stream: AEW: Worlds End</desc>
     <category>AEW</category>
+  </programme>
+  <programme start="20261219090000 +0800" stop="20261219120000 +0800" channel="Chicago Bulls vs San Antonio Spurs">
+    <title>Dec 19 | Chicago Bulls vs San Antonio Spurs</title>
+    <desc>Live stream: Chicago Bulls vs San Antonio Spurs</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261219080000 +0800" stop="20261219110000 +0800" channel="Golden State Warriors vs Toronto Raptors">
+    <title>Dec 19 | Golden State Warriors vs Toronto Raptors</title>
+    <desc>Live stream: Golden State Warriors vs Toronto Raptors</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261219090000 +0800" stop="20261219120000 +0800" channel="Houston Rockets vs Memphis Grizzlies">
+    <title>Dec 19 | Houston Rockets vs Memphis Grizzlies</title>
+    <desc>Live stream: Houston Rockets vs Memphis Grizzlies</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261219090000 +0800" stop="20261219120000 +0800" channel="Los Angeles Clippers vs Miami Heat">
+    <title>Dec 19 | Los Angeles Clippers vs Miami Heat</title>
+    <desc>Live stream: Los Angeles Clippers vs Miami Heat</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261219090000 +0800" stop="20261219120000 +0800" channel="Los Angeles Lakers vs Minnesota Timberwolves">
+    <title>Dec 19 | Los Angeles Lakers vs Minnesota Timberwolves</title>
+    <desc>Live stream: Los Angeles Lakers vs Minnesota Timberwolves</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261219080000 +0800" stop="20261219110000 +0800" channel="New York Knicks vs Washington Wizards">
+    <title>Dec 19 | New York Knicks vs Washington Wizards</title>
+    <desc>Live stream: New York Knicks vs Washington Wizards</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261219080000 +0800" stop="20261219110000 +0800" channel="Oklahoma City Thunder vs Charlotte Hornets">
+    <title>Dec 19 | Oklahoma City Thunder vs Charlotte Hornets</title>
+    <desc>Live stream: Oklahoma City Thunder vs Charlotte Hornets</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261219090000 +0800" stop="20261219120000 +0800" channel="Phoenix Suns vs Milwaukee Bucks">
+    <title>Dec 19 | Phoenix Suns vs Milwaukee Bucks</title>
+    <desc>Live stream: Phoenix Suns vs Milwaukee Bucks</desc>
+    <category>NBA</category>
+  </programme>
+  <programme start="20261219083000 +0800" stop="20261219113000 +0800" channel="Utah Jazz vs Boston Celtics">
+    <title>Dec 19 | Utah Jazz vs Boston Celtics</title>
+    <desc>Live stream: Utah Jazz vs Boston Celtics</desc>
+    <category>NBA</category>
   </programme>
   <programme start="20261220060000 +0800" stop="20261220090000 +0800" channel="East vs West XXVIII">
     <title>Dec 20 | East vs West XXVIII</title>
