@@ -4,10 +4,6 @@
     <display-name>Dec 20 | AEW: Worlds End</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
   </channel>
-  <channel id="Atlanta Hawks vs Denver Nuggets">
-    <display-name>Dec 18 | Atlanta Hawks vs Denver Nuggets</display-name>
-    <icon src="https://r2.thesportsdb.com/images/media/league/badge/frdjqy1536585083.png" />
-  </channel>
   <channel id="East vs West XXVIII">
     <display-name>Dec 20 | East vs West XXVIII</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
@@ -20,11 +16,6 @@
     <title>Dec 20 | AEW: Worlds End</title>
     <desc>Live stream: AEW: Worlds End</desc>
     <category>AEW</category>
-  </programme>
-  <programme start="20261218100000 +0800" stop="20261218130000 +0800" channel="Atlanta Hawks vs Denver Nuggets">
-    <title>Dec 18 | Atlanta Hawks vs Denver Nuggets</title>
-    <desc>Live stream: Atlanta Hawks vs Denver Nuggets</desc>
-    <category>NBA</category>
   </programme>
   <programme start="20261220060000 +0800" stop="20261220090000 +0800" channel="East vs West XXVIII">
     <title>Dec 20 | East vs West XXVIII</title>
