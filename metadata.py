@@ -83,6 +83,21 @@ def filter_blocked_entries(entries):
     return kept
 
 
+def normalize_group(group, tag='', category=''):
+    for candidate in (group, tag, category):
+        text = str(candidate or '').strip()
+        if not text:
+            continue
+        low = text.casefold()
+        if low in GROUPS:
+            return GROUPS[low]
+        if low in {'combat', 'combat sports', 'mma'}:
+            return 'Combat Sports'
+        if text in ALLOWED_GROUPS:
+            return text
+    return 'PPV'
+
+
 def is_allowed(group, provider='', tag='', category='', referrer=''):
     if is_blocked_referrer(referrer):
         return False
@@ -183,7 +198,7 @@ def ppv_catalog(fetcher, now=None):
             if is_blocked_referrer(item_ref):
                 continue
             tag = item.get('tag') or ''
-            group = tag if tag in ('NBA', 'UFC', 'WWE') else cat_name
+            group = normalize_group(tag if tag in ('NBA', 'UFC', 'WWE') else cat_name, tag=tag, category=cat_name)
             raw_uri = item.get('uri_name')
             uri = str(raw_uri) if raw_uri else ''
             page = 'https://ppv.st/live/' + quote(uri, safe='/')
@@ -322,4 +337,14 @@ def decorate(entries, catalog):
                 details.append(entry['locale'].upper())
             entry['display_name'] = entry['name'] + (' — ' + ' · '.join(details) if details else '')
             result.append(entry)
-    return filter_blocked_entries(result)
+    filtered = filter_blocked_entries(result)
+    if STRICT_ALLOWLIST:
+        filtered = [
+            entry for entry in filtered
+            if is_allowed(
+                entry.get('group'),
+                provider=entry.get('provider', ''),
+                referrer=extract_referrer(entry),
+            )
+        ]
+    return filtered
