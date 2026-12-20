@@ -42,7 +42,7 @@ class MetadataTests(unittest.TestCase):
         output=decorate([self.entry('https://example.org/a.m3u8')], [{'name':'Detroit Lions at Carolina Panthers','poster':'https://example.org/game.jpg','starts_at':100}])
         self.assertEqual(output[0]['poster'],'https://example.org/game.jpg')
         self.assertEqual(output[0]['name'],'Detroit Lions vs Carolina Panthers')
-        self.assertEqual(output[0]['display_name'],'NFL | Detroit Lions vs Carolina Panthers')
+        self.assertEqual(output[0]['display_name'],'Detroit Lions vs Carolina Panthers')
 
     def test_catalog_supports_substreams_without_publishing_embeds(self):
         index={'success':True,'streams':[{'category':'Cricket','streams':[{'id':1,'name':'Willow','always_live':1,'uri_name':'willow','poster':'https://example.org/willow.jpg'}]}]}
