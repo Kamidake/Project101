@@ -11,7 +11,14 @@ import re
 import time
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
-from metadata import clean_title, decorate, ppv_catalog, roxie_group
+from metadata import (
+    clean_title,
+    decorate,
+    extract_referrer,
+    is_blocked_referrer,
+    ppv_catalog,
+    roxie_group,
+)
 
 BASE = os.getenv('SOURCE_URL', 'https://roxiestreams.info/').rstrip('/') + '/'
 BACKUPS = tuple(x.rstrip('/')+'/' for x in os.getenv('ROXIE_BACKUP_URLS','https://roxiestreams.biz/,https://roxiestreams.su/').split(',') if x.strip())
@@ -198,14 +205,21 @@ def safe(value):
     return ' '.join(value.replace('"', "'").split())
 
 
+def _entry_referrer(entry):
+    return entry.get('page') or extract_referrer(entry)
+
+
 def render(entries):
     lines = ['#EXTM3U']
     for entry in entries:
+        referrer = _entry_referrer(entry)
+        if is_blocked_referrer(referrer, extract_referrer(entry)):
+            continue
         label = safe(entry.get("display_name", entry["name"]))
         stream_status = entry.get("stream_status", "unverified")
         if stream_status not in ("verified", "reachable", "unverified"): stream_status = "unverified"
         lines += [f'#EXTINF:-1 tvg-id="{safe(entry.get("tvg_id", ""))}" tvg-name="{label}" tvg-logo="{safe(entry.get("poster", ""))}" group-title="{safe(entry["group"])}" x-stream-status="{stream_status}",{label}',
-                  f'#EXTVLCOPT:http-referrer={entry["page"]}',
+                  f'#EXTVLCOPT:http-referrer={referrer}',
                   f'#EXTVLCOPT:http-user-agent={UA}', entry['url']]
     return '\n'.join(lines) + '\n'
 
@@ -300,6 +314,10 @@ def main():
         entries = [dict(alias) for aliases in candidates.values() for alias in aliases]
         print(f'Checking {len(candidates)} HLS candidates from {len(pages)} pages...', flush=True)
     entries = decorate(entries, catalog)
+    entries = [
+        entry for entry in entries
+        if not is_blocked_referrer(_entry_referrer(entry), extract_referrer(entry))
+    ]
     probes = verify_candidates(entries)
     for entry in entries:
         entry['stream_status'] = probes.get(entry['url'], {}).get('status', 'unverified')
