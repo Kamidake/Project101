@@ -120,18 +120,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "PSV Eindhoven vs PEC Zwolle",
-    "poster": "https://static.ppvservices.st/assets/thumb/20b326320e779516af5902028fa2fae4-thumbnail.jpg",
-    "tag": "Eredivisie",
-    "category": "Football",
-    "uri": "eredivisie/2026-12-20/psv-pec",
-    "starts_at": 1797793200,
-    "ends_at": 1797802200,
-    "page": "https://ppv.st/live/eredivisie/2026-12-20/psv-pec",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Atalanta vs Napoli",
     "poster": "https://static.ppvservices.st/assets/thumb/6c5a19cf9035092c3859e90df081dba3-thumbnail.jpg",
     "tag": "Serie A",
