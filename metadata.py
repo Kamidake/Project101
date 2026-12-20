@@ -12,6 +12,7 @@ from urllib.parse import quote, urlsplit
 PPV_BASES = ('https://api.ppv.st/api', 'https://api.ppv.cx/api')
 LOGO_BASE = 'https://raw.githubusercontent.com/' + os.getenv('GITHUB_REPOSITORY', 'Zer0Spce/ZeroStreamsBAK') + '/main/assets/logos/'
 GROUPS = {
+    'nfl': 'NFL',
     'nba': 'NBA',
     'wwe': 'WWE',
     'ufc': 'UFC',
@@ -19,6 +20,7 @@ GROUPS = {
     'fighting': 'Combat Sports',
 }
 LOGOS = {
+    'NFL': 'nfl',
     'NBA': 'nba',
     'WWE': 'wwe',
     'UFC': 'ufc',
