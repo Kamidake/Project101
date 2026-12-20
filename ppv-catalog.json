@@ -48,6 +48,18 @@
     "http-referrer": "https://ppv.st/"
   },
   {
+    "name": "Houston Rockets vs Toronto Raptors",
+    "poster": "https://static.ppvservices.st/assets/thumb/5b2a00c9ed1c3a480d85c19d1133f3f7-thumbnail.jpg",
+    "tag": "NBA",
+    "category": "Basketball",
+    "uri": "nba/2026-12-20/hou-tor",
+    "starts_at": 1797798600,
+    "ends_at": 1797809400,
+    "page": "https://ppv.st/live/nba/2026-12-20/hou-tor",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
     "name": "Willow",
     "poster": "https://static.ppvservices.st/assets/thumb/2e3cba2a94ae6af4b958675e73fe91e9-thumbnail.jpg",
     "tag": "24/7 channel",
