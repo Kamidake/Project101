@@ -10,7 +10,7 @@ import unicodedata
 from urllib.parse import quote, urlsplit
 
 PPV_BASES = ('https://api.ppv.st/api', 'https://api.ppv.cx/api')
-LOGO_BASE = 'https://raw.githubusercontent.com/' + os.getenv('GITHUB_REPOSITORY', 'Zer0Spce/ZeroStreamsBAK') + '/main/assets/logos/'
+LOGO_BASE = 'https://raw.githubusercontent.com/' + os.getenv('GITHUB_REPOSITORY', 'Kamidake/Project101') + '/main/assets/logos/'
 GROUPS = {
     'nfl': 'NFL',
     'nba': 'NBA',
