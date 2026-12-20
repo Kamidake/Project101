@@ -156,6 +156,18 @@
     "http-referrer": "https://ppv.st/"
   },
   {
+    "name": "Go Ahead Eagles vs Ajax Amsterdam",
+    "poster": "https://static.ppvservices.st/assets/thumb/5915d390a0ed9c74dc3fbc0ce4b55af2-thumbnail.jpg",
+    "tag": "Eredivisie",
+    "category": "Football",
+    "uri": "eredivisie/2026-12-20/gae-aja",
+    "starts_at": 1797781500,
+    "ends_at": 1797790500,
+    "page": "https://ppv.st/live/eredivisie/2026-12-20/gae-aja",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
     "name": "Fox League",
     "poster": "https://static.ppvservices.st/assets/thumb/5ec4933f4ae6363e151dfe5c75ad24e3-thumbnail.jpg",
     "tag": "24/7 channel",
