@@ -48,18 +48,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Fiorentina vs Bologna",
-    "poster": "https://static.ppvservices.st/assets/thumb/c7ecc3fb844ccdabfd7b1dc6cf115048-thumbnail.jpg",
-    "tag": "Serie A",
-    "category": "Football",
-    "uri": "seriea/2026-12-20/fio-bol",
-    "starts_at": 1797766200,
-    "ends_at": 1797775200,
-    "page": "https://ppv.st/live/seriea/2026-12-20/fio-bol",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Rayo Vallecano vs M\u00e1laga",
     "poster": "https://static.ppvservices.st/assets/thumb/00efcdc9be425f04e1d1249d861a8c2b-thumbnail.jpg",
     "tag": "LaLiga",
@@ -92,6 +80,66 @@
     "starts_at": 1797773400,
     "ends_at": 1797782400,
     "page": "https://ppv.st/live/eredivisie/2026-12-20/cam-gro",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Brighton & Hove Albion vs Ipswich Town",
+    "poster": "https://static.ppvservices.st/assets/thumb/06f9a83bc6c2f68752fb6a99e855590b-thumbnail.jpg",
+    "tag": "Premier League",
+    "category": "Football",
+    "uri": "pl/2026-12-20/bha-ips",
+    "starts_at": 1797775200,
+    "ends_at": 1797784200,
+    "page": "https://ppv.st/live/pl/2026-12-20/bha-ips",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Nottingham Forest vs Everton",
+    "poster": "https://static.ppvservices.st/assets/thumb/57cd6d215cb72c11d1d39a32d68c863e-thumbnail.jpg",
+    "tag": "Premier League",
+    "category": "Football",
+    "uri": "pl/2026-12-20/nfo-eve",
+    "starts_at": 1797775200,
+    "ends_at": 1797784200,
+    "page": "https://ppv.st/live/pl/2026-12-20/nfo-eve",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Sunderland vs Crystal Palace",
+    "poster": "https://static.ppvservices.st/assets/thumb/0c41eb5c6a81cbcd6bb0232a37079719-thumbnail.jpg",
+    "tag": "Premier League",
+    "category": "Football",
+    "uri": "pl/2026-12-20/sun-cry",
+    "starts_at": 1797775200,
+    "ends_at": 1797784200,
+    "page": "https://ppv.st/live/pl/2026-12-20/sun-cry",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Torino vs Cagliari",
+    "poster": "https://static.ppvservices.st/assets/thumb/885178fffdd8eb73a2f06de231fb891b-thumbnail.jpg",
+    "tag": "Serie A",
+    "category": "Football",
+    "uri": "seriea/2026-12-20/tor-cag",
+    "starts_at": 1797775200,
+    "ends_at": 1797784200,
+    "page": "https://ppv.st/live/seriea/2026-12-20/tor-cag",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Venezia vs Monza",
+    "poster": "https://static.ppvservices.st/assets/thumb/f92d86afee69a85285c8ff572cd544d0-thumbnail.jpg",
+    "tag": "Serie A",
+    "category": "Football",
+    "uri": "seriea/2026-12-20/ven-mon",
+    "starts_at": 1797775200,
+    "ends_at": 1797784200,
+    "page": "https://ppv.st/live/seriea/2026-12-20/ven-mon",
     "referer": "https://ppv.st/",
     "http-referrer": "https://ppv.st/"
   },
