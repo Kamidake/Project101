@@ -156,6 +156,18 @@
     "http-referrer": "https://ppv.st/"
   },
   {
+    "name": "Celta Vigo vs Atl\u00e9tico Madrid",
+    "poster": "https://static.ppvservices.st/assets/thumb/87db86c75709ddbc29c1a2b4c898a34f-thumbnail.jpg",
+    "tag": "LaLiga",
+    "category": "Football",
+    "uri": "laliga/2026-12-20/cel-atm",
+    "starts_at": 1797779700,
+    "ends_at": 1797788700,
+    "page": "https://ppv.st/live/laliga/2026-12-20/cel-atm",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
     "name": "Fox League",
     "poster": "https://static.ppvservices.st/assets/thumb/5ec4933f4ae6363e151dfe5c75ad24e3-thumbnail.jpg",
     "tag": "24/7 channel",
