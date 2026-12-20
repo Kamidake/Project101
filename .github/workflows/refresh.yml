@@ -40,20 +40,33 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
-          git add -f playlist.m3u status.json ppv-catalog.json || git add playlist.m3u status.json ppv-catalog.json
-          git status --porcelain
-
+          git add -A
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh live playlist'
           fi
 
           for attempt in 1 2 3; do
-            if git pull --rebase --autostash origin main; then
+            echo "=== Attempt $attempt working tree check ==="
+            git status --short && git diff --stat
+
+            stashed=0
+            if ! git diff --quiet || ! git diff --cached --quiet; then
+              git stash push --include-untracked -m "workflow-autostash" && stashed=1
+            fi
+
+            git fetch origin main
+            if git rebase origin/main; then
+              if [ "$stashed" -eq 1 ]; then
+                git stash pop || true
+              fi
               if git push origin HEAD:main; then
                 exit 0
               fi
             else
               git rebase --abort || true
+              if [ "$stashed" -eq 1 ]; then
+                git stash pop || true
+              fi
             fi
             sleep "$((attempt * 2))"
           done
