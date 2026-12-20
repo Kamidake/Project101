@@ -72,6 +72,18 @@
     "http-referrer": "https://ppv.st/"
   },
   {
+    "name": "Rayo Vallecano vs M\u00e1laga",
+    "poster": "https://static.ppvservices.st/assets/thumb/00efcdc9be425f04e1d1249d861a8c2b-thumbnail.jpg",
+    "tag": "LaLiga",
+    "category": "Football",
+    "uri": "laliga/2026-12-20/ray-mcf",
+    "starts_at": 1797771600,
+    "ends_at": 1797780600,
+    "page": "https://ppv.st/live/laliga/2026-12-20/ray-mcf",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
     "name": "Fox League",
     "poster": "https://static.ppvservices.st/assets/thumb/5ec4933f4ae6363e151dfe5c75ad24e3-thumbnail.jpg",
     "tag": "24/7 channel",
