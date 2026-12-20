@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-20T15:32:06.152935+00:00",
+  "updated_utc": "2026-12-20T15:32:47.976316+00:00",
   "pages": 55,
   "candidate_urls": 55,
   "live_urls": 0,
@@ -35,84 +35,84 @@
       "tvg_id": "live.41df34b610ddfe04",
       "name": "Miller vs Yoka: The Showdown II",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba8.m3u8",
       "tvg_id": "live.1a6a9aeb6646aa63",
       "name": "Detroit Pistons vs Boston Celtics",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba9.m3u8",
       "tvg_id": "live.f711b92fe87a4639",
       "name": "Golden State Warriors vs Milwaukee Bucks",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba2.m3u8",
       "tvg_id": "live.69f82e9ce08bb5a8",
       "name": "Houston Rockets vs Toronto Raptors",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba10.m3u8",
       "tvg_id": "live.f53396dafb2f0125",
       "name": "Indiana Pacers vs Los Angeles Clippers",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba6.m3u8",
       "tvg_id": "live.9839392d458c9fcc",
       "name": "Oklahoma City Thunder vs Atlanta Hawks",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba3.m3u8",
       "tvg_id": "live.a96973e26e41e7e4",
       "name": "Phoenix Suns vs Memphis Grizzlies",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba5.m3u8",
       "tvg_id": "live.4e05893217110266",
       "name": "Sacramento Kings vs Miami Heat",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba7.m3u8",
       "tvg_id": "live.a8921b46a11e8895",
       "name": "San Antonio Spurs vs New Orleans Pelicans",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin.formaturamaxi.com.br/lakers.m3u8",
       "tvg_id": "live.f17bad2fbb6e3017",
       "name": "Utah Jazz vs Cleveland Cavaliers \u2014 Feed 1",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba4.m3u8",
       "tvg_id": "live.f1320cc92c40b210",
       "name": "Utah Jazz vs Cleveland Cavaliers \u2014 Feed 2",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba.m3u8",
       "tvg_id": "live.e603721945607098",
       "name": "Washington Wizards vs Brooklyn Nets",
       "status": "unverified",
-      "checked_at": "2026-12-20T15:32:05.725021+00:00"
+      "checked_at": "2026-12-20T15:32:47.657845+00:00"
     }
   ]
 }
