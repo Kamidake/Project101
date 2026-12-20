@@ -342,11 +342,11 @@ def main():
                           for e in entries]}
     Path('ppv-catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')
     Path('status.json').write_text(json.dumps(report, indent=2) + '\n')
-    write_xmltv('epg.xml', entries, catalog=catalog)
     print(json.dumps(report, indent=2))
-    # Retain the last successful playlist only when no entries were discovered.
+    # Retain the last successful playlist and EPG when no entries were discovered.
     if not entries:
         raise RuntimeError('No entries discovered; playlist was not updated. See status.json.')
+    write_xmltv('epg.xml', entries, catalog=catalog)
     if errors:
         print(f'Publishing partial discovery; {len(errors)} errors recorded in status.json.', flush=True)
     temporary = Path('playlist.m3u.tmp')
