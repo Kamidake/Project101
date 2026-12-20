@@ -24,6 +24,30 @@
     "http-referrer": "https://ppv.st/"
   },
   {
+    "name": "Washington Wizards vs Brooklyn Nets",
+    "poster": "https://static.ppvservices.st/assets/thumb/813e230b24c7ecf920d5cd83a8dfc8a2-thumbnail.jpg",
+    "tag": "NBA",
+    "category": "Basketball",
+    "uri": "nba/2026-12-20/wsh-bkn",
+    "starts_at": 1797796800,
+    "ends_at": 1797807600,
+    "page": "https://ppv.st/live/nba/2026-12-20/wsh-bkn",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "UConn Huskies vs Virginia Cavaliers",
+    "poster": "https://static.ppvservices.st/assets/thumb/e76f6b2fd9fe80ea5586e3d4b341bd5d-thumbnail.jpg",
+    "tag": "College Basketball",
+    "category": "Basketball",
+    "uri": "cbb/2026-12-20/conn-uva",
+    "starts_at": 1797796800,
+    "ends_at": 1797807600,
+    "page": "https://ppv.st/live/cbb/2026-12-20/conn-uva",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
     "name": "Willow",
     "poster": "https://static.ppvservices.st/assets/thumb/2e3cba2a94ae6af4b958675e73fe91e9-thumbnail.jpg",
     "tag": "24/7 channel",
@@ -60,30 +84,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Alav\u00e9s vs Elche",
-    "poster": "https://static.ppvservices.st/assets/thumb/003dd6164e2fe1bea7cc4071ee53ef76-thumbnail.jpg",
-    "tag": "LaLiga",
-    "category": "Football",
-    "uri": "laliga/2026-12-20/ala-elc",
-    "starts_at": 1797787800,
-    "ends_at": 1797796800,
-    "page": "https://ppv.st/live/laliga/2026-12-20/ala-elc",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
-    "name": "Getafe vs Levante",
-    "poster": "https://static.ppvservices.st/assets/thumb/7ed13c7aa566f116692a75a57f63c23b-thumbnail.jpg",
-    "tag": "LaLiga",
-    "category": "Football",
-    "uri": "laliga/2026-12-20/get-lev",
-    "starts_at": 1797787800,
-    "ends_at": 1797796800,
-    "page": "https://ppv.st/live/laliga/2026-12-20/get-lev",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Schalke 04 vs Borussia M\u00f6nchengladbach",
     "poster": "https://static.ppvservices.st/assets/thumb/3b83912a295fd85f889517613a18ae33-thumbnail.jpg",
     "tag": "Bundesliga",
@@ -116,6 +116,18 @@
     "starts_at": 1797795900,
     "ends_at": 1797804900,
     "page": "https://ppv.st/live/seriea/2026-12-20/ata-nap",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Deportivo vs Real Madrid",
+    "poster": "https://static.ppvservices.st/assets/thumb/ea959348b716b8871365f84b634f0a7e-thumbnail.jpg",
+    "tag": "LaLiga",
+    "category": "Football",
+    "uri": "laliga/2026-12-20/dep-rma",
+    "starts_at": 1797796800,
+    "ends_at": 1797805800,
+    "page": "https://ppv.st/live/laliga/2026-12-20/dep-rma",
     "referer": "https://ppv.st/",
     "http-referrer": "https://ppv.st/"
   },
