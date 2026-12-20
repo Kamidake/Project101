@@ -12,30 +12,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Washington Wizards vs Brooklyn Nets",
-    "poster": "https://static.ppvservices.st/assets/thumb/813e230b24c7ecf920d5cd83a8dfc8a2-thumbnail.jpg",
-    "tag": "NBA",
-    "category": "Basketball",
-    "uri": "nba/2026-12-20/wsh-bkn",
-    "starts_at": 1797796800,
-    "ends_at": 1797807600,
-    "page": "https://ppv.st/live/nba/2026-12-20/wsh-bkn",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
-    "name": "UConn Huskies vs Virginia Cavaliers",
-    "poster": "https://static.ppvservices.st/assets/thumb/e76f6b2fd9fe80ea5586e3d4b341bd5d-thumbnail.jpg",
-    "tag": "College Basketball",
-    "category": "Basketball",
-    "uri": "cbb/2026-12-20/conn-uva",
-    "starts_at": 1797796800,
-    "ends_at": 1797807600,
-    "page": "https://ppv.st/live/cbb/2026-12-20/conn-uva",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Houston Rockets vs Toronto Raptors",
     "poster": "https://static.ppvservices.st/assets/thumb/5b2a00c9ed1c3a480d85c19d1133f3f7-thumbnail.jpg",
     "tag": "NBA",
@@ -80,6 +56,30 @@
     "starts_at": 1797800400,
     "ends_at": 1797811200,
     "page": "https://ppv.st/live/cbb/2026-12-20/mrst-tenn",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Utah Jazz vs Cleveland Cavaliers",
+    "poster": "https://static.ppvservices.st/assets/thumb/573d04f23e28c328c72f616c1627b316-thumbnail.jpg",
+    "tag": "NBA",
+    "category": "Basketball",
+    "uri": "nba/2026-12-20/utah-cle",
+    "starts_at": 1797807600,
+    "ends_at": 1797818400,
+    "page": "https://ppv.st/live/nba/2026-12-20/utah-cle",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Sacramento Kings vs Miami Heat",
+    "poster": "https://static.ppvservices.st/assets/thumb/08430c74dd1899b5b7779bbdb0fd14af-thumbnail.jpg",
+    "tag": "NBA",
+    "category": "Basketball",
+    "uri": "nba/2026-12-20/sac-mia",
+    "starts_at": 1797807600,
+    "ends_at": 1797818400,
+    "page": "https://ppv.st/live/nba/2026-12-20/sac-mia",
     "referer": "https://ppv.st/",
     "http-referrer": "https://ppv.st/"
   },
