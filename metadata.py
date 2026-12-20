@@ -316,12 +316,7 @@ def decorate(entries, catalog):
                 details.append(entry['source_tag'])
             if entry.get('locale'):
                 details.append(entry['locale'].upper())
-            group_name = entry['group']
-            title = (
-                entry['name']
-                if re.match(rf'^{re.escape(group_name)}\b', entry['name'], flags=re.I)
-                else f'{group_name} | {entry["name"]}'
-            )
+            title = entry['name']
             entry['display_name'] = title + (' — ' + ' · '.join(details) if details else '')
             result.append(entry)
     return filter_blocked_entries(result)
