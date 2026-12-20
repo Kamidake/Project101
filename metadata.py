@@ -132,30 +132,4 @@ def _fetch_with_referrer(fetcher, url, referer):
 def ppv_catalog(fetcher, now=None):
     now = int(time.time()) if now is None else now
     referer = 'https://ppv.st/'
-    if is_blocked_referrer(referer):
-        return [], [], {'status': 'blocked', 'error': 'Blocked HTTP referrer', 'active_events': 0, 'direct_candidates': 0}
-    failure = None
-    for api in PPV_BASES:
-        try:
-            index = json.loads(_fetch_with_referrer(fetcher, api + '/streams', referer))
-            if index.get('success') is not True or not isinstance(index.get('streams'), list):
-                raise ValueError('Unexpected PPV catalogue schema')
-            break
-        except Exception as exc:
-            failure = str(exc)
-    else:
-        return [], [], {'status': 'unavailable', 'error': failure, 'active_events': 0, 'direct_candidates': 0}
-    catalog, entries, errors = [], [], []
-    embed_only = 0
-    for category in index['streams']:
-        cat_name = category.get('category') or 'Live'
-        for item in category.get('streams') or []:
-            if not active(item, now):
-                continue
-            item_ref = extract_referrer(item) or referer
-            if is_blocked_referrer(item_ref):
-                continue
-            tag = item.get('tag') or ''
-            group = tag if tag in ('NBA', 'UFC', 'WWE') else cat_name
-            raw_uri = item.get('uri_name')
-            uri = str
+    if is
