@@ -44,7 +44,7 @@ class ParserTests(unittest.TestCase):
 
     def test_partial_discovery_publishes_playlist(self):
         url = 'https://example.org/live.m3u8'
-        entry = {'name': 'Football Match', 'group': 'NFL', 'page': scraper.BASE+'nfl',
+        entry = {'name': 'Football Match', 'group': 'NFL', 'page': scraper.BASE+'live',
                  'url': url, 'provider': 'RoxieStreams'}
         error = {'page': scraper.BASE+'tna', 'error': 'timeout'}
         with patch('scraper.select_roxie', return_value=({scraper.BASE:'ok'}, {url:[entry]}, [], [error], [])), patch('scraper.ppv_catalog', return_value=([], [], {})), patch('scraper.verify_candidates', return_value={}), patch('scraper.Path.write_text') as writes, patch('scraper.Path.replace') as replace:
@@ -71,7 +71,7 @@ class ParserTests(unittest.TestCase):
 
     def test_publishes_clean_hls_names_with_status(self):
         url = 'https://cdn.example.org/live.m3u8'
-        entry = {'name': 'Football Match', 'group': 'NFL', 'page': scraper.BASE+'nfl',
+        entry = {'name': 'Football Match', 'group': 'NFL', 'page': scraper.BASE+'live',
                  'url': url, 'provider': 'RoxieStreams'}
         with patch('scraper.select_roxie', return_value=({scraper.BASE: 'ok'}, {url: [entry]}, [], [], [])), \
              patch('scraper.ppv_catalog', return_value=([], [], {'status': 'embed-only'})), \
