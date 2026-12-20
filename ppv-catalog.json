@@ -48,30 +48,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Feyenoord Rotterdam vs FC Twente",
-    "poster": "https://static.ppvservices.st/assets/thumb/bac44571ee9a31c0b0d15257e77b7ec4-thumbnail.jpg",
-    "tag": "Eredivisie",
-    "category": "Football",
-    "uri": "eredivisie/2026-12-20/fey-twe",
-    "starts_at": 1797773400,
-    "ends_at": 1797782400,
-    "page": "https://ppv.st/live/eredivisie/2026-12-20/fey-twe",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
-    "name": "SC Cambuur vs FC Groningen",
-    "poster": "https://static.ppvservices.st/assets/thumb/c2e6c880b34db0acaef9547b16f6fc11-thumbnail.jpg",
-    "tag": "Eredivisie",
-    "category": "Football",
-    "uri": "eredivisie/2026-12-20/cam-gro",
-    "starts_at": 1797773400,
-    "ends_at": 1797782400,
-    "page": "https://ppv.st/live/eredivisie/2026-12-20/cam-gro",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Brighton & Hove Albion vs Ipswich Town",
     "poster": "https://static.ppvservices.st/assets/thumb/06f9a83bc6c2f68752fb6a99e855590b-thumbnail.jpg",
     "tag": "Premier League",
