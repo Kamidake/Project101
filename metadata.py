@@ -230,6 +230,7 @@ def decorate(entries, catalog):
             if entry.get('locale'):
                 details.append(entry['locale'].upper())
             group_name = entry['group']
-            title = (
-                entry['name']
-                if re.match(rf'
+            title = entry['name'] if re.match(rf'^{re.escape(group_name)}\b', entry['name'], flags=re.I) else f'{group_name} | {entry["name"]}'
+            entry['display_name'] = title + (' — ' + ' · '.join(details) if details else '')
+            result.append(entry)
+    return result
