@@ -1,5 +1,5 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/Kamidake/Project101/main/epg.xml" url-tvg="https://raw.githubusercontent.com/Kamidake/Project101/main/epg.xml"
-#EXTINF:-1 tvg-id="live.41df34b610ddfe04" tvg-name="Miller vs Yoka: The Showdown II" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/live.png" group-title="Live" x-stream-status="verified",Miller vs Yoka: The Showdown II
+#EXTINF:-1 tvg-id="live.41df34b610ddfe04" tvg-name="Miller vs Yoka: The Showdown II" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/live.png" group-title="Live" x-stream-status="unverified",Miller vs Yoka: The Showdown II
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/ppv-streams-1
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/ppv.m3u8
@@ -11,7 +11,7 @@ https://admin2.formaturamaxi.com.br/nba8.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-9
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba9.m3u8
-#EXTINF:-1 tvg-id="live.69f82e9ce08bb5a8" tvg-name="Houston Rockets vs Toronto Raptors" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Houston Rockets vs Toronto Raptors
+#EXTINF:-1 tvg-id="live.69f82e9ce08bb5a8" tvg-name="Houston Rockets vs Toronto Raptors" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Houston Rockets vs Toronto Raptors
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-2
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba2.m3u8
@@ -23,7 +23,7 @@ https://admin2.formaturamaxi.com.br/nba10.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-6
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba6.m3u8
-#EXTINF:-1 tvg-id="live.a96973e26e41e7e4" tvg-name="Phoenix Suns vs Memphis Grizzlies" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Phoenix Suns vs Memphis Grizzlies
+#EXTINF:-1 tvg-id="live.a96973e26e41e7e4" tvg-name="Phoenix Suns vs Memphis Grizzlies" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Phoenix Suns vs Memphis Grizzlies
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-3
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba3.m3u8
@@ -39,11 +39,11 @@ https://admin2.formaturamaxi.com.br/nba7.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin.formaturamaxi.com.br/lakers.m3u8
-#EXTINF:-1 tvg-id="live.f1320cc92c40b210" tvg-name="Utah Jazz vs Cleveland Cavaliers — Feed 2" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Utah Jazz vs Cleveland Cavaliers — Feed 2
+#EXTINF:-1 tvg-id="live.f1320cc92c40b210" tvg-name="Utah Jazz vs Cleveland Cavaliers — Feed 2" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Utah Jazz vs Cleveland Cavaliers — Feed 2
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba4.m3u8
-#EXTINF:-1 tvg-id="live.e603721945607098" tvg-name="Washington Wizards vs Brooklyn Nets" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Washington Wizards vs Brooklyn Nets
+#EXTINF:-1 tvg-id="live.e603721945607098" tvg-name="Washington Wizards vs Brooklyn Nets" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Washington Wizards vs Brooklyn Nets
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-1
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba.m3u8
