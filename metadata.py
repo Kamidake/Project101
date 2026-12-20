@@ -77,7 +77,7 @@ def filter_blocked_entries(entries):
     kept = []
     for entry in entries:
         ref = extract_referrer(entry)
-        if is_blocked_referrer(ref, entry.get('page'), entry.get('url')):
+        if is_blocked_referrer(ref):
             continue
         kept.append(entry)
     return kept
