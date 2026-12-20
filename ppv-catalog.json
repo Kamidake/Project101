@@ -60,30 +60,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "1. FC Union Berlin vs TSG Hoffenheim",
-    "poster": "https://static.ppvservices.st/assets/thumb/4f8533389cb5e878aec2cd3ee25feabb-thumbnail.jpg",
-    "tag": "Bundesliga",
-    "category": "Football",
-    "uri": "bundesliga/2026-12-20/fcu-tsg",
-    "starts_at": 1797784200,
-    "ends_at": 1797793200,
-    "page": "https://ppv.st/live/bundesliga/2026-12-20/fcu-tsg",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
-    "name": "Arsenal vs Manchester United",
-    "poster": "https://static.ppvservices.st/assets/thumb/0624187795595a2b8703131c9ac38f48-thumbnail.jpg",
-    "tag": "Premier League",
-    "category": "Football",
-    "uri": "pl/2026-12-20/ars-mun",
-    "starts_at": 1797784200,
-    "ends_at": 1797793200,
-    "page": "https://ppv.st/live/pl/2026-12-20/ars-mun",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Genoa vs Udinese",
     "poster": "https://static.ppvservices.st/assets/thumb/9e94620a1fa2eec0577f7050aa5b059e-thumbnail.jpg",
     "tag": "Serie A",
@@ -128,6 +104,18 @@
     "starts_at": 1797791400,
     "ends_at": 1797800400,
     "page": "https://ppv.st/live/bundesliga/2026-12-20/s04-bmg",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "PSV Eindhoven vs PEC Zwolle",
+    "poster": "https://static.ppvservices.st/assets/thumb/20b326320e779516af5902028fa2fae4-thumbnail.jpg",
+    "tag": "Eredivisie",
+    "category": "Football",
+    "uri": "eredivisie/2026-12-20/psv-pec",
+    "starts_at": 1797793200,
+    "ends_at": 1797802200,
+    "page": "https://ppv.st/live/eredivisie/2026-12-20/psv-pec",
     "referer": "https://ppv.st/",
     "http-referrer": "https://ppv.st/"
   },
