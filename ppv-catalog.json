@@ -8,7 +8,8 @@
     "starts_at": 0,
     "ends_at": 0,
     "page": "https://ppv.st/live/nfl-network",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "Fox Footy",
@@ -19,7 +20,8 @@
     "starts_at": -60,
     "ends_at": 10740,
     "page": "https://ppv.st/live/247-fox-footy",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "Willow",
@@ -30,7 +32,8 @@
     "starts_at": -3600,
     "ends_at": 10800,
     "page": "https://ppv.st/live/247-willow",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "Fox Cricket",
@@ -41,7 +44,8 @@
     "starts_at": -3600,
     "ends_at": 10800,
     "page": "https://ppv.st/live/247-fox-cricket",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "Sky Sports Darts",
@@ -52,7 +56,8 @@
     "starts_at": 1796947200,
     "ends_at": 1799539200,
     "page": "https://ppv.st/live/sky-sports-darts-33944",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "Fox League",
@@ -63,7 +68,8 @@
     "starts_at": -60,
     "ends_at": 10740,
     "page": "https://ppv.st/live/247-fox-league",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "Tennis Channel",
@@ -74,7 +80,8 @@
     "starts_at": 60,
     "ends_at": 10860,
     "page": "https://ppv.st/live/tennis-channel",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "24/7 South Park",
@@ -85,7 +92,8 @@
     "starts_at": 0,
     "ends_at": 0,
     "page": "https://ppv.st/live/247-south-park",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "24/7 COWS",
@@ -96,7 +104,8 @@
     "starts_at": 1737176400,
     "ends_at": 1740772800,
     "page": "https://ppv.st/live/247-cows",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "24/7 Family Guy",
@@ -107,7 +116,8 @@
     "starts_at": 1737187200,
     "ends_at": 1737190800,
     "page": "https://ppv.st/live/247-family-guy",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "24/7 The Simpsons",
@@ -118,7 +128,8 @@
     "starts_at": 1737196080,
     "ends_at": 1737196080,
     "page": "https://ppv.st/live/247-the-simpsons",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "24/7 SpongeBob Squarepants",
@@ -129,7 +140,8 @@
     "starts_at": 1769558400,
     "ends_at": 1769569200,
     "page": "https://ppv.st/live/247-spongebob-squarepants",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "Rally TV",
@@ -140,7 +152,8 @@
     "starts_at": 1770854400,
     "ends_at": 1770865200,
     "page": "https://ppv.st/live/rally-tv",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "CNN",
@@ -151,7 +164,8 @@
     "starts_at": 1793664000,
     "ends_at": 1793678400,
     "page": "https://ppv.st/live/cnn-31729",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   },
   {
     "name": "Fox News",
@@ -162,6 +176,7 @@
     "starts_at": 1793664000,
     "ends_at": 1793678400,
     "page": "https://ppv.st/live/fox-news-31730",
-    "referer": "https://ppv.st/"
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
   }
 ]
