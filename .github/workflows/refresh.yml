@@ -39,17 +39,24 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add playlist.m3u status.json ppv-catalog.json
+
+          git add -f playlist.m3u status.json ppv-catalog.json || git add playlist.m3u status.json ppv-catalog.json
+          git status --porcelain
+
           if ! git diff --cached --quiet; then
             git commit -m 'Refresh live playlist'
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main
+          fi
+
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin main; then
               if git push origin HEAD:main; then
                 exit 0
               fi
-              sleep "$((attempt * 2))"
-            done
-            echo '::error::Unable to push playlist after three attempts'
-            exit 1
-          fi
+            else
+              git rebase --abort || true
+            fi
+            sleep "$((attempt * 2))"
+          done
+
+          echo '::error::Unable to push playlist after three attempts'
+          exit 1
