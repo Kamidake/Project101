@@ -11,6 +11,7 @@ import re
 import time
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
+from epg import EPG_URL, write_xmltv
 from metadata import (
     clean_title,
     decorate,
@@ -23,7 +24,7 @@ from metadata import (
 BASE = os.getenv('SOURCE_URL', 'https://roxiestreams.info/').rstrip('/') + '/'
 BACKUPS = tuple(x.rstrip('/')+'/' for x in os.getenv('ROXIE_BACKUP_URLS','https://roxiestreams.biz/,https://roxiestreams.su/').split(',') if x.strip())
 ROXIE_HOSTS = {'roxiestreams.info','roxiestreams.biz','roxiestreams.su'}
-UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36'
+UA = os.getenv('HTTP_USER_AGENT', 'Mozilla/5.0 (compatible; LivePlaylist/1.0)')
 TIMEOUT = 12
 
 
@@ -210,7 +211,8 @@ def _entry_referrer(entry):
 
 
 def render(entries):
-    lines = ['#EXTM3U']
+    header = f'#EXTM3U x-tvg-url="{safe(EPG_URL)}" url-tvg="{safe(EPG_URL)}"'
+    lines = [header]
     for entry in entries:
         referrer = _entry_referrer(entry)
         if is_blocked_referrer(referrer, extract_referrer(entry)):
@@ -218,9 +220,10 @@ def render(entries):
         label = safe(entry.get("display_name", entry["name"]))
         stream_status = entry.get("stream_status", "unverified")
         if stream_status not in ("verified", "reachable", "unverified"): stream_status = "unverified"
+        user_agent = safe(entry.get("user_agent") or entry.get("http-user-agent") or UA)
         lines += [f'#EXTINF:-1 tvg-id="{safe(entry.get("tvg_id", ""))}" tvg-name="{label}" tvg-logo="{safe(entry.get("poster", ""))}" group-title="{safe(entry["group"])}" x-stream-status="{stream_status}",{label}',
                   f'#EXTVLCOPT:http-referrer={referrer}',
-                  f'#EXTVLCOPT:http-user-agent={UA}', entry['url']]
+                  f'#EXTVLCOPT:http-user-agent={user_agent}', entry['url']]
     return '\n'.join(lines) + '\n'
 
 
@@ -332,12 +335,14 @@ def main():
               'event_groups': len({e['event_id'] for e in entries}),
               'event_posters': sum('assets/logos/' not in e['poster'] for e in entries),
               'roxie_source': BASE, 'roxie_attempts': attempts,
-              'streams': [{'url': e['url'], 'name': e['display_name'],
+              'streams': [{'url': e['url'], 'tvg_id': e.get('tvg_id', ''),
+                           'name': e['display_name'],
                            'status': e['stream_status'],
                            'checked_at': probes.get(e['url'], {}).get('checked_at')}
                           for e in entries]}
     Path('ppv-catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')
     Path('status.json').write_text(json.dumps(report, indent=2) + '\n')
+    write_xmltv('epg.xml', entries, catalog=catalog)
     print(json.dumps(report, indent=2))
     # Retain the last successful playlist only when no entries were discovered.
     if not entries:
