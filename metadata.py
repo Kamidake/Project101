@@ -11,14 +11,35 @@ from urllib.parse import quote, urlsplit
 
 PPV_BASES = ('https://api.ppv.st/api', 'https://api.ppv.cx/api')
 LOGO_BASE = 'https://raw.githubusercontent.com/' + os.getenv('GITHUB_REPOSITORY', 'Zer0Spce/ZeroStreamsBAK') + '/main/assets/logos/'
-GROUPS = {'nfl':'NFL', 'redzone':'NFL', 'nba':'NBA', 'wnba':'WNBA', 'nhl':'NHL',
-          'mlb':'MLB', 'soccer':'Soccer', 'f1':'Formula 1', 'nascar':'NASCAR',
-          'motogp':'MotoGP', 'mxgp':'MXGP', 'wwe':'WWE', 'ufc':'UFC',
-          'boxing':'Boxing', 'fighting':'Combat Sports', 'motorsports':'Motorsports'}
-LOGOS = {'NFL':'nfl', 'NBA':'nba', 'WNBA':'wnba', 'NHL':'nhl', 'MLB':'mlb',
-         'Soccer':'soccer', 'Formula 1':'formula-1', 'NASCAR':'nascar', 'MotoGP':'motogp',
-         'MXGP':'mxgp', 'WWE':'wwe', 'UFC':'ufc', 'Boxing':'boxing',
-         'Combat Sports':'combat-sports', 'Motorsports':'motorsports'}
+GROUPS = {
+    'nba': 'NBA',
+    'wwe': 'WWE',
+    'ufc': 'UFC',
+    'boxing': 'Boxing',
+    'fighting': 'Combat Sports',
+}
+LOGOS = {
+    'NBA': 'nba',
+    'WWE': 'wwe',
+    'UFC': 'ufc',
+    'Boxing': 'boxing',
+    'Combat Sports': 'combat-sports',
+    'PPV': 'ppv',
+}
+ALLOWED_GROUPS = {'NBA', 'Boxing', 'Combat Sports', 'UFC', 'PPV', 'WWE'}
+ALLOWED_TAGS = {'NBA', 'UFC', 'WWE', 'BOXING', 'FIGHTING', 'PPV'}
+
+
+def is_allowed(group, provider='', tag='', category=''):
+    if str(provider).casefold() == 'ppv':
+        return True
+    if group in ALLOWED_GROUPS:
+        return True
+    for value in (tag, category):
+        norm = str(value or '').strip().upper()
+        if norm in ALLOWED_TAGS or norm in {'COMBAT SPORTS', 'COMBAT'}:
+            return True
+    return False
 
 
 def clean_title(value):
@@ -36,11 +57,18 @@ def event_key(name):
     return re.sub(r'[^a-z0-9]+', ' ', text).strip()
 
 
+def _safe_int(value, default=0):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def active(item, now):
     if item.get('always_live') in (True, 1, '1'):
         return True
-    start = int(item.get('starts_at') or 0)
-    end = int(item.get('ends_at') or 0)
+    start = _safe_int(item.get('starts_at'), 0)
+    end = _safe_int(item.get('ends_at'), 0)
     return start > 0 and start <= now and (end == 0 or now < end)
 
 
@@ -74,21 +102,32 @@ def ppv_catalog(fetcher, now=None):
         except Exception as exc:
             failure = str(exc)
     else:
-        return [], [], {'status':'unavailable', 'error':failure, 'active_events':0, 'direct_candidates':0}
+        return [], [], {'status': 'unavailable', 'error': failure, 'active_events': 0, 'direct_candidates': 0}
     catalog, entries, errors = [], [], []
     embed_only = 0
     for category in index['streams']:
+        cat_name = category.get('category') or 'Live'
         for item in category.get('streams') or []:
             if not active(item, now):
                 continue
-            catalog.append({'name':clean_title(item.get('name') or 'Untitled Stream'),
-                            'poster':item.get('poster') or '', 'tag':item.get('tag') or '',
-                            'category':category.get('category') or 'Live', 'uri':item.get('uri_name'),
-                            'starts_at':item.get('starts_at'), 'ends_at':item.get('ends_at'),
-                            'page':'https://ppv.st/live/' + str(item.get('uri_name') or '')})
-            uri = item.get('uri_name')
+            tag = item.get('tag') or ''
+            group = tag if tag in ('NBA', 'UFC', 'WWE') else cat_name
+            if not is_allowed(group, provider='PPV', tag=tag, category=cat_name):
+                continue
+            raw_uri = item.get('uri_name')
+            uri = str(raw_uri) if raw_uri else ''
+            catalog.append({
+                'name': clean_title(item.get('name') or 'Untitled Stream'),
+                'poster': item.get('poster') or '',
+                'tag': tag,
+                'category': cat_name,
+                'uri': raw_uri,
+                'starts_at': item.get('starts_at'),
+                'ends_at': item.get('ends_at'),
+                'page': 'https://ppv.st/live/' + uri,
+            })
             if not uri:
-                errors.append({'id':item.get('id'), 'error':'Missing stream URI'})
+                errors.append({'id': item.get('id'), 'error': 'Missing stream URI'})
                 continue
             try:
                 response = json.loads(fetcher(api + '/streams/' + quote(uri, safe='/'), 'https://ppv.st/'))
@@ -98,82 +137,4 @@ def ppv_catalog(fetcher, now=None):
                 if detail.get('auth') or detail.get('vip_stream'):
                     continue
                 found = 0
-                for variant in [detail] + list(detail.get('substreams') or []):
-                    for url in direct_sources(variant):
-                        found += 1
-                        entries.append({'name':clean_title(item.get('name') or detail.get('name') or 'Untitled Stream'),
-                                        'group':item.get('tag') if item.get('tag') in ('NFL','NBA','NHL','MLB','WNBA','UFC','WWE') else category.get('category') or 'Live',
-                                        'page':'https://ppv.st/live/' + str(variant.get('uri') or uri),
-                                        'url':url, 'provider':'PPV', 'poster':item.get('poster') or '',
-                                        'source_tag':variant.get('source_tag') or detail.get('source_tag') or '',
-                                        'locale':variant.get('locale') or item.get('locale') or '',
-                                        'identity':f'ppv:{variant.get("id", item.get("id"))}:{urlsplit(url).path}',
-                                        'starts_at':item.get('starts_at') or 0})
-                if found == 0:
-                    embed_only += 1
-            except Exception as exc:
-                errors.append({'uri':uri, 'error':str(exc)})
-    return catalog, entries, {'status':'partial' if errors else ('direct-hls' if entries else 'embed-only'),
-                             'active_events':len(catalog), 'direct_candidates':len(entries),
-                             'embed_only_events':embed_only, 'errors':errors}
-
-
-def roxie_group(page):
-    slug = urlsplit(page).path.strip('/').split('-')[0].lower()
-    return GROUPS.get(slug, 'Live')
-
-
-def fallback_logo(group):
-    return LOGO_BASE + LOGOS.get(group, 'live') + '.png'
-
-
-def decorate(entries, catalog):
-    """Dedupe exact URLs; merge matching event names, number distinct feeds."""
-    metadata = {}
-    for item in catalog:
-        metadata.setdefault(event_key(item['name']), item)
-    by_url = defaultdict(list)
-    for entry in entries:
-        by_url[entry['url']].append(dict(entry))
-    unique = []
-    for url, aliases in sorted(by_url.items()):
-        aliases.sort(key=lambda e: (e.get('provider','RoxieStreams'), e['page'], e['name']))
-        entry = aliases[0]
-        names = {event_key(e['name']) for e in aliases}
-        entry['provider'] = ' + '.join(sorted({e.get('provider','RoxieStreams') for e in aliases}))
-        if len(names) > 1:
-            channel = urlsplit(url).path.rsplit('/',1)[-1].removesuffix('.m3u8')
-            entry['name'] = channel.upper() + ' — Shared Feed'
-            entry['group'] = 'Shared Channels'
-            entry['poster'] = ''
-        else:
-            entry['name'] = clean_title(entry['name'])
-            match = metadata.get(event_key(entry['name']))
-            if match:
-                entry['name'] = clean_title(match['name'])
-                entry['poster'] = match['poster']
-                entry['starts_at'] = match.get('starts_at') or 0
-        entry['poster'] = entry.get('poster') or fallback_logo(entry['group'])
-        # Date avoids grouping repeat fixtures on different days.
-        date = time.strftime('%Y-%m-%d', time.gmtime(entry.get('starts_at') or 0)) if entry.get('starts_at') else ''
-        entry['event_id'] = f'{entry["group"]}:{event_key(entry["name"])}:{date}'
-        identity = entry.get('identity') or f'{entry["provider"]}:{urlsplit(url).netloc}:{urlsplit(url).path}'
-        entry['tvg_id'] = 'zerostreams.' + hashlib.sha256(identity.encode()).hexdigest()[:16]
-        unique.append(entry)
-    groups = defaultdict(list)
-    for entry in unique:
-        groups[entry['event_id']].append(entry)
-    result = []
-    for key in sorted(groups):
-        feeds = sorted(groups[key], key=lambda e:(e['provider'],e.get('source_tag',''),e['url']))
-        for index, entry in enumerate(feeds,1):
-            details = [f'Feed {index}'] if len(feeds)>1 else []
-            details.extend(provider for provider in entry['provider'].split(' + ') if provider.casefold() != 'roxiestreams')
-            if entry.get('source_tag'):
-                details.append(entry['source_tag'])
-            if entry.get('locale'):
-                details.append(entry['locale'].upper())
-            title = entry['name'] if entry['name'].casefold().startswith(entry['group'].casefold()) else f'{entry["group"]} | {entry["name"]}'
-            entry['display_name'] = title + (' — ' + ' · '.join(details) if details else '')
-            result.append(entry)
-    return result
+                for variant in [detail] + list(detail.get('
