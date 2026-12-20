@@ -28,10 +28,11 @@ LOGOS = {
 }
 ALLOWED_GROUPS = {'NBA', 'Boxing', 'Combat Sports', 'UFC', 'PPV', 'WWE'}
 ALLOWED_TAGS = {'NBA', 'UFC', 'WWE', 'BOXING', 'FIGHTING', 'PPV'}
+STRICT_ALLOWLIST = os.getenv('ALLOWED_GROUPS_ONLY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def is_allowed(group, provider='', tag='', category=''):
-    if str(provider).casefold() == 'ppv':
+    if str(group) == 'Shared Channels':
         return True
     if group in ALLOWED_GROUPS:
         return True
@@ -39,7 +40,9 @@ def is_allowed(group, provider='', tag='', category=''):
         norm = str(value or '').strip().upper()
         if norm in ALLOWED_TAGS or norm in {'COMBAT SPORTS', 'COMBAT'}:
             return True
-    return False
+    if not STRICT_ALLOWLIST:
+        return True
+    return str(group or '').strip() in ('', 'Live') and str(provider).casefold() == 'ppv'
 
 
 def clean_title(value):
@@ -112,7 +115,7 @@ def ppv_catalog(fetcher, now=None):
                 continue
             tag = item.get('tag') or ''
             group = tag if tag in ('NBA', 'UFC', 'WWE') else cat_name
-            if not is_allowed(group, provider='PPV', tag=tag, category=cat_name):
+            if STRICT_ALLOWLIST and not is_allowed(group, provider='PPV', tag=tag, category=cat_name):
                 continue
             raw_uri = item.get('uri_name')
             uri = str(raw_uri) if raw_uri else ''
@@ -176,27 +179,15 @@ def fallback_logo(group):
 
 def decorate(entries, catalog):
     """Dedupe exact URLs; merge matching event names, number distinct feeds."""
-    catalog = [
-        item for item in catalog
+    metadata = {}
+    for item in catalog:
         if is_allowed(
             item.get('tag') or item.get('category', ''),
             provider='PPV',
             tag=item.get('tag', ''),
             category=item.get('category', ''),
-        )
-    ]
-    entries = [
-        entry for entry in entries
-        if is_allowed(
-            entry.get('group', ''),
-            provider=entry.get('provider', ''),
-            tag=entry.get('tag', ''),
-            category=entry.get('category', ''),
-        )
-    ]
-    metadata = {}
-    for item in catalog:
-        metadata.setdefault(event_key(item['name']), item)
+        ):
+            metadata.setdefault(event_key(item['name']), item)
     by_url = defaultdict(list)
     for entry in entries:
         by_url[entry['url']].append(dict(entry))
@@ -241,9 +232,4 @@ def decorate(entries, catalog):
             group_name = entry['group']
             title = (
                 entry['name']
-                if re.match(rf'^{re.escape(group_name)}\b', entry['name'], flags=re.I)
-                else f'{group_name} | {entry["name"]}'
-            )
-            entry['display_name'] = title + (' — ' + ' · '.join(details) if details else '')
-            result.append(entry)
-    return result
+                if re.match(rf'
