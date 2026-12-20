@@ -96,7 +96,9 @@ class ParserTests(unittest.TestCase):
         output = scraper.render([entry])
         self.assertIn(',Game Injected\n', output)
         self.assertIn('x-stream-status="verified"', output)
-        self.assertTrue(output.startswith('#EXTM3U\n'))
+        first_line = output.splitlines()[0]
+        self.assertTrue(first_line.startswith('#EXTM3U'))
+        self.assertIn('x-tvg-url=', first_line)
         entry['stream_status'] = 'malicious" bad="true'
         self.assertIn('x-stream-status="unverified"', scraper.render([entry]))
 
