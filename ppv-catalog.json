@@ -60,6 +60,18 @@
     "http-referrer": "https://ppv.st/"
   },
   {
+    "name": "Fiorentina vs Bologna",
+    "poster": "https://static.ppvservices.st/assets/thumb/c7ecc3fb844ccdabfd7b1dc6cf115048-thumbnail.jpg",
+    "tag": "Serie A",
+    "category": "Football",
+    "uri": "seriea/2026-12-20/fio-bol",
+    "starts_at": 1797766200,
+    "ends_at": 1797775200,
+    "page": "https://ppv.st/live/seriea/2026-12-20/fio-bol",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
     "name": "Fox League",
     "poster": "https://static.ppvservices.st/assets/thumb/5ec4933f4ae6363e151dfe5c75ad24e3-thumbnail.jpg",
     "tag": "24/7 channel",
