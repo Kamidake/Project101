@@ -1,0 +1,166 @@
+"""Generate XMLTV EPG data from decorated IPTV entries and PPV catalog metadata."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+from pathlib import Path
+from typing import Iterable, Mapping
+from xml.sax.saxutils import escape
+
+from metadata import event_key, extract_referrer, is_blocked_referrer
+
+DEFAULT_DURATION_SECONDS = 4 * 3600
+EPG_URL = os.getenv(
+    'EPG_URL',
+    'https://raw.githubusercontent.com/'
+    + os.getenv('GITHUB_REPOSITORY', 'Kamidake/Project101')
+    + '/main/epg.xml',
+)
+
+
+def _safe_int(value: object, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _xmltv_ts(epoch_seconds: int) -> str:
+    stamp = dt.datetime.fromtimestamp(int(epoch_seconds), tz=dt.timezone.utc)
+    return stamp.strftime('%Y%m%d%H%M%S +0000')
+
+
+def _catalog_index(catalog: Iterable[Mapping[str, object]] | None) -> dict[str, Mapping[str, object]]:
+    index: dict[str, Mapping[str, object]] = {}
+    if not catalog:
+        return index
+    for item in catalog:
+        if not isinstance(item, Mapping):
+            continue
+        name = str(item.get('name') or '').strip()
+        if not name:
+            continue
+        key = event_key(name)
+        if key:
+            index.setdefault(key, item)
+    return index
+
+
+def build_xmltv(
+    entries: Iterable[Mapping[str, object]],
+    catalog: Iterable[Mapping[str, object]] | None = None,
+    *,
+    now: int | None = None,
+    default_duration_seconds: int = DEFAULT_DURATION_SECONDS,
+    generator_name: str = 'Project101',
+) -> str:
+    """Build an XMLTV document matching entry ``tvg_id`` values."""
+    now_ts = int(dt.datetime.now(dt.timezone.utc).timestamp()) if now is None else int(now)
+    cat_by_key = _catalog_index(catalog)
+
+    channels: dict[str, tuple[str, str]] = {}
+    programmes: list[str] = []
+
+    for entry in entries:
+        if not isinstance(entry, Mapping):
+            continue
+        page_ref = str(entry.get('page') or '')
+        if is_blocked_referrer(page_ref, extract_referrer(dict(entry))):
+            continue
+
+        tvg_id = str(entry.get('tvg_id') or '').strip()
+        if not tvg_id:
+            continue
+
+        title = str(entry.get('display_name') or entry.get('name') or 'Live Stream').strip()
+        base_name = str(entry.get('name') or title).strip()
+        group = str(entry.get('group') or 'Live').strip()
+        poster = str(entry.get('poster') or '').strip()
+
+        cat_match = cat_by_key.get(event_key(base_name))
+        start = _safe_int(entry.get('starts_at'), 0)
+        stop = _safe_int(entry.get('ends_at'), 0)
+
+        if cat_match:
+            if start <= 0:
+                start = _safe_int(cat_match.get('starts_at'), 0)
+            if stop <= 0:
+                stop = _safe_int(cat_match.get('ends_at'), 0)
+            if not poster:
+                poster = str(cat_match.get('poster') or '').strip()
+
+        if start <= 0:
+            start = now_ts
+            stop = now_ts + default_duration_seconds
+        elif stop <= start:
+            stop = start + default_duration_seconds
+
+        channels.setdefault(tvg_id, (title, poster))
+
+        prog_lines = [
+            f'  <programme start="{_xmltv_ts(start)}" stop="{_xmltv_ts(stop)}" channel="{escape(tvg_id)}">',
+            f'    <title>{escape(title)}</title>',
+            f'    <category>{escape(group)}</category>',
+        ]
+        if cat_match and cat_match.get('category'):
+            prog_lines.append(f'    <sub-title>{escape(str(cat_match["category"]))}</sub-title>')
+        if poster:
+            prog_lines.append(f'    <icon src="{escape(poster)}" />')
+        prog_lines.append('  </programme>')
+        programmes.append('\n'.join(prog_lines))
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        f'<tv generator-info-name="{escape(generator_name)}">',
+    ]
+    for tvg_id, (title, poster) in sorted(channels.items()):
+        lines.append(f'  <channel id="{escape(tvg_id)}">')
+        lines.append(f'    <display-name>{escape(title)}</display-name>')
+        if poster:
+            lines.append(f'    <icon src="{escape(poster)}" />')
+        lines.append('  </channel>')
+    lines.extend(programmes)
+    lines.append('</tv>')
+    return '\n'.join(lines) + '\n'
+
+
+def write_xmltv(
+    output_path: str | os.PathLike[str],
+    entries: Iterable[Mapping[str, object]],
+    catalog: Iterable[Mapping[str, object]] | None = None,
+    *,
+    now: int | None = None,
+) -> Path:
+    """Atomically write XMLTV output to disk."""
+    target = Path(output_path)
+    xml_text = build_xmltv(entries, catalog=catalog, now=now)
+    tmp_path = target.with_name(target.name + '.tmp')
+    tmp_path.write_text(xml_text, encoding='utf-8')
+    tmp_path.replace(target)
+    return target
+
+
+def main() -> None:
+    """Build epg.xml from status.json/ppv-catalog.json if present."""
+    status_path = Path('status.json')
+    catalog_path = Path('ppv-catalog.json')
+    catalog = json.loads(catalog_path.read_text(encoding='utf-8')) if catalog_path.exists() else []
+
+    entries: list[dict[str, object]] = []
+    if status_path.exists():
+        status_data = json.loads(status_path.read_text(encoding='utf-8'))
+        for stream in status_data.get('streams') or []:
+            if isinstance(stream, dict):
+                entries.append({
+                    'tvg_id': stream.get('tvg_id') or '',
+                    'display_name': stream.get('name') or 'Live Stream',
+                    'name': stream.get('name') or 'Live Stream',
+                    'url': stream.get('url') or '',
+                })
+
+    write_xmltv('epg.xml', entries, catalog=catalog)
+
+
+if __name__ == '__main__':
+    main()
