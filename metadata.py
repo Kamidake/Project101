@@ -318,7 +318,7 @@ def decorate(entries, catalog):
         date = time.strftime('%Y-%m-%d', time.gmtime(starts_at)) if starts_at else ''
         entry['event_id'] = f'{entry["group"]}:{event_key(entry["name"])}:{date}'
         identity = entry.get('identity') or f'{entry["provider"]}:{urlsplit(url).netloc}:{urlsplit(url).path}'
-        entry['tvg_id'] = 'zerostreams.' + hashlib.sha256(identity.encode()).hexdigest()[:16]
+        entry['tvg_id'] = 'live.' + hashlib.sha256(identity.encode()).hexdigest()[:16]
         unique.append(entry)
     groups = defaultdict(list)
     for entry in unique:
