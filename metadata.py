@@ -10,7 +10,7 @@ import unicodedata
 from urllib.parse import quote, unquote, urlsplit
 
 PPV_BASES = ('https://api.ppv.st/api', 'https://api.ppv.cx/api')
-LOGO_BASE = 'https://raw.githubusercontent.com/' + os.getenv('GITHUB_REPOSITORY', 'Zer0Spce/ZeroStreamsBAK') + '/main/assets/logos/'
+LOGO_BASE = 'https://raw.githubusercontent.com/' + os.getenv('GITHUB_REPOSITORY', 'Kamidake/Project101') + '/main/assets/logos/'
 GROUPS = {
     'nfl': 'NFL',
     'nba': 'NBA',
@@ -31,7 +31,7 @@ LOGOS = {
 ALLOWED_GROUPS = {'NBA', 'Boxing', 'Combat Sports', 'UFC', 'PPV', 'WWE'}
 ALLOWED_TAGS = {'NBA', 'UFC', 'WWE', 'BOXING', 'FIGHTING', 'PPV'}
 STRICT_ALLOWLIST = os.getenv('ALLOWED_GROUPS_ONLY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
-BLOCKED_REFERRER_WORDS = ('soccer', 'nhl', 'f1')
+BLOCKED_REFERRER_WORDS = ('soccer', 'nhl', 'f1', 'nfl', 'floracing', 'redzone')
 BLOCKED_REFERRER_RE = re.compile(
     r'(?:^|[^a-z])(?:' + '|'.join(re.escape(w) for w in BLOCKED_REFERRER_WORDS) + r')(?:$|[^a-z])',
     flags=re.I,
