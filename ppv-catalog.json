@@ -1,17 +1,5 @@
 [
   {
-    "name": "NFL Network",
-    "poster": "https://static.ppvservices.st/assets/thumb/5ed7ea60fe8e3842203b0741187f0fd7-thumbnail.jpg",
-    "tag": "24/7 channel",
-    "category": "American Football",
-    "uri": "nfl-network",
-    "starts_at": 0,
-    "ends_at": 0,
-    "page": "https://ppv.st/live/nfl-network",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Fox Footy",
     "poster": "https://static.ppvservices.st/assets/thumb/514cf8272ec290889a5ce6fd299fb9c8-thumbnail.jpg",
     "tag": "24/7 channel",
