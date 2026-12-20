@@ -60,18 +60,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Genoa vs Udinese",
-    "poster": "https://static.ppvservices.st/assets/thumb/9e94620a1fa2eec0577f7050aa5b059e-thumbnail.jpg",
-    "tag": "Serie A",
-    "category": "Football",
-    "uri": "seriea/2026-12-20/gen-udi",
-    "starts_at": 1797786000,
-    "ends_at": 1797795000,
-    "page": "https://ppv.st/live/seriea/2026-12-20/gen-udi",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Alav\u00e9s vs Elche",
     "poster": "https://static.ppvservices.st/assets/thumb/003dd6164e2fe1bea7cc4071ee53ef76-thumbnail.jpg",
     "tag": "LaLiga",
