@@ -120,18 +120,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Atalanta vs Napoli",
-    "poster": "https://static.ppvservices.st/assets/thumb/6c5a19cf9035092c3859e90df081dba3-thumbnail.jpg",
-    "tag": "Serie A",
-    "category": "Football",
-    "uri": "seriea/2026-12-20/ata-nap",
-    "starts_at": 1797795900,
-    "ends_at": 1797804900,
-    "page": "https://ppv.st/live/seriea/2026-12-20/ata-nap",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Deportivo vs Real Madrid",
     "poster": "https://static.ppvservices.st/assets/thumb/ea959348b716b8871365f84b634f0a7e-thumbnail.jpg",
     "tag": "LaLiga",
