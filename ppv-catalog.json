@@ -60,18 +60,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Go Ahead Eagles vs Ajax Amsterdam",
-    "poster": "https://static.ppvservices.st/assets/thumb/5915d390a0ed9c74dc3fbc0ce4b55af2-thumbnail.jpg",
-    "tag": "Eredivisie",
-    "category": "Football",
-    "uri": "eredivisie/2026-12-20/gae-aja",
-    "starts_at": 1797781500,
-    "ends_at": 1797790500,
-    "page": "https://ppv.st/live/eredivisie/2026-12-20/gae-aja",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "1. FC Union Berlin vs TSG Hoffenheim",
     "poster": "https://static.ppvservices.st/assets/thumb/4f8533389cb5e878aec2cd3ee25feabb-thumbnail.jpg",
     "tag": "Bundesliga",
@@ -128,6 +116,18 @@
     "starts_at": 1797787800,
     "ends_at": 1797796800,
     "page": "https://ppv.st/live/laliga/2026-12-20/get-lev",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Schalke 04 vs Borussia M\u00f6nchengladbach",
+    "poster": "https://static.ppvservices.st/assets/thumb/3b83912a295fd85f889517613a18ae33-thumbnail.jpg",
+    "tag": "Bundesliga",
+    "category": "Football",
+    "uri": "bundesliga/2026-12-20/s04-bmg",
+    "starts_at": 1797791400,
+    "ends_at": 1797800400,
+    "page": "https://ppv.st/live/bundesliga/2026-12-20/s04-bmg",
     "referer": "https://ppv.st/",
     "http-referrer": "https://ppv.st/"
   },
