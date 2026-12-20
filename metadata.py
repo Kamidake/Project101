@@ -33,7 +33,7 @@ ALLOWED_TAGS = {'NBA', 'UFC', 'WWE', 'BOXING', 'FIGHTING', 'PPV'}
 STRICT_ALLOWLIST = os.getenv('ALLOWED_GROUPS_ONLY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 BLOCKED_REFERRER_WORDS = ('soccer', 'nhl', 'f1', 'nfl', 'floracing', 'redzone')
 BLOCKED_REFERRER_RE = re.compile(
-    r'(?:^|[^a-z0-9])(?:' + '|'.join(re.escape(w) for w in BLOCKED_REFERRER_WORDS) + r')(?:$|[^a-z0-9])',
+    r'(?:' + '|'.join(re.escape(w) for w in BLOCKED_REFERRER_WORDS) + r')',
     flags=re.I,
 )
 
@@ -42,15 +42,25 @@ def extract_referrer(item):
     if not isinstance(item, dict):
         return ''
     vals = []
-    for key in ('referer', 'referrer', 'http-referrer', 'http_referrer'):
-        val = item.get(key)
-        if val:
-            vals.append(str(val))
-    headers = item.get('headers')
-    if isinstance(headers, dict):
-        for k, v in headers.items():
-            if 'refer' in str(k).lower() and v:
-                vals.append(str(v))
+
+    def _walk(obj):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                key = str(k).strip().lower().replace('_', '-')
+                if 'refer' in key or key == 'origin':
+                    _walk(v)
+                elif key == 'headers' and isinstance(v, dict):
+                    for hk, hv in v.items():
+                        hkey = str(hk).strip().lower().replace('_', '-')
+                        if 'refer' in hkey or hkey == 'origin':
+                            _walk(hv)
+        elif isinstance(obj, (list, tuple, set)):
+            for x in obj:
+                _walk(x)
+        elif obj:
+            vals.append(str(obj))
+
+    _walk(item)
     return ' '.join(vals)
 
 
