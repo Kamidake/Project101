@@ -35,11 +35,7 @@ https://admin2.formaturamaxi.com.br/nba5.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-7
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba7.m3u8
-#EXTINF:-1 tvg-id="live.f17bad2fbb6e3017" tvg-name="Utah Jazz vs Cleveland Cavaliers — Feed 1" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Utah Jazz vs Cleveland Cavaliers — Feed 1
-#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
-https://admin.formaturamaxi.com.br/lakers.m3u8
-#EXTINF:-1 tvg-id="live.f1320cc92c40b210" tvg-name="Utah Jazz vs Cleveland Cavaliers — Feed 2" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Utah Jazz vs Cleveland Cavaliers — Feed 2
+#EXTINF:-1 tvg-id="live.f1320cc92c40b210" tvg-name="Utah Jazz vs Cleveland Cavaliers" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Utah Jazz vs Cleveland Cavaliers
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba4.m3u8

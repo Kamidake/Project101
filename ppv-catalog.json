@@ -120,18 +120,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Deportivo vs Real Madrid",
-    "poster": "https://static.ppvservices.st/assets/thumb/ea959348b716b8871365f84b634f0a7e-thumbnail.jpg",
-    "tag": "LaLiga",
-    "category": "Football",
-    "uri": "laliga/2026-12-20/dep-rma",
-    "starts_at": 1797796800,
-    "ends_at": 1797805800,
-    "page": "https://ppv.st/live/laliga/2026-12-20/dep-rma",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Fox League",
     "poster": "https://static.ppvservices.st/assets/thumb/5ec4933f4ae6363e151dfe5c75ad24e3-thumbnail.jpg",
     "tag": "24/7 channel",
