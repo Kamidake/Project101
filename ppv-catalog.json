@@ -144,6 +144,18 @@
     "http-referrer": "https://ppv.st/"
   },
   {
+    "name": "SC Freiburg vs VfB Stuttgart",
+    "poster": "https://static.ppvservices.st/assets/thumb/02d65844f85adfd104d47e7d21cd95e0-thumbnail.jpg",
+    "tag": "Bundesliga",
+    "category": "Football",
+    "uri": "bundesliga/2026-12-20/scf-vfb",
+    "starts_at": 1797777000,
+    "ends_at": 1797786000,
+    "page": "https://ppv.st/live/bundesliga/2026-12-20/scf-vfb",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
     "name": "Fox League",
     "poster": "https://static.ppvservices.st/assets/thumb/5ec4933f4ae6363e151dfe5c75ad24e3-thumbnail.jpg",
     "tag": "24/7 channel",
