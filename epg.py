@@ -26,9 +26,39 @@ def _safe_int(value: object, default: int = 0) -> int:
         return default
 
 
+def _parse_utc_epoch(value: object) -> int:
+    if isinstance(value, (int, float)):
+        return int(value)
+    if isinstance(value, dt.datetime):
+        stamp = value if value.tzinfo else value.replace(tzinfo=dt.timezone.utc)
+        return int(stamp.astimezone(dt.timezone.utc).timestamp())
+    if isinstance(value, str):
+        raw = value.strip()
+        if not raw:
+            return 0
+        if raw.isdigit():
+            return int(raw)
+        try:
+            parsed = dt.datetime.fromisoformat(raw.replace('Z', '+00:00'))
+        except ValueError:
+            return 0
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=dt.timezone.utc)
+        return int(parsed.astimezone(dt.timezone.utc).timestamp())
+    return 0
+
+
 def _xmltv_ts(epoch_seconds: int) -> str:
     stamp = dt.datetime.fromtimestamp(int(epoch_seconds), tz=dt.timezone.utc)
     return stamp.strftime('%Y%m%d%H%M%S +0000')
+
+
+def _format_utc_window(start_epoch: int, stop_epoch: int) -> str:
+    start_dt = dt.datetime.fromtimestamp(start_epoch, tz=dt.timezone.utc)
+    stop_dt = dt.datetime.fromtimestamp(stop_epoch, tz=dt.timezone.utc)
+    if start_dt.date() == stop_dt.date():
+        return f"{start_dt.strftime('%Y-%m-%d %H:%M')} - {stop_dt.strftime('%H:%M UTC')}"
+    return f"{start_dt.strftime('%Y-%m-%d %H:%M')} - {stop_dt.strftime('%Y-%m-%d %H:%M UTC')}"
 
 
 def _catalog_index(catalog: Iterable[Mapping[str, object]] | None) -> dict[str, Mapping[str, object]]:
@@ -61,6 +91,7 @@ def build_xmltv(
 
     channels: dict[str, tuple[str, str]] = {}
     programmes: list[str] = []
+    seen_programmes: set[tuple[str, int, int]] = set()
 
     for entry in entries:
         if not isinstance(entry, Mapping):
@@ -79,12 +110,14 @@ def build_xmltv(
         poster = str(entry.get('poster') or '').strip()
 
         cat_match = cat_by_key.get(event_key(base_name))
-        start = _safe_int(entry.get('starts_at'), 0)
-        stop = _safe_int(entry.get('ends_at'), 0)
+        start = _safe_int(entry.get('starts_at'), 0) or _parse_utc_epoch(entry.get('start_utc'))
+        stop = _safe_int(entry.get('ends_at'), 0) or _parse_utc_epoch(entry.get('end_utc'))
+        has_explicit_schedule = start > 0
 
         if cat_match:
             if start <= 0:
                 start = _safe_int(cat_match.get('starts_at'), 0)
+                has_explicit_schedule = start > 0
             if stop <= 0:
                 stop = _safe_int(cat_match.get('ends_at'), 0)
             if not poster:
@@ -98,6 +131,14 @@ def build_xmltv(
 
         channels.setdefault(tvg_id, (title, poster))
 
+        dedup_key = (tvg_id, start, stop)
+        if dedup_key in seen_programmes:
+            continue
+        seen_programmes.add(dedup_key)
+
+        schedule_source = str(entry.get('schedule_source') or '').strip()
+        window_text = _format_utc_window(start, stop)
+
         prog_lines = [
             f'  <programme start="{_xmltv_ts(start)}" stop="{_xmltv_ts(stop)}" channel="{escape(tvg_id)}">',
             f'    <title>{escape(title)}</title>',
@@ -105,6 +146,13 @@ def build_xmltv(
         ]
         if cat_match and cat_match.get('category'):
             prog_lines.append(f'    <sub-title>{escape(str(cat_match["category"]))}</sub-title>')
+        if has_explicit_schedule or (schedule_source and schedule_source != 'none'):
+            desc = f'Scheduled: {window_text}'
+            if schedule_source and schedule_source != 'none':
+                desc += f' ({schedule_source})'
+        else:
+            desc = f'Live window: {window_text}'
+        prog_lines.append(f'    <desc>{escape(desc)}</desc>')
         if poster:
             prog_lines.append(f'    <icon src="{escape(poster)}" />')
         prog_lines.append('  </programme>')
@@ -157,6 +205,9 @@ def main() -> None:
                     'display_name': stream.get('name') or 'Live Stream',
                     'name': stream.get('name') or 'Live Stream',
                     'url': stream.get('url') or '',
+                    'start_utc': stream.get('start_utc'),
+                    'end_utc': stream.get('end_utc'),
+                    'schedule_source': stream.get('schedule_source') or 'none',
                 })
 
     write_xmltv('epg.xml', entries, catalog=catalog)
