@@ -1,19 +1,19 @@
 {
-  "updated_utc": "2026-12-21T07:06:18.652795+00:00",
-  "pages": 56,
-  "candidate_urls": 56,
-  "checked_entries": 12,
-  "removed_urls": 0,
-  "live_urls": 12,
-  "published_urls": 12,
+  "updated_utc": "2026-12-21T08:00:52.940241+00:00",
+  "pages": 36,
+  "candidate_urls": 35,
+  "checked_entries": 19,
+  "removed_urls": 2,
+  "live_urls": 17,
+  "published_urls": 17,
   "fallback_unverified_published": false,
   "blank_playlist_written": false,
   "unverified_urls": 0,
-  "verified_urls": 12,
+  "verified_urls": 17,
   "reachable_urls": 0,
   "not_checked_urls": 0,
   "validation_mode": "lightweight_hls",
-  "unavailable_urls": 0,
+  "unavailable_urls": 2,
   "unsupported_pages": [],
   "errors": [],
   "ppv": {
@@ -25,113 +25,174 @@
     "embed_only_events": 16,
     "errors": []
   },
-  "event_groups": 11,
+  "event_groups": 14,
   "event_posters": 0,
   "roxie_source": "https://roxiestreams.info/",
   "roxie_attempts": [
     {
       "base": "https://roxiestreams.info/",
-      "pages": 56,
+      "pages": 36,
       "errors": []
     }
   ],
   "streams": [
+    {
+      "url": "https://admin2.formaturamaxi.com.br/aew.m3u8",
+      "tvg_id": "live.9f8fe02a311ada66",
+      "name": "AEW \u2014 Feed 1",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin2.formaturamaxi.com.br/aewalt.m3u8",
+      "tvg_id": "live.f291ff031572468a",
+      "name": "AEW \u2014 Feed 2",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin2.formaturamaxi.com.br/ncaa.m3u8",
+      "tvg_id": "live.caa4c70701aea027",
+      "name": "App State vs Middle Tennessee \u2014 Feed 2",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppv.m3u8",
       "tvg_id": "live.41df34b610ddfe04",
       "name": "Miller vs Yoka: The Showdown II",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
     },
     {
-      "url": "https://admin2.formaturamaxi.com.br/nba8.m3u8",
-      "tvg_id": "live.1a6a9aeb6646aa63",
-      "name": "Detroit Pistons vs Boston Celtics \u2014 Feed 1",
+      "url": "https://admin2.formaturamaxi.com.br/ppv2.m3u8",
+      "tvg_id": "live.a6b214907c7a09ef",
+      "name": "TNA \u2014 Feed 1",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
     },
     {
-      "url": "https://admin2.formaturamaxi.com.br/nba8alt.m3u8",
-      "tvg_id": "live.1b2527c4c245c984",
-      "name": "Detroit Pistons vs Boston Celtics \u2014 Feed 2",
+      "url": "https://admin2.formaturamaxi.com.br/ppvalt.m3u8",
+      "tvg_id": "live.81cb3ed1699ff63c",
+      "name": "TNA \u2014 Feed 2",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
-    },
-    {
-      "url": "https://admin2.formaturamaxi.com.br/nba9.m3u8",
-      "tvg_id": "live.f711b92fe87a4639",
-      "name": "Golden State Warriors vs Milwaukee Bucks",
-      "status": "verified",
-      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
-    },
-    {
-      "url": "https://admin2.formaturamaxi.com.br/nba2.m3u8",
-      "tvg_id": "live.69f82e9ce08bb5a8",
-      "name": "Houston Rockets vs Toronto Raptors",
-      "status": "verified",
-      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
-    },
-    {
-      "url": "https://admin2.formaturamaxi.com.br/nba10.m3u8",
-      "tvg_id": "live.f53396dafb2f0125",
-      "name": "Indiana Pacers vs Los Angeles Clippers",
-      "status": "verified",
-      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
-    },
-    {
-      "url": "https://admin2.formaturamaxi.com.br/nba6.m3u8",
-      "tvg_id": "live.9839392d458c9fcc",
-      "name": "Oklahoma City Thunder vs Atlanta Hawks",
-      "status": "verified",
-      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
-    },
-    {
-      "url": "https://admin.formaturamaxi.com.br/nba3.m3u8",
-      "tvg_id": "live.fa233622a57ef2af",
-      "name": "Phoenix Suns vs Memphis Grizzlies",
-      "status": "verified",
-      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba5.m3u8",
       "tvg_id": "live.4e05893217110266",
-      "name": "Sacramento Kings vs Miami Heat",
+      "name": "Chicago Bulls vs Miami Heat",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin2.formaturamaxi.com.br/nba10.m3u8",
+      "tvg_id": "live.f53396dafb2f0125",
+      "name": "Denver Nuggets vs Los Angeles Clippers",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin2.formaturamaxi.com.br/nba9.m3u8",
+      "tvg_id": "live.f711b92fe87a4639",
+      "name": "Indiana Pacers vs Los Angeles Lakers",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba7.m3u8",
       "tvg_id": "live.a8921b46a11e8895",
-      "name": "San Antonio Spurs vs New Orleans Pelicans",
+      "name": "Memphis Grizzlies vs New Orleans Pelicans",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
     },
     {
-      "url": "https://admin2.formaturamaxi.com.br/nba4.m3u8",
-      "tvg_id": "live.f1320cc92c40b210",
-      "name": "Utah Jazz vs Cleveland Cavaliers",
+      "url": "https://admin2.formaturamaxi.com.br/nba8.m3u8",
+      "tvg_id": "live.1a6a9aeb6646aa63",
+      "name": "Milwaukee Bucks vs San Antonio Spurs \u2014 Feed 1",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin2.formaturamaxi.com.br/nba8alt.m3u8",
+      "tvg_id": "live.1b2527c4c245c984",
+      "name": "Milwaukee Bucks vs San Antonio Spurs \u2014 Feed 2",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin2.formaturamaxi.com.br/nba2.m3u8",
+      "tvg_id": "live.69f82e9ce08bb5a8",
+      "name": "New York Knicks vs Cleveland Cavaliers",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba.m3u8",
       "tvg_id": "live.e603721945607098",
-      "name": "Washington Wizards vs Brooklyn Nets",
+      "name": "Philadelphia 76ers vs Charlotte Hornets",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T07:06:17.969388+00:00"
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin2.formaturamaxi.com.br/nba6.m3u8",
+      "tvg_id": "live.9839392d458c9fcc",
+      "name": "Phoenix Suns vs Minnesota Timberwolves",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin2.formaturamaxi.com.br/nba4.m3u8",
+      "tvg_id": "live.f1320cc92c40b210",
+      "name": "Portland Trail Blazers vs Brooklyn Nets",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin.formaturamaxi.com.br/nba3.m3u8",
+      "tvg_id": "live.fa233622a57ef2af",
+      "name": "Sacramento Kings vs Orlando Magic",
+      "status": "verified",
+      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
     }
   ],
-  "removed_streams": []
+  "removed_streams": [
+    {
+      "url": "https://admin.formaturamaxi.com.br/ncaa.m3u8",
+      "tvg_id": "live.3418396e91fb6b60",
+      "name": "App State vs Middle Tennessee \u2014 Feed 1",
+      "status": "unverified",
+      "reason": "no_ua_attempts",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "ua_attempts_count": 14,
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    },
+    {
+      "url": "https://admin2.formaturamaxi.com.br/wwe.m3u8",
+      "tvg_id": "live.020b8247511aa5de",
+      "name": "WWE RAW",
+      "status": "unverified",
+      "reason": "no_ua_attempts",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+      "ua_attempts_count": 1,
+      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+    }
+  ]
 }
