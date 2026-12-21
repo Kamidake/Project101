@@ -13,6 +13,7 @@ from metadata import event_key, extract_referrer, is_blocked_referrer
 
 DEFAULT_DURATION_SECONDS = 4 * 3600
 DEFAULT_EPG_SHIFT_HOURS = 16.0
+MAX_ENDED_EPG_SECONDS = 60 * 60
 try:
     PHT: dt.tzinfo = ZoneInfo('Asia/Manila')
 except Exception:
@@ -91,6 +92,59 @@ def _catalog_index(catalog: Iterable[Mapping[str, object]] | None) -> dict[str, 
     return index
 
 
+def resolve_epg_end_epoch(
+    entry: Mapping[str, object],
+    catalog_match: Mapping[str, object] | None = None,
+) -> int:
+    """Return the best available UTC end epoch for an entry, or 0 if unknown."""
+    for candidate in (
+        entry.get('end_utc'),
+        entry.get('ends_at'),
+        catalog_match.get('ends_at') if catalog_match else None,
+    ):
+        epoch = _parse_utc_epoch(candidate)
+        if epoch > 0:
+            return epoch
+    return 0
+
+
+def is_epg_expired(
+    entry: Mapping[str, object],
+    catalog_match: Mapping[str, object] | None = None,
+    *,
+    now: int | None = None,
+    max_age_seconds: int = MAX_ENDED_EPG_SECONDS,
+) -> bool:
+    """True when the EPG end time is more than max_age_seconds in the past."""
+    end_epoch = resolve_epg_end_epoch(entry, catalog_match)
+    if end_epoch <= 0:
+        return False
+    now_ts = int(dt.datetime.now(dt.timezone.utc).timestamp()) if now is None else int(now)
+    return (now_ts - end_epoch) > max(0, int(max_age_seconds))
+
+
+def filter_expired_epg_entries(
+    entries: Iterable[Mapping[str, object]],
+    catalog: Iterable[Mapping[str, object]] | None = None,
+    *,
+    now: int | None = None,
+    max_age_seconds: int = MAX_ENDED_EPG_SECONDS,
+) -> list[Mapping[str, object]]:
+    """Remove entries whose EPG end time expired more than max_age_seconds ago."""
+    now_ts = int(dt.datetime.now(dt.timezone.utc).timestamp()) if now is None else int(now)
+    cat_by_key = _catalog_index(catalog)
+    kept: list[Mapping[str, object]] = []
+    for entry in entries:
+        if not isinstance(entry, Mapping):
+            continue
+        base_name = str(entry.get('name') or entry.get('display_name') or '').strip()
+        cat_match = cat_by_key.get(event_key(base_name)) if base_name else None
+        if is_epg_expired(entry, cat_match, now=now_ts, max_age_seconds=max_age_seconds):
+            continue
+        kept.append(entry)
+    return kept
+
+
 def build_xmltv(
     entries: Iterable[Mapping[str, object]],
     catalog: Iterable[Mapping[str, object]] | None = None,
@@ -126,6 +180,9 @@ def build_xmltv(
         poster = str(entry.get('poster') or '').strip()
 
         cat_match = cat_by_key.get(event_key(base_name))
+        if is_epg_expired(entry, cat_match, now=now_ts):
+            continue
+
         scraped_start = _parse_utc_epoch(entry.get('start_utc'))
         scraped_stop = _parse_utc_epoch(entry.get('end_utc'))
         schedule_source = str(entry.get('schedule_source') or '').strip()
@@ -226,20 +283,22 @@ def main() -> None:
     entries: list[dict[str, object]] = []
     if status_path.exists():
         status_data = json.loads(status_path.read_text(encoding='utf-8'))
-        for stream in status_data.get('streams') or []:
-            if isinstance(stream, dict):
-                entries.append({
-                    'tvg_id': stream.get('tvg_id') or '',
-                    'display_name': stream.get('name') or 'Live Stream',
-                    'name': stream.get('name') or 'Live Stream',
-                    'group': stream.get('group') or 'Live',
-                    'poster': stream.get('poster') or '',
-                    'url': stream.get('url') or '',
-                    'start_utc': stream.get('start_utc'),
-                    'end_utc': stream.get('end_utc'),
-                    'schedule_source': stream.get('schedule_source') or 'none',
-                })
+        if isinstance(status_data, Mapping):
+            for stream in status_data.get('streams') or []:
+                if isinstance(stream, dict):
+                    entries.append({
+                        'tvg_id': stream.get('tvg_id') or '',
+                        'display_name': stream.get('name') or 'Live Stream',
+                        'name': stream.get('name') or 'Live Stream',
+                        'group': stream.get('group') or 'Live',
+                        'poster': stream.get('poster') or '',
+                        'url': stream.get('url') or '',
+                        'start_utc': stream.get('start_utc'),
+                        'end_utc': stream.get('end_utc'),
+                        'schedule_source': stream.get('schedule_source') or 'none',
+                    })
 
+    entries = [dict(item) for item in filter_expired_epg_entries(entries, catalog=catalog)]
     write_xmltv('epg.xml', entries, catalog=catalog)
 
 
