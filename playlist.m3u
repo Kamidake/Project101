@@ -3,11 +3,15 @@
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/ppv-streams-1
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/ppv.m3u8
-#EXTINF:-1 tvg-id="live.1a6a9aeb6646aa63" tvg-name="Detroit Pistons vs Boston Celtics" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Detroit Pistons vs Boston Celtics
+#EXTINF:-1 tvg-id="live.1a6a9aeb6646aa63" tvg-name="Detroit Pistons vs Boston Celtics — Feed 1" tvg-logo="https://static.ppvservices.st/assets/thumb/055082168222864a12425386acbb8a1b-thumbnail.jpg" group-title="NBA" x-stream-status="unverified",Detroit Pistons vs Boston Celtics — Feed 1
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-8
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba8.m3u8
-#EXTINF:-1 tvg-id="live.f711b92fe87a4639" tvg-name="Golden State Warriors vs Milwaukee Bucks" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Golden State Warriors vs Milwaukee Bucks
+#EXTINF:-1 tvg-id="live.1b2527c4c245c984" tvg-name="Detroit Pistons vs Boston Celtics — Feed 2" tvg-logo="https://static.ppvservices.st/assets/thumb/055082168222864a12425386acbb8a1b-thumbnail.jpg" group-title="NBA" x-stream-status="unverified",Detroit Pistons vs Boston Celtics — Feed 2
+#EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-8
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
+https://admin2.formaturamaxi.com.br/nba8alt.m3u8
+#EXTINF:-1 tvg-id="live.f711b92fe87a4639" tvg-name="Golden State Warriors vs Milwaukee Bucks" tvg-logo="https://static.ppvservices.st/assets/thumb/81157778c7489e202ae372f1b5dec09f-thumbnail.jpg" group-title="NBA" x-stream-status="unverified",Golden State Warriors vs Milwaukee Bucks
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-9
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba9.m3u8

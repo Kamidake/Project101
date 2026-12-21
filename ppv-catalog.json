@@ -72,6 +72,30 @@
     "http-referrer": "https://ppv.st/"
   },
   {
+    "name": "Detroit Pistons vs Boston Celtics",
+    "poster": "https://static.ppvservices.st/assets/thumb/055082168222864a12425386acbb8a1b-thumbnail.jpg",
+    "tag": "NBA",
+    "category": "Basketball",
+    "uri": "nba/2026-12-20/det-bos",
+    "starts_at": 1797814800,
+    "ends_at": 1797825600,
+    "page": "https://ppv.st/live/nba/2026-12-20/det-bos",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Golden State Warriors vs Milwaukee Bucks",
+    "poster": "https://static.ppvservices.st/assets/thumb/81157778c7489e202ae372f1b5dec09f-thumbnail.jpg",
+    "tag": "NBA",
+    "category": "Basketball",
+    "uri": "nba/2026-12-20/gs-mil",
+    "starts_at": 1797814800,
+    "ends_at": 1797825600,
+    "page": "https://ppv.st/live/nba/2026-12-20/gs-mil",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
     "name": "Willow",
     "poster": "https://static.ppvservices.st/assets/thumb/2e3cba2a94ae6af4b958675e73fe91e9-thumbnail.jpg",
     "tag": "24/7 channel",
