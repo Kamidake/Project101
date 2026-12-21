@@ -72,30 +72,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Athletic Club vs Real Betis",
-    "poster": "https://static.ppvservices.st/assets/thumb/3348370a5344fbb31426efac17ef3359-thumbnail.jpg",
-    "tag": "LaLiga",
-    "category": "Football",
-    "uri": "laliga/2026-12-21/ath-bet",
-    "starts_at": 1797883200,
-    "ends_at": 1797892200,
-    "page": "https://ppv.st/live/laliga/2026-12-21/ath-bet",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
-    "name": "Chelsea vs Aston Villa",
-    "poster": "https://static.ppvservices.st/assets/thumb/3457318fba83e4777ca7d507c3a63c49-thumbnail.jpg",
-    "tag": "Premier League",
-    "category": "Football",
-    "uri": "pl/2026-12-21/che-avl",
-    "starts_at": 1797883200,
-    "ends_at": 1797892200,
-    "page": "https://ppv.st/live/pl/2026-12-21/che-avl",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "NHL Network",
     "poster": "https://static.ppvservices.st/assets/thumb/4a70bb8cf331b8ab0299fd836b56e2ed-thumbnail.jpg",
     "tag": "24/7 channel",
