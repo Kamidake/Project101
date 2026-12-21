@@ -1,24 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="Project101">
-  <channel id="live.1a6a9aeb6646aa63">
-    <display-name>Milwaukee Bucks vs San Antonio Spurs — Feed 1</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
-  </channel>
-  <channel id="live.1b2527c4c245c984">
-    <display-name>Milwaukee Bucks vs San Antonio Spurs — Feed 2</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
-  </channel>
   <channel id="live.41df34b610ddfe04">
-    <display-name>Paul vs Doumbe</display-name>
+    <display-name>Jake Paul vs Doumbe</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
   </channel>
   <channel id="live.81cb3ed1699ff63c">
     <display-name>TNA — Feed 2</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/tna.png" />
-  </channel>
-  <channel id="live.9839392d458c9fcc">
-    <display-name>Phoenix Suns vs Minnesota Timberwolves</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </channel>
   <channel id="live.9f8fe02a311ada66">
     <display-name>AEW — Feed 1</display-name>
@@ -27,10 +15,6 @@
   <channel id="live.a6b214907c7a09ef">
     <display-name>TNA — Feed 1</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/tna.png" />
-  </channel>
-  <channel id="live.a8921b46a11e8895">
-    <display-name>Memphis Grizzlies vs New Orleans Pelicans</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </channel>
   <channel id="live.f291ff031572468a">
     <display-name>AEW — Feed 2</display-name>
@@ -84,30 +68,6 @@
     <title>Dec 21, 2026</title>
     <category>NBA</category>
     <desc>Indiana Pacers vs Los Angeles Lakers — Scheduled: Dec 21 @ 07:00 PM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
-  </programme>
-  <programme start="20261222010000 +0000" stop="20261222040000 +0000" channel="live.a8921b46a11e8895">
-    <title>Dec 21, 2026</title>
-    <category>NBA</category>
-    <desc>Memphis Grizzlies vs New Orleans Pelicans — Scheduled: Dec 21 @ 05:00 PM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
-  </programme>
-  <programme start="20261222010000 +0000" stop="20261222040000 +0000" channel="live.1a6a9aeb6646aa63">
-    <title>Dec 21, 2026</title>
-    <category>NBA</category>
-    <desc>Milwaukee Bucks vs San Antonio Spurs — Feed 1 — Scheduled: Dec 21 @ 05:00 PM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
-  </programme>
-  <programme start="20261222010000 +0000" stop="20261222040000 +0000" channel="live.1b2527c4c245c984">
-    <title>Dec 21, 2026</title>
-    <category>NBA</category>
-    <desc>Milwaukee Bucks vs San Antonio Spurs — Feed 2 — Scheduled: Dec 21 @ 05:00 PM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
-  </programme>
-  <programme start="20261222010000 +0000" stop="20261222040000 +0000" channel="live.9839392d458c9fcc">
-    <title>Dec 21, 2026</title>
-    <category>NBA</category>
-    <desc>Phoenix Suns vs Minnesota Timberwolves — Scheduled: Dec 21 @ 05:00 PM PHT (table)</desc>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
 </tv>
