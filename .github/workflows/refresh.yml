@@ -1,8 +1,8 @@
 name: Refresh live playlist
 on:
   schedule:
-    # UTC cron corresponds to 00:00, 04:00, 06:00, 07:00, 08:00,
-    # 10:00, 12:00, 15:00, 18:00, 21:00 Philippine Time (UTC+8).
+    # UTC cron corresponds to 08:00, 10:00, 12:00, 15:00, 18:00,
+    # 21:00, 00:00, 04:00, 06:00, 07:00 Philippine Time (UTC+8).
     - cron: '0 0,2,4,7,10,13,16,20,22,23 * * *'
   workflow_dispatch:
 permissions:
@@ -25,6 +25,11 @@ jobs:
       - name: Test parser
         run: python -m unittest discover -s tests -v
       - name: Generate playlist
+        env:
+          FAIL_ON_EMPTY_PLAYABLE: '0'
+          WRITE_BLANK_ON_EMPTY: '1'
+          PUBLISH_UNVERIFIED_ON_EMPTY: '0'
+          SCRAPE_ALL_BASES: '0'
         run: python scraper.py
       - name: Upload diagnostics
         if: always()
@@ -49,24 +54,17 @@ jobs:
             echo "=== Attempt $attempt working tree check ==="
             git status --short && git diff --stat
 
-            stashed=0
-            if ! git diff --quiet || ! git diff --cached --quiet; then
-              git stash push --include-untracked -m "workflow-autostash" && stashed=1
-            fi
-
             git fetch origin main
-            if git rebase origin/main; then
-              if [ "$stashed" -eq 1 ]; then
-                git stash pop || true
+            if git rebase --autostash origin/main; then
+              if [ -n "$(git status --porcelain)" ]; then
+                echo "::warning::Working tree still dirty after rebase; skipping push"
+                exit 1
               fi
               if git push origin HEAD:main; then
                 exit 0
               fi
             else
               git rebase --abort || true
-              if [ "$stashed" -eq 1 ]; then
-                git stash pop || true
-              fi
             fi
             sleep "$((attempt * 2))"
           done
