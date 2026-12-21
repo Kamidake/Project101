@@ -40,10 +40,6 @@
     <display-name>Memphis Grizzlies vs New Orleans Pelicans</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </channel>
-  <channel id="live.caa4c70701aea027">
-    <display-name>App State vs Middle Tennessee — Feed 2</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
-  </channel>
   <channel id="live.e603721945607098">
     <display-name>Philadelphia 76ers vs Charlotte Hornets</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
@@ -78,12 +74,6 @@
     <title>AEW — Feed 2</title>
     <category>Live</category>
     <desc>Scheduled: Dec 24 @ 09:00 AM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
-  </programme>
-  <programme start="20261221160000 +0000" stop="20261221190000 +0000" channel="live.caa4c70701aea027">
-    <title>App State vs Middle Tennessee — Feed 2</title>
-    <category>Live</category>
-    <desc>Scheduled: Dec 22 @ 12:00 AM PHT (table)</desc>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
   </programme>
   <programme start="20261225010000 +0000" stop="20261225040000 +0000" channel="live.41df34b610ddfe04">

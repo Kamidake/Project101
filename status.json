@@ -1,19 +1,19 @@
 {
-  "updated_utc": "2026-12-21T11:00:56.142090+00:00",
+  "updated_utc": "2026-12-21T11:29:14.605328+00:00",
   "pages": 35,
   "candidate_urls": 34,
-  "checked_entries": 19,
-  "removed_urls": 2,
-  "live_urls": 17,
-  "published_urls": 17,
+  "checked_entries": 17,
+  "removed_urls": 1,
+  "live_urls": 16,
+  "published_urls": 16,
   "fallback_unverified_published": false,
   "blank_playlist_written": false,
   "unverified_urls": 0,
-  "verified_urls": 17,
+  "verified_urls": 16,
   "reachable_urls": 0,
   "not_checked_urls": 0,
   "validation_mode": "lightweight_hls",
-  "unavailable_urls": 2,
+  "unavailable_urls": 1,
   "unsupported_pages": [],
   "errors": [],
   "ppv": {
@@ -25,9 +25,9 @@
     "embed_only_events": 17,
     "errors": []
   },
-  "event_groups": 14,
+  "event_groups": 13,
   "event_posters": 0,
-  "scheduled_entries": 17,
+  "scheduled_entries": 16,
   "roxie_source": "https://roxiestreams.info/",
   "roxie_active_source": "https://roxiestreams.info/",
   "roxie_attempts": [
@@ -47,7 +47,7 @@
       "start_utc": "2026-12-23T09:00:00+00:00",
       "end_utc": "2026-12-23T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/aewalt.m3u8",
@@ -58,18 +58,7 @@
       "start_utc": "2026-12-23T09:00:00+00:00",
       "end_utc": "2026-12-23T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
-    },
-    {
-      "url": "https://admin2.formaturamaxi.com.br/ncaa.m3u8",
-      "tvg_id": "live.caa4c70701aea027",
-      "name": "App State vs Middle Tennessee \u2014 Feed 2",
-      "status": "verified",
-      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "start_utc": "2026-12-21T00:00:00+00:00",
-      "end_utc": "2026-12-21T03:00:00+00:00",
-      "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppv.m3u8",
@@ -80,7 +69,7 @@
       "start_utc": "2026-12-24T09:00:00+00:00",
       "end_utc": "2026-12-24T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppv2.m3u8",
@@ -91,7 +80,7 @@
       "start_utc": "2026-12-24T09:00:00+00:00",
       "end_utc": "2026-12-24T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppvalt.m3u8",
@@ -102,7 +91,7 @@
       "start_utc": "2026-12-24T09:00:00+00:00",
       "end_utc": "2026-12-24T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba5.m3u8",
@@ -113,7 +102,7 @@
       "start_utc": "2026-12-21T08:30:00+00:00",
       "end_utc": "2026-12-21T11:30:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba10.m3u8",
@@ -124,7 +113,7 @@
       "start_utc": "2026-12-21T11:30:00+00:00",
       "end_utc": "2026-12-21T14:30:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba9.m3u8",
@@ -135,7 +124,7 @@
       "start_utc": "2026-12-21T11:00:00+00:00",
       "end_utc": "2026-12-21T14:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba7.m3u8",
@@ -146,7 +135,7 @@
       "start_utc": "2026-12-21T09:00:00+00:00",
       "end_utc": "2026-12-21T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba8.m3u8",
@@ -157,7 +146,7 @@
       "start_utc": "2026-12-21T09:00:00+00:00",
       "end_utc": "2026-12-21T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba8alt.m3u8",
@@ -168,7 +157,7 @@
       "start_utc": "2026-12-21T09:00:00+00:00",
       "end_utc": "2026-12-21T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba2.m3u8",
@@ -179,7 +168,7 @@
       "start_utc": "2026-12-21T08:00:00+00:00",
       "end_utc": "2026-12-21T11:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba.m3u8",
@@ -190,7 +179,7 @@
       "start_utc": "2026-12-21T08:00:00+00:00",
       "end_utc": "2026-12-21T11:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba6.m3u8",
@@ -201,7 +190,7 @@
       "start_utc": "2026-12-21T09:00:00+00:00",
       "end_utc": "2026-12-21T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba4.m3u8",
@@ -212,7 +201,7 @@
       "start_utc": "2026-12-21T08:30:00+00:00",
       "end_utc": "2026-12-21T11:30:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     },
     {
       "url": "https://admin.formaturamaxi.com.br/nba3.m3u8",
@@ -223,20 +212,10 @@
       "start_utc": "2026-12-21T08:00:00+00:00",
       "end_utc": "2026-12-21T11:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     }
   ],
   "removed_streams": [
-    {
-      "url": "https://admin.formaturamaxi.com.br/ncaa.m3u8",
-      "tvg_id": "live.3418396e91fb6b60",
-      "name": "App State vs Middle Tennessee \u2014 Feed 1",
-      "status": "unverified",
-      "reason": "http_403",
-      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-      "ua_attempts_count": 14,
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
-    },
     {
       "url": "https://admin2.formaturamaxi.com.br/wwe.m3u8",
       "tvg_id": "live.020b8247511aa5de",
@@ -245,7 +224,7 @@
       "reason": "http_404",
       "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       "ua_attempts_count": 1,
-      "checked_at": "2026-12-21T11:00:54.677360+00:00"
+      "checked_at": "2026-12-21T11:29:13.083451+00:00"
     }
   ]
 }

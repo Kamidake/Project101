@@ -7,10 +7,6 @@ https://admin2.formaturamaxi.com.br/aew.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/aew
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/aewalt.m3u8
-#EXTINF:-1 tvg-id="live.caa4c70701aea027" tvg-name="App State vs Middle Tennessee — Feed 2" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" group-title="Live" x-stream-status="verified",App State vs Middle Tennessee — Feed 2
-#EXTVLCOPT:http-referrer=https://roxiestreams.info/ncaa-streams-1
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
-https://admin2.formaturamaxi.com.br/ncaa.m3u8
 #EXTINF:-1 tvg-id="live.41df34b610ddfe04" tvg-name="Jake Paul vs Doumbe" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" group-title="Live" x-stream-status="verified",Jake Paul vs Doumbe
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/ppv-streams-1
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
