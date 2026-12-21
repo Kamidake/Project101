@@ -36,9 +36,9 @@ DEFAULT_UA = (
     'Chrome/131.0.0.0 Safari/537.36'
 )
 TIMEOUT = 12
-FAIL_ON_EMPTY = os.getenv('FAIL_ON_EMPTY_PLAYABLE', '0').strip().lower() in ('1', 'true', 'yes', 'on')
+FAIL_ON_EMPTY = os.getenv('FAIL_ON_EMPTY_PLAYABLE', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 PUBLISH_UNVERIFIED_ON_EMPTY = os.getenv('PUBLISH_UNVERIFIED_ON_EMPTY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
-WRITE_BLANK_ON_EMPTY = os.getenv('WRITE_BLANK_ON_EMPTY', '1').strip().lower() in ('1', 'true', 'yes', 'on')
+WRITE_BLANK_ON_EMPTY = os.getenv('WRITE_BLANK_ON_EMPTY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 SCRAPE_ALL_BASES = os.getenv('SCRAPE_ALL_BASES', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 SCRAPE_MERGE_BASES = os.getenv('SCRAPE_MERGE_BASES', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 PROBE_ALL_UAS = os.getenv('PROBE_ALL_UAS', '1').strip().lower() in ('1', 'true', 'yes', 'on')
@@ -478,11 +478,8 @@ def discover_base_only(base, pool):
 
 
 def select_roxie(pool):
-    """Select a RoxieStreams mirror with failover when SCRAPE_ALL_BASES is off."""
+    """Select a RoxieStreams mirror with failover across BASE and BACKUPS."""
     global BASE
-    if not SCRAPE_ALL_BASES:
-        return discover_base_only(BASE, pool)
-
     attempts = []
     best = None
     for base in dict.fromkeys((BASE, *BACKUPS)):
@@ -644,7 +641,7 @@ def main():
         'verified_urls': counts['verified'],
         'reachable_urls': counts['reachable'],
         'not_checked_urls': 0,
-        'validation_mode': 'lightweight_hls_ua_scan',
+        'validation_mode': 'lightweight_hls',
         'unavailable_urls': removed_count,
         'unsupported_pages': unsupported,
         'errors': errors,
