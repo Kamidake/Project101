@@ -7,11 +7,16 @@ import os
 from pathlib import Path
 from typing import Iterable, Mapping
 from xml.sax.saxutils import escape
+from zoneinfo import ZoneInfo
 
 from metadata import event_key, extract_referrer, is_blocked_referrer
 
 DEFAULT_DURATION_SECONDS = 4 * 3600
-PHT = dt.timezone(dt.timedelta(hours=8))
+try:
+    PHT: dt.tzinfo = ZoneInfo('Asia/Manila')
+except Exception:
+    PHT = dt.timezone(dt.timedelta(hours=8))
+
 EPG_URL = os.getenv(
     'EPG_URL',
     'https://raw.githubusercontent.com/'
@@ -55,7 +60,7 @@ def _xmltv_ts(epoch_seconds: int) -> str:
 
 
 def _format_pht_start(start_epoch: int) -> str:
-    start_dt = dt.datetime.fromtimestamp(start_epoch, tz=PHT)
+    start_dt = dt.datetime.fromtimestamp(int(start_epoch), tz=PHT)
     return start_dt.strftime('%b %d @ %I:%M %p PHT')
 
 
@@ -210,6 +215,8 @@ def main() -> None:
                     'tvg_id': stream.get('tvg_id') or '',
                     'display_name': stream.get('name') or 'Live Stream',
                     'name': stream.get('name') or 'Live Stream',
+                    'group': stream.get('group') or 'Live',
+                    'poster': stream.get('poster') or '',
                     'url': stream.get('url') or '',
                     'start_utc': stream.get('start_utc'),
                     'end_utc': stream.get('end_utc'),
