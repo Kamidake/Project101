@@ -11,6 +11,7 @@ from xml.sax.saxutils import escape
 from metadata import event_key, extract_referrer, is_blocked_referrer
 
 DEFAULT_DURATION_SECONDS = 4 * 3600
+PHT = dt.timezone(dt.timedelta(hours=8))
 EPG_URL = os.getenv(
     'EPG_URL',
     'https://raw.githubusercontent.com/'
@@ -53,9 +54,9 @@ def _xmltv_ts(epoch_seconds: int) -> str:
     return stamp.strftime('%Y%m%d%H%M%S +0000')
 
 
-def _format_utc_start(start_epoch: int) -> str:
-    start_dt = dt.datetime.fromtimestamp(start_epoch, tz=dt.timezone.utc)
-    return start_dt.strftime('%b %d @ %H:%M UTC')
+def _format_pht_start(start_epoch: int) -> str:
+    start_dt = dt.datetime.fromtimestamp(start_epoch, tz=PHT)
+    return start_dt.strftime('%b %d @ %I:%M %p PHT')
 
 
 def _catalog_index(catalog: Iterable[Mapping[str, object]] | None) -> dict[str, Mapping[str, object]]:
@@ -134,7 +135,7 @@ def build_xmltv(
         seen_programmes.add(dedup_key)
 
         schedule_source = str(entry.get('schedule_source') or '').strip()
-        start_text = _format_utc_start(start)
+        start_text = _format_pht_start(start)
 
         prog_lines = [
             f'  <programme start="{_xmltv_ts(start)}" stop="{_xmltv_ts(stop)}" channel="{escape(tvg_id)}">',
