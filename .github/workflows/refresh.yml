@@ -30,7 +30,15 @@ jobs:
           WRITE_BLANK_ON_EMPTY: '1'
           PUBLISH_UNVERIFIED_ON_EMPTY: '0'
           SCRAPE_ALL_BASES: '0'
-        run: python scraper.py
+        run: |
+          python scraper.py
+          python - <<'EOF'
+          import json
+          s = json.load(open('status.json'))
+          for st in s.get('streams', []):
+              if 'nba' in st['url'] or 'Philadelphia' in st['name']:
+                  print(st['name'], '->', st['start_utc'], st['schedule_source'])
+          EOF
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
