@@ -29,13 +29,20 @@ BACKUPS = tuple(
     if x.strip()
 )
 ROXIE_HOSTS = {'roxiestreams.info', 'roxiestreams.biz', 'roxiestreams.su'}
-UA = os.getenv('HTTP_USER_AGENT', 'Mozilla/5.0 (compatible; LivePlaylist/1.0)')
+DEFAULT_UA = (
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+    'AppleWebKit/537.36 (KHTML, like Gecko) '
+    'Chrome/131.0.0.0 Safari/537.36'
+)
 TIMEOUT = 12
 FAIL_ON_EMPTY = os.getenv('FAIL_ON_EMPTY_PLAYABLE', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def clean_opt(value):
     return re.sub(r'[\r\n\x00]+', ' ', str(value or '')).strip()
+
+
+UA = clean_opt(os.getenv('HTTP_USER_AGENT', DEFAULT_UA)) or DEFAULT_UA
 
 
 def _origin_from_referer(referer):
