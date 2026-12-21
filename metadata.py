@@ -18,21 +18,40 @@ GROUPS = {
     'nfl': 'NFL',
     'nba': 'NBA',
     'wwe': 'WWE',
+    'aew': 'AEW',
+    'tna': 'TNA',
     'ufc': 'UFC',
     'boxing': 'Boxing',
     'fighting': 'Combat Sports',
+}
+GROUP_ALIASES = {
+    'aew': 'AEW',
+    'all elite': 'AEW',
+    'all elite wrestling': 'AEW',
+    'tna': 'TNA',
+    'tna wrestling': 'TNA',
+    'impact': 'TNA',
+    'impact wrestling': 'TNA',
+    'wwe': 'WWE',
+    'world wrestling entertainment': 'WWE',
+    'combat': 'Combat Sports',
+    'combat sports': 'Combat Sports',
+    'mma': 'Combat Sports',
 }
 LOGOS = {
     'NFL': 'nfl',
     'NBA': 'nba',
     'WWE': 'wwe',
+    'AEW': 'aew',
+    'TNA': 'tna',
     'UFC': 'ufc',
     'Boxing': 'boxing',
     'Combat Sports': 'combat-sports',
     'PPV': 'ppv',
 }
-ALLOWED_GROUPS = {'NBA', 'Boxing', 'Combat Sports', 'UFC', 'PPV', 'WWE'}
-ALLOWED_TAGS = {'NBA', 'UFC', 'WWE', 'BOXING', 'FIGHTING', 'PPV'}
+ALLOWED_GROUPS = {'NBA', 'Boxing', 'Combat Sports', 'UFC', 'PPV', 'WWE', 'AEW', 'TNA'}
+ALLOWED_TAGS = {'NBA', 'UFC', 'WWE', 'AEW', 'TNA', 'BOXING', 'FIGHTING', 'PPV'}
+WRESTLING_TAGS = {'WWE', 'AEW', 'TNA'}
 STRICT_ALLOWLIST = os.getenv('ALLOWED_GROUPS_ONLY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 CHECK_PLAYABLE = os.getenv('CHECK_PLAYABLE', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 PLAYABLE_WORKERS = max(1, int(os.getenv('PLAYABLE_WORKERS', '12') or '12'))
@@ -119,8 +138,11 @@ def normalize_group(group, tag='', category=''):
         low = text.casefold()
         if low in GROUPS:
             return GROUPS[low]
-        if low in {'combat', 'combat sports', 'mma'}:
-            return 'Combat Sports'
+        if low in GROUP_ALIASES:
+            return GROUP_ALIASES[low]
+        upper = text.upper()
+        if upper in WRESTLING_TAGS:
+            return upper
         if text in ALLOWED_GROUPS:
             return text
     return 'PPV'
@@ -447,12 +469,12 @@ def ppv_catalog(fetcher, now=None, verify_playable=None):
             if is_blocked_referrer(item_ref):
                 continue
             tag = item.get('tag') or ''
-            group = normalize_group(tag if tag in ('NBA', 'UFC', 'WWE') else cat_name, tag=tag, category=cat_name)
+            tag_upper = str(tag).strip().upper()
+            group_source = tag if tag_upper in ('NBA', 'UFC', *WRESTLING_TAGS) else cat_name
+            group = normalize_group(group_source, tag=tag, category=cat_name)
             raw_uri = item.get('uri_name')
             uri = str(raw_uri) if raw_uri else ''
             page = 'https://ppv.st/live/' + quote(uri, safe='/')
-            if is_blocked_referrer(item_ref):
-                continue
             if STRICT_ALLOWLIST and not is_allowed(group, provider='PPV', tag=tag, category=cat_name, referrer=item_ref):
                 continue
             catalog.append({
