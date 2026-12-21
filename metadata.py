@@ -660,10 +660,15 @@ def decorate(entries, catalog, verify_playable=None):
             if entry.get('locale'):
                 details.append(entry['locale'].upper())
             entry['display_name'] = entry['name'] + (' — ' + ' · '.join(details) if details else '')
+            prev_group = entry.get('group')
             entry['group'] = apply_tna_group_override(
                 entry.get('display_name') or entry.get('name'),
-                entry.get('group'),
+                prev_group,
             )
+            if entry['group'] == 'TNA' and (
+                not entry.get('poster') or entry.get('poster') == fallback_logo(prev_group)
+            ):
+                entry['poster'] = fallback_logo('TNA')
             result.append(entry)
 
     filtered = filter_blocked_entries(result)
