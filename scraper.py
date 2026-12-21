@@ -36,7 +36,9 @@ DEFAULT_UA = (
     'Chrome/131.0.0.0 Safari/537.36'
 )
 TIMEOUT = 12
-FAIL_ON_EMPTY = os.getenv('FAIL_ON_EMPTY_PLAYABLE', '1').strip().lower() in ('1', 'true', 'yes', 'on')
+FAIL_ON_EMPTY = os.getenv('FAIL_ON_EMPTY_PLAYABLE', '0').strip().lower() in ('1', 'true', 'yes', 'on')
+PUBLISH_UNVERIFIED_ON_EMPTY = os.getenv('PUBLISH_UNVERIFIED_ON_EMPTY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
+WRITE_BLANK_ON_EMPTY = os.getenv('WRITE_BLANK_ON_EMPTY', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 SCRAPE_ALL_BASES = os.getenv('SCRAPE_ALL_BASES', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 PROBE_ALL_UAS = os.getenv('PROBE_ALL_UAS', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 MAX_UA_PROBES = max(1, int(os.getenv('MAX_UA_PROBES', '14')))
@@ -315,7 +317,6 @@ def inspect_hls_scan_uas(url, referer, timeout=6):
         if status == 'verified':
             _remember_host_ua(host, candidate_ua)
             return status, reason, candidate_ua, attempts
-        # If the first UA didn't hit a block/challenge, don't burn extra probes on dead/404 URLs.
         if candidate_ua == candidates[0] and status == 'unverified' and reason not in (
             'http_403',
             'http_401',
@@ -396,6 +397,12 @@ def render(entries):
             entry['url'],
         ]
     return '\n'.join(lines) + '\n'
+
+
+def write_playlist(path, content):
+    temporary = Path(f'{path}.tmp')
+    temporary.write_text(content, encoding='utf-8')
+    temporary.replace(path)
 
 
 def discover_roxie(base, pool):
@@ -547,6 +554,7 @@ def main():
     total_candidates = len(entries)
     playable_entries = []
     removed_streams = []
+    fallback_entries = []
 
     for entry in entries:
         info = probes.get(entry['url'])
@@ -573,8 +581,25 @@ def main():
                 'ua_attempts_count': len(info.get('ua_attempts', [])),
                 'checked_at': info.get('checked_at'),
             })
+            fallback_entry = dict(entry)
+            fallback_entry['stream_status'] = 'unverified'
+            fallback_entry['user_agent'] = info.get('user_agent') or entry.get('user_agent') or UA
+            fallback_entries.append(fallback_entry)
 
-    entries = playable_entries
+    fallback_used = False
+    blank_playlist_written = False
+    if playable_entries:
+        entries = playable_entries
+    elif PUBLISH_UNVERIFIED_ON_EMPTY and fallback_entries:
+        entries = fallback_entries
+        fallback_used = True
+        print(
+            f'No playable streams verified from runner; publishing {len(entries)} unverified entries.',
+            flush=True,
+        )
+    else:
+        entries = []
+
     removed_count = len(removed_streams)
     counts = {
         state: sum(e['stream_status'] == state for e in entries)
@@ -589,6 +614,8 @@ def main():
         'removed_urls': removed_count,
         'live_urls': counts['verified'],
         'published_urls': len(entries),
+        'fallback_unverified_published': fallback_used,
+        'blank_playlist_written': blank_playlist_written,
         'unverified_urls': counts['unverified'],
         'verified_urls': counts['verified'],
         'reachable_urls': counts['reachable'],
@@ -616,21 +643,30 @@ def main():
         'removed_streams': removed_streams,
     }
     Path('ppv-catalog.json').write_text(json.dumps(catalog, indent=2) + '\n', encoding='utf-8')
-    Path('status.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps(report, indent=2))
 
     if not entries:
+        if WRITE_BLANK_ON_EMPTY:
+            blank_header = f'#EXTM3U x-tvg-url="{safe(EPG_URL)}" url-tvg="{safe(EPG_URL)}"\n'
+            write_playlist('playlist.m3u', blank_header)
+            blank_playlist_written = True
+            report['blank_playlist_written'] = True
+            Path('status.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+            print(json.dumps(report, indent=2))
+            print('No playable streams found; wrote blank playlist.m3u.', flush=True)
+            return
+        Path('status.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(report, indent=2))
         if FAIL_ON_EMPTY:
             raise RuntimeError('No entries discovered; playlist was not updated. See status.json.')
-        print('No playable streams from runner; preserving existing playlist.m3u.', flush=True)
+        print('No entries to publish; preserving existing playlist.m3u.', flush=True)
         return
 
+    Path('status.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps(report, indent=2))
     write_xmltv('epg.xml', entries, catalog=catalog)
     if errors:
         print(f'Publishing partial discovery; {len(errors)} errors recorded in status.json.', flush=True)
-    temporary = Path('playlist.m3u.tmp')
-    temporary.write_text(render(entries), encoding='utf-8')
-    temporary.replace('playlist.m3u')
+    write_playlist('playlist.m3u', render(entries))
 
 
 if __name__ == '__main__':
