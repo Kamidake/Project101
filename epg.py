@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from metadata import event_key, extract_referrer, is_blocked_referrer
 
 DEFAULT_DURATION_SECONDS = 4 * 3600
+DEFAULT_EPG_SHIFT_HOURS = 16.0
 try:
     PHT: dt.tzinfo = ZoneInfo('Asia/Manila')
 except Exception:
@@ -23,6 +24,16 @@ EPG_URL = os.getenv(
     + os.getenv('GITHUB_REPOSITORY', 'Kamidake/Project101')
     + '/main/epg.xml',
 )
+
+
+def _env_shift_seconds() -> int:
+    raw = os.getenv('EPG_SHIFT_HOURS')
+    if raw is None or not raw.strip():
+        return int(DEFAULT_EPG_SHIFT_HOURS * 3600)
+    try:
+        return int(float(raw.strip()) * 3600)
+    except ValueError:
+        return int(DEFAULT_EPG_SHIFT_HOURS * 3600)
 
 
 def _safe_int(value: object, default: int = 0) -> int:
@@ -86,10 +97,12 @@ def build_xmltv(
     *,
     now: int | None = None,
     default_duration_seconds: int = DEFAULT_DURATION_SECONDS,
+    shift_seconds: int | None = None,
     generator_name: str = 'Project101',
 ) -> str:
     """Build an XMLTV document matching entry ``tvg_id`` values."""
     now_ts = int(dt.datetime.now(dt.timezone.utc).timestamp()) if now is None else int(now)
+    offset_sec = _env_shift_seconds() if shift_seconds is None else int(shift_seconds)
     cat_by_key = _catalog_index(catalog)
 
     channels: dict[str, tuple[str, str]] = {}
@@ -141,6 +154,9 @@ def build_xmltv(
         elif stop <= start:
             stop = start + default_duration_seconds
 
+        start += offset_sec
+        stop += offset_sec
+
         channels.setdefault(tvg_id, (title, poster))
 
         dedup_key = (tvg_id, start, stop)
@@ -190,10 +206,11 @@ def write_xmltv(
     catalog: Iterable[Mapping[str, object]] | None = None,
     *,
     now: int | None = None,
+    shift_seconds: int | None = None,
 ) -> Path:
     """Atomically write XMLTV output to disk."""
     target = Path(output_path)
-    xml_text = build_xmltv(entries, catalog=catalog, now=now)
+    xml_text = build_xmltv(entries, catalog=catalog, now=now, shift_seconds=shift_seconds)
     tmp_path = target.with_name(target.name + '.tmp')
     tmp_path.write_text(xml_text, encoding='utf-8')
     tmp_path.replace(target)
