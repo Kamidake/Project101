@@ -34,7 +34,7 @@ LOGOS = {
 ALLOWED_GROUPS = {'NBA', 'Boxing', 'Combat Sports', 'UFC', 'PPV', 'WWE'}
 ALLOWED_TAGS = {'NBA', 'UFC', 'WWE', 'BOXING', 'FIGHTING', 'PPV'}
 STRICT_ALLOWLIST = os.getenv('ALLOWED_GROUPS_ONLY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
-CHECK_PLAYABLE = os.getenv('CHECK_PLAYABLE', '1').strip().lower() in ('1', 'true', 'yes', 'on')
+CHECK_PLAYABLE = os.getenv('CHECK_PLAYABLE', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 PLAYABLE_WORKERS = max(1, int(os.getenv('PLAYABLE_WORKERS', '12') or '12'))
 PLAYABLE_TIMEOUT = max(1.0, float(os.getenv('PLAYABLE_TIMEOUT', '6.0') or '6.0'))
 PLAYABLE_CHECK_SEGMENT = os.getenv('PLAYABLE_CHECK_SEGMENT', '1').strip().lower() in ('1', 'true', 'yes', 'on')
@@ -311,7 +311,9 @@ def filter_playable_entries(entries, max_workers=PLAYABLE_WORKERS, timeout=PLAYA
     return [entry for entry, ok in zip(entries, results) if ok]
 
 
-def ppv_catalog(fetcher, now=None, verify_playable=CHECK_PLAYABLE):
+def ppv_catalog(fetcher, now=None, verify_playable=None):
+    if verify_playable is None:
+        verify_playable = CHECK_PLAYABLE
     now = int(time.time()) if now is None else now
     referer = 'https://ppv.st/'
     if is_blocked_referrer(referer):
