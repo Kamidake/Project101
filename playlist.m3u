@@ -1,9 +1,9 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/Kamidake/Project101/main/epg.xml" url-tvg="https://raw.githubusercontent.com/Kamidake/Project101/main/epg.xml"
-#EXTINF:-1 tvg-id="live.9f8fe02a311ada66" tvg-name="AEW — Feed 1" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" group-title="Live" x-stream-status="verified",AEW — Feed 1
+#EXTINF:-1 tvg-id="live.9f8fe02a311ada66" tvg-name="AEW — Feed 1" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" group-title="AEW" x-stream-status="verified",AEW — Feed 1
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/aew
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/aew.m3u8
-#EXTINF:-1 tvg-id="live.f291ff031572468a" tvg-name="AEW — Feed 2" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" group-title="Live" x-stream-status="verified",AEW — Feed 2
+#EXTINF:-1 tvg-id="live.f291ff031572468a" tvg-name="AEW — Feed 2" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" group-title="AEW" x-stream-status="verified",AEW — Feed 2
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/aew
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/aewalt.m3u8

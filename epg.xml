@@ -30,7 +30,7 @@
   </channel>
   <channel id="live.9f8fe02a311ada66">
     <display-name>AEW — Feed 1</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
   </channel>
   <channel id="live.a6b214907c7a09ef">
     <display-name>TNA — Feed 1</display-name>
@@ -50,7 +50,7 @@
   </channel>
   <channel id="live.f291ff031572468a">
     <display-name>AEW — Feed 2</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
   </channel>
   <channel id="live.f53396dafb2f0125">
     <display-name>Denver Nuggets vs Los Angeles Clippers</display-name>
@@ -66,15 +66,15 @@
   </channel>
   <programme start="20261224010000 +0000" stop="20261224040000 +0000" channel="live.9f8fe02a311ada66">
     <title>AEW — Feed 1</title>
-    <category>Live</category>
+    <category>AEW</category>
     <desc>Scheduled: Dec 24 @ 09:00 AM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
   </programme>
   <programme start="20261224010000 +0000" stop="20261224040000 +0000" channel="live.f291ff031572468a">
     <title>AEW — Feed 2</title>
-    <category>Live</category>
+    <category>AEW</category>
     <desc>Scheduled: Dec 24 @ 09:00 AM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/aew.png" />
   </programme>
   <programme start="20261225010000 +0000" stop="20261225040000 +0000" channel="live.41df34b610ddfe04">
     <title>Jake Paul vs Doumbe</title>
