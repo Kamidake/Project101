@@ -12,30 +12,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Oklahoma City Thunder vs Atlanta Hawks",
-    "poster": "https://static.ppvservices.st/assets/thumb/deb3be40f0e56ce91d95d4c43ec29e07-thumbnail.jpg",
-    "tag": "NBA",
-    "category": "Basketball",
-    "uri": "nba/2026-12-20/okc-atl",
-    "starts_at": 1797811200,
-    "ends_at": 1797822000,
-    "page": "https://ppv.st/live/nba/2026-12-20/okc-atl",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
-    "name": "San Antonio Spurs vs New Orleans Pelicans",
-    "poster": "https://static.ppvservices.st/assets/thumb/26bfb738021f6c03cdd73b494f3e2a25-thumbnail.jpg",
-    "tag": "NBA",
-    "category": "Basketball",
-    "uri": "nba/2026-12-20/sa-no",
-    "starts_at": 1797811200,
-    "ends_at": 1797822000,
-    "page": "https://ppv.st/live/nba/2026-12-20/sa-no",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Illinois Fighting Illini vs Missouri Tigers",
     "poster": "https://static.ppvservices.st/assets/thumb/376c3ecec60e4b3b294195932c1b57d4-thumbnail.jpg",
     "tag": "College Basketball",
@@ -68,6 +44,18 @@
     "starts_at": 1797814800,
     "ends_at": 1797825600,
     "page": "https://ppv.st/live/nba/2026-12-20/gs-mil",
+    "referer": "https://ppv.st/",
+    "http-referrer": "https://ppv.st/"
+  },
+  {
+    "name": "Indiana Pacers vs Los Angeles Clippers",
+    "poster": "https://static.ppvservices.st/assets/thumb/7dc510fbb09d104ee09a8c4778ac475a-thumbnail.jpg",
+    "tag": "NBA",
+    "category": "Basketball",
+    "uri": "nba/2026-12-20/ind-lac",
+    "starts_at": 1797822000,
+    "ends_at": 1797832800,
+    "page": "https://ppv.st/live/nba/2026-12-20/ind-lac",
     "referer": "https://ppv.st/",
     "http-referrer": "https://ppv.st/"
   },
