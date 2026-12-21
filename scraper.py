@@ -40,6 +40,7 @@ FAIL_ON_EMPTY = os.getenv('FAIL_ON_EMPTY_PLAYABLE', '0').strip().lower() in ('1'
 PUBLISH_UNVERIFIED_ON_EMPTY = os.getenv('PUBLISH_UNVERIFIED_ON_EMPTY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 WRITE_BLANK_ON_EMPTY = os.getenv('WRITE_BLANK_ON_EMPTY', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 SCRAPE_ALL_BASES = os.getenv('SCRAPE_ALL_BASES', '0').strip().lower() in ('1', 'true', 'yes', 'on')
+SCRAPE_MERGE_BASES = os.getenv('SCRAPE_MERGE_BASES', '0').strip().lower() in ('1', 'true', 'yes', 'on')
 PROBE_ALL_UAS = os.getenv('PROBE_ALL_UAS', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 MAX_UA_PROBES = max(1, int(os.getenv('MAX_UA_PROBES', '14')))
 
@@ -476,8 +477,41 @@ def discover_base_only(base, pool):
     return pages, candidates, unsupported, errors, attempts
 
 
+def select_roxie(pool):
+    """Select a RoxieStreams mirror with failover when SCRAPE_ALL_BASES is off."""
+    global BASE
+    if not SCRAPE_ALL_BASES:
+        return discover_base_only(BASE, pool)
+
+    attempts = []
+    best = None
+    for base in dict.fromkeys((BASE, *BACKUPS)):
+        BASE = base
+        try:
+            pages, labels, errors = discover_roxie(base, pool)
+            candidates, unsupported, source_errors = collect_roxie(pages, labels)
+            errors.extend(source_errors)
+            if not candidates:
+                errors.append({'error': 'No HLS sources discovered'})
+        except Exception as exc:
+            pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
+        attempts.append({'base': base, 'pages': len(pages), 'errors': errors.copy()})
+        if not errors:
+            return pages, candidates, unsupported, errors, attempts
+        if candidates:
+            if best is None or len(candidates) > len(best[2]):
+                best = (base, pages, candidates, unsupported, errors)
+            if all(error.get('page') for error in errors):
+                print(f'Skipping {len(errors)} failed pages on {base}; continuing', flush=True)
+                return pages, candidates, unsupported, errors, attempts
+        print(f'Incomplete discovery on {base}; trying backup', flush=True)
+    if best is not None:
+        BASE, pages, candidates, unsupported, errors = best
+    return pages, candidates, unsupported, errors, attempts
+
+
 def scrape_all_roxie_bases(pool):
-    """Crawl primary and backup RoxieStreams mirrors when SCRAPE_ALL_BASES is enabled."""
+    """Crawl primary and backup RoxieStreams mirrors and merge candidates by URL."""
     primary_base = BASE
     if not SCRAPE_ALL_BASES:
         return discover_base_only(primary_base, pool)
@@ -523,7 +557,10 @@ def main():
     print('Discovering stream pages...', flush=True)
     primary_base = BASE
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        pages, candidates, unsupported, errors, attempts = scrape_all_roxie_bases(pool)
+        if SCRAPE_ALL_BASES and SCRAPE_MERGE_BASES:
+            pages, candidates, unsupported, errors, attempts = scrape_all_roxie_bases(pool)
+        else:
+            pages, candidates, unsupported, errors, attempts = select_roxie(pool)
         print('Loading PPV public catalogue and direct HLS sources...', flush=True)
         catalog, ppv_entries, ppv_status = ppv_catalog(fetch)
         for entry in ppv_entries:
