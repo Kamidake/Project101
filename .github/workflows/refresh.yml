@@ -39,6 +39,30 @@ jobs:
               if 'nba' in st['url'] or 'Philadelphia' in st['name']:
                   print(st['name'], '->', st['start_utc'], st['schedule_source'])
           EOF
+      - name: Inspect NBA raw table rows
+        if: always()
+        run: |
+          python - <<'EOF'
+          import re
+          from urllib.request import Request, urlopen
+          import scraper
+
+          url = scraper.BASE + 'nba'
+          req = Request(url, headers={'User-Agent': scraper.UA, 'Referer': scraper.BASE})
+          text = urlopen(req, timeout=scraper.TIMEOUT).read(2_000_000).decode('utf-8', errors='replace')
+          open('nba_raw.html', 'w', encoding='utf-8').write(text)
+
+          for row in re.findall(r'<tr\b.*?</tr>', text, flags=re.I | re.S):
+              if any(k in row.lower() for k in ('philadelphia', 'charlotte', '76ers', 'knicks', 'bulls')):
+                  cells = [
+                      re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', c)).strip()
+                      for c in re.findall(r'<t[dh]\b[^>]*>(.*?)</t[dh]>', row, flags=re.I | re.S)
+                  ]
+                  hrefs = re.findall(r'href=["\']([^"\']+)["\']', row, flags=re.I)
+                  print('HREFS:', hrefs)
+                  print('CELLS:', cells)
+                  print('-' * 60)
+          EOF
       - name: Upload diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -47,6 +71,7 @@ jobs:
           path: |
             status.json
             ppv-catalog.json
+            nba_raw.html
           retention-days: 7
       - name: Commit playlist
         run: |
