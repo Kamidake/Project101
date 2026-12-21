@@ -31,6 +31,7 @@ BACKUPS = tuple(
 ROXIE_HOSTS = {'roxiestreams.info', 'roxiestreams.biz', 'roxiestreams.su'}
 UA = os.getenv('HTTP_USER_AGENT', 'Mozilla/5.0 (compatible; LivePlaylist/1.0)')
 TIMEOUT = 12
+FAIL_ON_EMPTY = os.getenv('FAIL_ON_EMPTY_PLAYABLE', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 
 
 def clean_opt(value):
@@ -462,7 +463,10 @@ def main():
     print(json.dumps(report, indent=2))
 
     if not entries:
-        raise RuntimeError('No entries discovered; playlist was not updated. See status.json.')
+        if FAIL_ON_EMPTY:
+            raise RuntimeError('No entries discovered; playlist was not updated. See status.json.')
+        print('No playable streams from runner; preserving existing playlist.m3u.', flush=True)
+        return
 
     write_xmltv('epg.xml', entries, catalog=catalog)
     if errors:
