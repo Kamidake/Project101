@@ -130,9 +130,29 @@ def _resolve_tz(name):
         return ZoneInfo('UTC')
 
 
+def _norm_url(url, base_url=None):
+    resolved = urljoin(base_url or BASE, url).split('#')[0]
+    parts = urlsplit(resolved)
+    if parts.scheme not in ('http', 'https'):
+        return ''
+    scheme = parts.scheme.lower()
+    host = (parts.hostname or '').lower()
+    if base_url and host in ROXIE_HOSTS:
+        target = urlsplit(base_url)
+        scheme = target.scheme.lower()
+        host = (target.hostname or host).lower()
+    netloc = host if parts.port is None else f'{host}:{parts.port}'
+    path = parts.path.rstrip('/') or '/'
+    return urlunsplit((scheme, netloc, path, parts.query, ''))
+
+
+def _is_countdown_text(text):
+    return bool(re.search(r'\b\d+\s*d\s+\d+\s*h\s+\d+\s*m', text, flags=re.IGNORECASE))
+
+
 def parse_event_datetime(raw, default_tz=DEFAULT_EVENT_TZ):
     text = ' '.join(clean_opt(raw).split())
-    if not text:
+    if not text or _is_countdown_text(text):
         return None
 
     default_zone = _resolve_tz(default_tz)
@@ -217,8 +237,10 @@ class _TableScheduleParser(HTMLParser):
         super().__init__()
         self.page_url = page_url
         self.base_url = base_url
+        self.headers = []
         self.in_row = False
         self.in_cell = False
+        self.cell_is_th = False
         self.cell_index = -1
         self.cells = []
         self.row_links = []
@@ -227,12 +249,16 @@ class _TableScheduleParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == 'tr':
+        if tag == 'table':
+            self.headers = []
+        elif tag == 'tr':
             self.in_row = True
             self.cells = []
             self.row_links = []
+            self.cell_index = -1
         elif self.in_row and tag in ('td', 'th'):
             self.in_cell = True
+            self.cell_is_th = (tag == 'th')
             self.cell_index += 1
             self.cells.append('')
         elif self.in_row and tag == 'a' and attrs.get('href'):
@@ -244,24 +270,49 @@ class _TableScheduleParser(HTMLParser):
 
     def handle_endtag(self, tag):
         if self.in_row and tag == 'a' and self.current_href:
-            resolved = urljoin(self.page_url, self.current_href).split('#')[0]
-            parts = urlsplit(resolved)
-            if parts.scheme in ('http', 'https'):
-                if parts.hostname in ROXIE_HOSTS:
-                    target = urlsplit(self.base_url)
-                    resolved = urlunsplit((target.scheme, target.netloc, parts.path, parts.query, ''))
-                self.row_links.append(resolved.rstrip('/') or resolved)
+            resolved = _norm_url(self.current_href, self.base_url or self.page_url)
+            if resolved:
+                self.row_links.append(resolved)
             self.current_href = None
         elif self.in_row and tag in ('td', 'th'):
+            if self.cell_is_th:
+                cleaned_hdr = ' '.join(html.unescape(self.cells[-1]).split()).lower()
+                if len(self.headers) <= self.cell_index:
+                    self.headers.extend([''] * (self.cell_index + 1 - len(self.headers)))
+                self.headers[self.cell_index] = cleaned_hdr
             self.in_cell = False
+            self.cell_is_th = False
         elif self.in_row and tag == 'tr':
+            if self.cells and not any(h for h in self.headers) and all(c.strip() for c in self.cells):
+                # Header row rendered with <td>
+                candidate_headers = [' '.join(html.unescape(c).split()).lower() for c in self.cells]
+                if any('start' in h or 'countdown' in h or 'event' in h for h in candidate_headers):
+                    self.headers = candidate_headers
+                    self.in_row = False
+                    return
+
+            start_col = next(
+                (i for i, h in enumerate(self.headers) if 'start' in h or ('time' in h and 'countdown' not in h)),
+                None,
+            )
+            countdown_cols = {i for i, h in enumerate(self.headers) if 'countdown' in h}
+
             start_dt = None
-            for cell in self.cells:
-                cleaned = ' '.join(html.unescape(cell).split())
-                parsed = parse_event_datetime(cleaned)
-                if parsed is not None:
-                    start_dt = parsed
-                    break
+            if start_col is not None and start_col < len(self.cells):
+                cleaned = ' '.join(html.unescape(self.cells[start_col]).split())
+                start_dt = parse_event_datetime(cleaned)
+            else:
+                for i, cell in enumerate(self.cells):
+                    if i in countdown_cols:
+                        continue
+                    cleaned = ' '.join(html.unescape(cell).split())
+                    if _is_countdown_text(cleaned):
+                        continue
+                    parsed = parse_event_datetime(cleaned)
+                    if parsed is not None:
+                        start_dt = parsed
+                        break
+
             if start_dt is not None:
                 end_dt = start_dt + dt.timedelta(hours=DEFAULT_EVENT_HOURS)
                 for link in self.row_links:
@@ -710,7 +761,7 @@ def collect_roxie(pages, labels, base_url=None):
             start_iso = start_utc.isoformat() if start_utc else None
             end_iso = end_utc.isoformat() if end_utc else None
 
-            norm_page = page.rstrip('/') or page
+            norm_page = _norm_url(page, base_url)
             table_sched = table_schedules.get(norm_page) or table_schedules.get(page)
             if table_sched and schedule_source != 'jsonld':
                 start_iso, end_iso, schedule_source = table_sched
@@ -845,21 +896,24 @@ def scrape_all_roxie_bases(pool=None):
 
 
 def _merge_entry_schedules(entries):
-    """Propagate the earliest known schedule across aliases of the same URL/event."""
-    best_by_url = {}
+    """Propagate known schedules only across aliases sharing the same (url, page)."""
+    best_by_key = {}
     for entry in entries:
         start = entry.get('start_utc')
         if not start:
             continue
-        cur = best_by_url.get(entry['url'])
+        key = (entry['url'], _norm_url(entry.get('page') or ''))
+        cur = best_by_key.get(key)
         if cur is None or start < cur[0]:
-            best_by_url[entry['url']] = (start, entry.get('end_utc'), entry.get('schedule_source', 'none'))
+            best_by_key[key] = (start, entry.get('end_utc'), entry.get('schedule_source', 'none'))
     for entry in entries:
-        if not entry.get('start_utc') and entry['url'] in best_by_url:
-            start, end, src = best_by_url[entry['url']]
-            entry['start_utc'] = start
-            entry['end_utc'] = end
-            entry['schedule_source'] = src
+        if not entry.get('start_utc'):
+            key = (entry['url'], _norm_url(entry.get('page') or ''))
+            if key in best_by_key:
+                start, end, src = best_by_key[key]
+                entry['start_utc'] = start
+                entry['end_utc'] = end
+                entry['schedule_source'] = src
     return entries
 
 
