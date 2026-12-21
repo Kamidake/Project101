@@ -187,6 +187,16 @@ def is_playable_hls(url, referer, timeout=6, depth=0):
     return ts or mp4
 
 
+def live_media(url, referer, depth=0):
+    """Backward-compatible wrapper around is_playable_hls."""
+    return is_playable_hls(url, referer, depth=depth)
+
+
+def inspect_hls(url, referer, timeout=6, depth=0):
+    """Backward-compatible HLS probe returning 'verified' or 'unverified'."""
+    return 'verified' if is_playable_hls(url, referer, timeout=timeout, depth=depth) else 'unverified'
+
+
 def verify_candidates(entries):
     """Probe each (url, referrer) pair and report playability per URL."""
     pairs = {}
@@ -355,8 +365,11 @@ def main():
     removed_streams = []
 
     for entry in entries:
-        info = probes.get(entry['url'], {'playable': False, 'status': 'unplayable', 'checked_at': None})
-        if info['playable']:
+        info = probes.get(entry['url'], {'status': 'unplayable', 'checked_at': None})
+        is_playable = info.get('playable')
+        if is_playable is None:
+            is_playable = info.get('status') == 'verified'
+        if is_playable:
             entry['stream_status'] = 'verified'
             playable_entries.append(entry)
         else:
@@ -364,8 +377,8 @@ def main():
                 'url': entry['url'],
                 'tvg_id': entry.get('tvg_id', ''),
                 'name': entry.get('display_name', entry.get('name', '')),
-                'status': info['status'],
-                'checked_at': info['checked_at'],
+                'status': info.get('status', 'unplayable'),
+                'checked_at': info.get('checked_at'),
             })
 
     entries = playable_entries
