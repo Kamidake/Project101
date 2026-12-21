@@ -10,7 +10,7 @@
   </channel>
   <channel id="live.41df34b610ddfe04">
     <display-name>Miller vs Yoka: The Showdown II</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/live.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
   </channel>
   <channel id="live.4e05893217110266">
     <display-name>Sacramento Kings vs Miami Heat</display-name>
@@ -38,7 +38,7 @@
   </channel>
   <channel id="live.f53396dafb2f0125">
     <display-name>Indiana Pacers vs Los Angeles Clippers</display-name>
-    <icon src="https://static.ppvservices.st/assets/thumb/7dc510fbb09d104ee09a8c4778ac475a-thumbnail.jpg" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </channel>
   <channel id="live.f711b92fe87a4639">
     <display-name>Golden State Warriors vs Milwaukee Bucks</display-name>
@@ -48,63 +48,62 @@
     <display-name>Phoenix Suns vs Memphis Grizzlies</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </channel>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.41df34b610ddfe04">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.41df34b610ddfe04">
     <title>Miller vs Yoka: The Showdown II</title>
     <category>Live</category>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/live.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.1a6a9aeb6646aa63">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.1a6a9aeb6646aa63">
     <title>Detroit Pistons vs Boston Celtics — Feed 1</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.1b2527c4c245c984">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.1b2527c4c245c984">
     <title>Detroit Pistons vs Boston Celtics — Feed 2</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.f711b92fe87a4639">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.f711b92fe87a4639">
     <title>Golden State Warriors vs Milwaukee Bucks</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.69f82e9ce08bb5a8">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.69f82e9ce08bb5a8">
     <title>Houston Rockets vs Toronto Raptors</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221030000 +0000" stop="20261221060000 +0000" channel="live.f53396dafb2f0125">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.f53396dafb2f0125">
     <title>Indiana Pacers vs Los Angeles Clippers</title>
     <category>NBA</category>
-    <sub-title>Basketball</sub-title>
-    <icon src="https://static.ppvservices.st/assets/thumb/7dc510fbb09d104ee09a8c4778ac475a-thumbnail.jpg" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.9839392d458c9fcc">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.9839392d458c9fcc">
     <title>Oklahoma City Thunder vs Atlanta Hawks</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.fa233622a57ef2af">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.fa233622a57ef2af">
     <title>Phoenix Suns vs Memphis Grizzlies</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.4e05893217110266">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.4e05893217110266">
     <title>Sacramento Kings vs Miami Heat</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.a8921b46a11e8895">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.a8921b46a11e8895">
     <title>San Antonio Spurs vs New Orleans Pelicans</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.f1320cc92c40b210">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.f1320cc92c40b210">
     <title>Utah Jazz vs Cleveland Cavaliers</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
-  <programme start="20261221053325 +0000" stop="20261221093325 +0000" channel="live.e603721945607098">
+  <programme start="20261221070618 +0000" stop="20261221110618 +0000" channel="live.e603721945607098">
     <title>Washington Wizards vs Brooklyn Nets</title>
     <category>NBA</category>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
