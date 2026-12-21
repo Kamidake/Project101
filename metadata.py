@@ -64,6 +64,7 @@ BLOCKED_REFERRER_RE = re.compile(
     r'(?:^|[^a-z0-9])(?:' + '|'.join(re.escape(w) for w in BLOCKED_REFERRER_WORDS) + r')(?:$|[^a-z0-9])',
     flags=re.I,
 )
+TNA_WORD_RE = re.compile(r'\btna\b', flags=re.IGNORECASE)
 EXT_X_KEY_URI_RE = re.compile(r'#EXT-X-KEY:[^#\r\n]*URI="([^"]+)"', flags=re.I)
 
 
@@ -146,6 +147,13 @@ def normalize_group(group, tag='', category=''):
         if text in ALLOWED_GROUPS:
             return text
     return 'PPV'
+
+
+def apply_tna_group_override(name, group):
+    """Move streams whose name/tvg-name contains the standalone word TNA to TNA."""
+    if name and TNA_WORD_RE.search(str(name)):
+        return 'TNA'
+    return group
 
 
 def is_allowed(group, provider='', tag='', category='', referrer=''):
@@ -652,6 +660,10 @@ def decorate(entries, catalog, verify_playable=None):
             if entry.get('locale'):
                 details.append(entry['locale'].upper())
             entry['display_name'] = entry['name'] + (' — ' + ' · '.join(details) if details else '')
+            entry['group'] = apply_tna_group_override(
+                entry.get('display_name') or entry.get('name'),
+                entry.get('group'),
+            )
             result.append(entry)
 
     filtered = filter_blocked_entries(result)
