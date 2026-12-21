@@ -38,6 +38,7 @@ CHECK_PLAYABLE = os.getenv('CHECK_PLAYABLE', '0').strip().lower() in ('1', 'true
 PLAYABLE_WORKERS = max(1, int(os.getenv('PLAYABLE_WORKERS', '12') or '12'))
 PLAYABLE_TIMEOUT = max(1.0, float(os.getenv('PLAYABLE_TIMEOUT', '6.0') or '6.0'))
 PLAYABLE_CHECK_SEGMENT = os.getenv('PLAYABLE_CHECK_SEGMENT', '1').strip().lower() in ('1', 'true', 'yes', 'on')
+REJECT_ENDED_VOD = os.getenv('REJECT_ENDED_VOD', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 
 BLOCKED_REFERRER_WORDS = ('soccer', 'nhl', 'f1', 'nfl', 'floracing', 'redzone')
 BLOCKED_REFERRER_RE = re.compile(
@@ -221,35 +222,56 @@ def _fetch_snippet(url, headers, timeout=6.0, max_bytes=65536):
     req = urllib.request.Request(url, headers=headers, method='GET')
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         status = getattr(resp, 'status', resp.getcode())
+        content_type = (resp.headers.get('Content-Type') or '').lower()
         body = resp.read(max_bytes).decode('utf-8', errors='replace')
-        return status, body
+        return status, content_type, body
 
 
 def _check_url_with_retry(url, headers, timeout=6.0, max_bytes=65536, retries=1):
     for attempt in range(retries + 1):
         try:
-            status, body = _fetch_snippet(url, headers, timeout=timeout, max_bytes=max_bytes)
+            status, content_type, body = _fetch_snippet(url, headers, timeout=timeout, max_bytes=max_bytes)
             if status in (200, 206):
-                return True, status, body
+                return True, status, content_type, body
             if status in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(0.5 * (attempt + 1))
                 continue
-            return False, status, ''
+            return False, status, content_type, ''
         except urllib.error.HTTPError as exc:
             if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(0.5 * (attempt + 1))
                 continue
-            return False, exc.code, ''
+            return False, exc.code, '', ''
         except Exception:
             if attempt < retries:
                 time.sleep(0.5 * (attempt + 1))
                 continue
-            return False, None, ''
-    return False, None, ''
+            return False, None, '', ''
+    return False, None, '', ''
 
 
-def is_stream_playable(entry, timeout=PLAYABLE_TIMEOUT, check_segment=PLAYABLE_CHECK_SEGMENT):
-    """Return True if the HLS manifest (and optionally first segment) is reachable."""
+def _looks_like_html(content_type, body):
+    ct = (content_type or '').lower()
+    if 'text/html' in ct or 'application/xhtml+xml' in ct:
+        return True
+    head = (body or '').lstrip()[:256].lower()
+    return head.startswith('<!doctype html') or head.startswith('<html')
+
+
+def _manifest_uris(body):
+    return [
+        line.strip() for line in (body or '').splitlines()
+        if line.strip() and not line.strip().startswith('#')
+    ]
+
+
+def is_stream_playable(
+    entry,
+    timeout=PLAYABLE_TIMEOUT,
+    check_segment=PLAYABLE_CHECK_SEGMENT,
+    reject_ended_vod=REJECT_ENDED_VOD,
+):
+    """Return True if the HLS manifest (and optionally first segment) is reachable and live."""
     url = (entry or {}).get('url') or ''
     if not hls_url(url):
         return False
@@ -257,40 +279,47 @@ def is_stream_playable(entry, timeout=PLAYABLE_TIMEOUT, check_segment=PLAYABLE_C
         return False
 
     headers = _entry_headers(entry, range_header='bytes=0-65535')
-    ok, _, body = _check_url_with_retry(url, headers, timeout=timeout, max_bytes=65536)
-    if not ok or not body or '#EXTM3U' not in body:
+    ok, _, content_type, body = _check_url_with_retry(url, headers, timeout=timeout, max_bytes=65536)
+    if not ok or not body or _looks_like_html(content_type, body) or '#EXTM3U' not in body:
+        return False
+    if reject_ended_vod and '#EXT-X-ENDLIST' in body:
         return False
 
     if not check_segment:
         return True
 
-    lines = [line.strip() for line in body.splitlines() if line.strip() and not line.startswith('#')]
-    if not lines:
+    uris = _manifest_uris(body)
+    if not uris:
         return False
 
-    first_uri = urljoin(url, lines[0])
+    first_uri = urljoin(url, uris[0])
     seg_headers = dict(headers)
     seg_headers['Range'] = 'bytes=0-4095'
 
-    ok, _, target_body = _check_url_with_retry(first_uri, seg_headers, timeout=timeout, max_bytes=65536)
-    if not ok:
+    ok, _, target_ct, target_body = _check_url_with_retry(first_uri, seg_headers, timeout=timeout, max_bytes=65536)
+    if not ok or not target_body or _looks_like_html(target_ct, target_body):
         return False
 
     if '#EXTM3U' in target_body:
-        media_lines = [
-            line.strip() for line in target_body.splitlines()
-            if line.strip() and not line.startswith('#')
-        ]
-        if not media_lines:
+        if reject_ended_vod and '#EXT-X-ENDLIST' in target_body:
             return False
-        seg_url = urljoin(first_uri, media_lines[0])
-        ok, _, _ = _check_url_with_retry(seg_url, seg_headers, timeout=timeout, max_bytes=1024)
-        return ok
+        media_uris = _manifest_uris(target_body)
+        if not media_uris:
+            return False
+        seg_url = urljoin(first_uri, media_uris[0])
+        ok, _, seg_ct, seg_body = _check_url_with_retry(seg_url, seg_headers, timeout=timeout, max_bytes=1024)
+        return bool(ok and seg_body and not _looks_like_html(seg_ct, seg_body))
 
-    return bool(target_body)
+    return True
 
 
-def filter_playable_entries(entries, max_workers=PLAYABLE_WORKERS, timeout=PLAYABLE_TIMEOUT, check_segment=PLAYABLE_CHECK_SEGMENT):
+def filter_playable_entries(
+    entries,
+    max_workers=PLAYABLE_WORKERS,
+    timeout=PLAYABLE_TIMEOUT,
+    check_segment=PLAYABLE_CHECK_SEGMENT,
+    reject_ended_vod=REJECT_ENDED_VOD,
+):
     """Remove unplayable streams while preserving input order."""
     if not entries:
         return []
@@ -298,7 +327,7 @@ def filter_playable_entries(entries, max_workers=PLAYABLE_WORKERS, timeout=PLAYA
     results = [False] * len(entries)
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         future_to_idx = {
-            pool.submit(is_stream_playable, entry, timeout, check_segment): idx
+            pool.submit(is_stream_playable, entry, timeout, check_segment, reject_ended_vod): idx
             for idx, entry in enumerate(entries)
         }
         for future in as_completed(future_to_idx):
