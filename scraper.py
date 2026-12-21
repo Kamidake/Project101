@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import threading
 import time
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -36,6 +37,9 @@ DEFAULT_UA = (
 )
 TIMEOUT = 12
 FAIL_ON_EMPTY = os.getenv('FAIL_ON_EMPTY_PLAYABLE', '1').strip().lower() in ('1', 'true', 'yes', 'on')
+SCRAPE_ALL_BASES = os.getenv('SCRAPE_ALL_BASES', '1').strip().lower() in ('1', 'true', 'yes', 'on')
+PROBE_ALL_UAS = os.getenv('PROBE_ALL_UAS', '1').strip().lower() in ('1', 'true', 'yes', 'on')
+MAX_UA_PROBES = max(1, int(os.getenv('MAX_UA_PROBES', '14')))
 
 
 def clean_opt(value):
@@ -43,6 +47,60 @@ def clean_opt(value):
 
 
 UA = clean_opt(os.getenv('HTTP_USER_AGENT', DEFAULT_UA)) or DEFAULT_UA
+
+UA_CANDIDATES = (
+    UA,
+    DEFAULT_UA,
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.4402.55',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:145.0) Gecko/20100101 Firefox/145.0',
+    'Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/160.0.8195.43 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1',
+    'VLC/3.0.21 LibVLC/3.0.21',
+    'Lavf/61.1.100',
+    'ExoPlayerLib/2.19.1 (Linux; Android 14) ExoPlayerLib/2.19.1',
+    'curl/8.10.1',
+    'Mozilla/5.0 (compatible; LivePlaylist/1.0)',
+)
+
+_HOST_UA_CACHE = {}
+_HOST_UA_LOCK = threading.Lock()
+
+
+def _ua_pool_for_host(host):
+    extra = [
+        clean_opt(x)
+        for x in os.getenv('EXTRA_USER_AGENTS', '').split('||')
+        if clean_opt(x)
+    ]
+    ordered = []
+    seen = set()
+
+    with _HOST_UA_LOCK:
+        cached = _HOST_UA_CACHE.get(host)
+    if cached:
+        ordered.append(cached)
+        seen.add(cached)
+
+    for candidate in (UA, *extra, *UA_CANDIDATES):
+        cleaned = clean_opt(candidate)
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            ordered.append(cleaned)
+
+    if not PROBE_ALL_UAS:
+        return ordered[:1]
+    return ordered[:MAX_UA_PROBES]
+
+
+def _remember_host_ua(host, ua):
+    if host and ua:
+        with _HOST_UA_LOCK:
+            _HOST_UA_CACHE[host] = ua
 
 
 def _origin_from_referer(referer):
@@ -164,8 +222,8 @@ def live_media(url, referer, depth=0):
         return bool(response.read(1024))
 
 
-def inspect_hls_detail(url, referer, timeout=6, depth=0):
-    """Bounded unauthenticated HLS probe returning (status, reason)."""
+def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0):
+    """Bounded unauthenticated HLS probe using a specific User-Agent."""
     if depth > 2:
         return 'unverified', 'max_depth'
     parsed = urlsplit(url)
@@ -173,7 +231,7 @@ def inspect_hls_detail(url, referer, timeout=6, depth=0):
         return 'unverified', 'invalid_url'
     ref = clean_opt(referer) or BASE
     headers = {
-        'User-Agent': UA,
+        'User-Agent': user_agent,
         'Referer': ref,
         'Accept': 'application/vnd.apple.mpegurl, application/x-mpegURL, */*',
     }
@@ -200,7 +258,7 @@ def inspect_hls_detail(url, referer, timeout=6, depth=0):
         last_reason = 'variant_unverified'
         for variant in variants[:2]:
             try:
-                status, reason = inspect_hls_detail(urljoin(url, variant), ref, timeout, depth + 1)
+                status, reason = inspect_hls_with_ua(urljoin(url, variant), ref, user_agent, timeout, depth + 1)
                 if status == 'verified':
                     return status, reason
                 if status == 'reachable':
@@ -236,6 +294,41 @@ def inspect_hls_detail(url, referer, timeout=6, depth=0):
         return 'reachable', f'segment_error:{type(exc).__name__}'
 
 
+def inspect_hls_detail(url, referer, timeout=6, depth=0):
+    """Bounded unauthenticated HLS probe returning (status, reason)."""
+    return inspect_hls_with_ua(url, referer, UA, timeout=timeout, depth=depth)
+
+
+def inspect_hls_scan_uas(url, referer, timeout=6):
+    """Sweep candidate User-Agents for a URL until one verifies/reaches media."""
+    host = (urlsplit(url).hostname or '').lower()
+    candidates = _ua_pool_for_host(host)
+    attempts = []
+    best = ('unverified', 'no_ua_attempts', UA, attempts)
+    rank = {'unverified': 0, 'unplayable': 0, 'reachable': 1, 'verified': 2}
+
+    for candidate_ua in candidates:
+        status, reason = inspect_hls_with_ua(url, referer, candidate_ua, timeout=timeout)
+        attempts.append({'user_agent': candidate_ua, 'status': status, 'reason': reason})
+        if rank.get(status, 0) > rank.get(best[0], 0):
+            best = (status, reason, candidate_ua, attempts)
+        if status == 'verified':
+            _remember_host_ua(host, candidate_ua)
+            return status, reason, candidate_ua, attempts
+        # If the first UA didn't hit a block/challenge, don't burn extra probes on dead/404 URLs.
+        if candidate_ua == candidates[0] and status == 'unverified' and reason not in (
+            'http_403',
+            'http_401',
+            'http_429',
+            'html_challenge',
+        ):
+            break
+
+    if best[0] == 'reachable':
+        _remember_host_ua(host, best[2])
+    return best
+
+
 def inspect_hls(url, referer, timeout=6, depth=0):
     """Bounded unauthenticated HLS probe. Never equate HTTP 200 with playback."""
     status, _ = inspect_hls_detail(url, referer, timeout=timeout, depth=depth)
@@ -243,7 +336,7 @@ def inspect_hls(url, referer, timeout=6, depth=0):
 
 
 def verify_candidates(entries):
-    """Probe each (url, referrer) pair and report status/reason per URL."""
+    """Probe each (url, referrer) pair across candidate UAs and report best match."""
     pairs = {}
     for entry in entries:
         ref = _entry_referrer(entry)
@@ -254,10 +347,16 @@ def verify_candidates(entries):
     def probe(item):
         url, referer = item
         try:
-            state, reason = inspect_hls_detail(url, referer)
+            state, reason, matched_ua, attempts = inspect_hls_scan_uas(url, referer)
         except Exception as exc:
-            state, reason = 'unverified', f'probe_error:{type(exc).__name__}'
-        return url, {'status': state, 'reason': reason, 'checked_at': checked_at}
+            state, reason, matched_ua, attempts = 'unverified', f'probe_error:{type(exc).__name__}', UA, []
+        return url, {
+            'status': state,
+            'reason': reason,
+            'user_agent': matched_ua,
+            'ua_attempts': attempts,
+            'checked_at': checked_at,
+        }
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         results = {}
@@ -380,10 +479,57 @@ def select_roxie(pool):
     return pages, candidates, unsupported, errors, attempts
 
 
+def scrape_all_roxie_bases(pool):
+    """Crawl primary and backup RoxieStreams mirrors and merge candidates by URL."""
+    primary_base = BASE
+    merged_pages = {}
+    merged_candidates = {}
+    merged_unsupported = []
+    merged_errors = []
+    attempts = []
+    bases = list(dict.fromkeys((primary_base, *BACKUPS)))
+
+    for base in bases:
+        try:
+            pages, labels, errors = discover_roxie(base, pool)
+            candidates, unsupported, source_errors = collect_roxie(pages, labels)
+            errors.extend(source_errors)
+            if not candidates:
+                errors.append({'error': 'No HLS sources discovered'})
+        except Exception as exc:
+            pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
+
+        attempts.append({
+            'base': base,
+            'pages': len(pages),
+            'candidates': len(candidates),
+            'errors': errors.copy(),
+        })
+        merged_pages.update(pages)
+        for url, aliases in candidates.items():
+            merged_candidates.setdefault(url, []).extend(aliases)
+        for page in unsupported:
+            if page not in merged_unsupported:
+                merged_unsupported.append(page)
+        for err in errors:
+            tagged = dict(err)
+            tagged.setdefault('base', base)
+            merged_errors.append(tagged)
+
+        if not SCRAPE_ALL_BASES and merged_candidates and not errors:
+            break
+
+    return merged_pages, merged_candidates, merged_unsupported, merged_errors, attempts
+
+
 def main():
     print('Discovering stream pages...', flush=True)
+    primary_base = BASE
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        pages, candidates, unsupported, errors, attempts = select_roxie(pool)
+        if SCRAPE_ALL_BASES:
+            pages, candidates, unsupported, errors, attempts = scrape_all_roxie_bases(pool)
+        else:
+            pages, candidates, unsupported, errors, attempts = select_roxie(pool)
         print('Loading PPV public catalogue and direct HLS sources...', flush=True)
         catalog, ppv_entries, ppv_status = ppv_catalog(fetch)
         for entry in ppv_entries:
@@ -414,6 +560,7 @@ def main():
             is_playable = status in ('verified', 'reachable')
         if is_playable:
             entry['stream_status'] = status if status in ('verified', 'reachable') else 'verified'
+            entry['user_agent'] = info.get('user_agent') or entry.get('user_agent') or UA
             playable_entries.append(entry)
         else:
             removed_streams.append({
@@ -422,6 +569,8 @@ def main():
                 'name': entry.get('display_name', entry.get('name', '')),
                 'status': status,
                 'reason': info.get('reason', 'unknown'),
+                'user_agent': info.get('user_agent', UA),
+                'ua_attempts_count': len(info.get('ua_attempts', [])),
                 'checked_at': info.get('checked_at'),
             })
 
@@ -444,14 +593,14 @@ def main():
         'verified_urls': counts['verified'],
         'reachable_urls': counts['reachable'],
         'not_checked_urls': 0,
-        'validation_mode': 'lightweight_hls',
+        'validation_mode': 'lightweight_hls_ua_scan',
         'unavailable_urls': removed_count,
         'unsupported_pages': unsupported,
         'errors': errors,
         'ppv': ppv_status,
         'event_groups': len({e['event_id'] for e in entries if 'event_id' in e}),
         'event_posters': sum('assets/logos/' not in e.get('poster', '') for e in entries),
-        'roxie_source': BASE,
+        'roxie_source': primary_base,
         'roxie_attempts': attempts,
         'streams': [
             {
@@ -459,6 +608,7 @@ def main():
                 'tvg_id': e.get('tvg_id', ''),
                 'name': e.get('display_name', e.get('name', '')),
                 'status': e['stream_status'],
+                'user_agent': e.get('user_agent', UA),
                 'checked_at': probes.get(e['url'], {}).get('checked_at'),
             }
             for e in entries
