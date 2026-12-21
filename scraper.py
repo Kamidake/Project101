@@ -710,11 +710,10 @@ def collect_roxie(pages, labels, base_url=None):
             start_iso = start_utc.isoformat() if start_utc else None
             end_iso = end_utc.isoformat() if end_utc else None
 
-            if not start_iso:
-                norm_page = page.rstrip('/') or page
-                table_sched = table_schedules.get(norm_page) or table_schedules.get(page)
-                if table_sched:
-                    start_iso, end_iso, schedule_source = table_sched
+            norm_page = page.rstrip('/') or page
+            table_sched = table_schedules.get(norm_page) or table_schedules.get(page)
+            if table_sched and schedule_source != 'jsonld':
+                start_iso, end_iso, schedule_source = table_sched
 
             for url in sources:
                 candidates.setdefault(url, []).append({
