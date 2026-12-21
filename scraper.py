@@ -22,13 +22,22 @@ from metadata import (
 )
 
 BASE = os.getenv('SOURCE_URL', 'https://roxiestreams.info/').rstrip('/') + '/'
-BACKUPS = tuple(x.rstrip('/')+'/' for x in os.getenv('ROXIE_BACKUP_URLS','https://roxiestreams.biz/,https://roxiestreams.su/').split(',') if x.strip())
-ROXIE_HOSTS = {'roxiestreams.info','roxiestreams.biz','roxiestreams.su'}
+BACKUPS = tuple(
+    x.rstrip('/') + '/'
+    for x in os.getenv('ROXIE_BACKUP_URLS', 'https://roxiestreams.biz/,https://roxiestreams.su/').split(',')
+    if x.strip()
+)
+ROXIE_HOSTS = {'roxiestreams.info', 'roxiestreams.biz', 'roxiestreams.su'}
 UA = os.getenv('HTTP_USER_AGENT', 'Mozilla/5.0 (compatible; LivePlaylist/1.0)')
 TIMEOUT = 12
 
 
+def clean_opt(value):
+    return re.sub(r'[\r\n\x00]+', '', str(value or '')).strip()
+
+
 def fetch(url, referer=BASE):
+    referer = clean_opt(referer) or BASE
     for attempt in range(2):
         try:
             with urlopen(Request(url, headers={'User-Agent': UA, 'Referer': referer}), timeout=TIMEOUT) as response:
@@ -80,7 +89,7 @@ def internal_links(text, page, base=None):
         # Mirrors sometimes retain absolute links to the original domain.
         if parts.hostname in ROXIE_HOSTS:
             target = urlsplit(base)
-            url = urlunsplit((target.scheme,target.netloc,parts.path,parts.query,''))
+            url = urlunsplit((target.scheme, target.netloc, parts.path, parts.query, ''))
             parts = urlsplit(url)
         if parts.netloc != urlsplit(base).netloc:
             continue
@@ -91,123 +100,125 @@ def internal_links(text, page, base=None):
 
 @lru_cache(maxsize=64)
 def load_domains(url, referer):
-    return fetch(url, BASE)
+    return fetch(url, referer)
 
 
 def extract_sources(text, page, domain_loader=load_domains):
     text = html.unescape(text).replace(r'\/', '/')
     sources = set(re.findall(r'https?://[^\s\'"<>`]+\.m3u8(?:\?[^\s\'"<>`]*)?', text))
-    calls = re.findall(r"getRandomStream\(\s*['\"]([^'\"]+\.m3u8[^'\"]*)['\"]\s*(?:,\s*['\"]([^'\"]+)['\"])?\s*\)", text)
+    calls = re.findall(
+        r"getRandomStream\(\s*['\"]([^'\"]+\.m3u8[^'\"]*)['\"]\s*(?:,\s*['\"]([^'\"]+)['\"])?\s*\)",
+        text,
+    )
     if not calls:
         return sorted(sources)
     default = re.search(r"function\s+getRandomStream\([^)]*subdomain\s*=\s*['\"]([^'\"]+)", text)
     domains = []
     for name in set(re.findall(r"fetch\(\s*['\"]([^'\"]+\.txt)['\"]", text)):
-        domains += [d.strip() for d in domain_loader(urljoin(page, name), BASE).splitlines() if re.fullmatch(r'[A-Za-z0-9.-]+', d.strip())]
+        domains += [
+            d.strip()
+            for d in domain_loader(urljoin(page, name), page).splitlines()
+            if re.fullmatch(r'[A-Za-z0-9.-]+', d.strip())
+        ]
     if not domains:
         raise ValueError('No current stream domains could be loaded')
     for path, subdomain in calls:
         for domain in sorted(set(domains)):
-            sources.add(f'https://{subdomain or (default.group(1) if default else "admin2")}.{domain}/{path.lstrip("/")}')
+            sources.add(
+                f'https://{subdomain or (default.group(1) if default else "admin2")}.{domain}/{path.lstrip("/")}'
+            )
     return sorted(sources)
 
 
-def live_media(url, referer, depth=0):
-    """Require a live media manifest and a reachable segment, not just HTTP 200."""
-    if depth > 3:
-        return False
-    text = fetch(url, referer)
-    if not text.lstrip('\ufeff').startswith('#EXTM3U') or '#EXT-X-ENDLIST' in text:
-        return False
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
-        variants = [line for line in lines if not line.startswith('#')]
-        return any(live_media(urljoin(url, variant), referer, depth + 1) for variant in variants[:3])
-    segments = [line for line in lines if not line.startswith('#')]
-    if not segments or '#EXTINF:' not in text:
-        return False
-    segment = urljoin(url, segments[-1])
-    with urlopen(Request(segment, headers={'User-Agent': UA, 'Referer': referer, 'Range': 'bytes=0-1023'}), timeout=TIMEOUT) as response:
-        return bool(response.read(1024))
-
-
-def inspect_hls(url, referer, timeout=6, depth=0):
-    """Bounded unauthenticated HLS probe. Never equate HTTP 200 with playback."""
+def is_playable_hls(url, referer, timeout=6, depth=0):
+    """Return True only when a live HLS manifest and media segment are reachable."""
     if depth > 2:
-        return 'unverified'
+        return False
     parsed = urlsplit(url)
     if parsed.scheme not in ('https', 'http') or not parsed.hostname or parsed.username:
-        return 'unverified'
-    headers = {'User-Agent': UA, 'Referer': referer,
-               'Accept': 'application/vnd.apple.mpegurl, application/x-mpegURL, */*'}
-    with urlopen(Request(url, headers=headers), timeout=timeout) as response:
-        manifest = response.read(200_000).decode('utf-8', errors='replace').lstrip('\ufeff').strip()
+        return False
+    headers = {
+        'User-Agent': UA,
+        'Referer': clean_opt(referer) or BASE,
+        'Accept': 'application/vnd.apple.mpegurl, application/x-mpegURL, */*',
+    }
+    try:
+        with urlopen(Request(url, headers=headers), timeout=timeout) as response:
+            manifest = response.read(200_000).decode('utf-8', errors='replace').lstrip('\ufeff').strip()
+    except Exception:
+        return False
+
     if not manifest.startswith('#EXTM3U'):
-        return 'unverified'
+        return False
     lines = [line.strip() for line in manifest.splitlines() if line.strip()]
     if not any(line.startswith('#EXT-X-') for line in lines):
-        return 'unverified'
+        return False
+
     if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
         variants = [line for line in lines if not line.startswith('#')]
-        result = 'reachable'
-        for variant in variants[:2]:
-            try:
-                status = inspect_hls(urljoin(url, variant), referer, timeout, depth+1)
-                if status == 'verified':
-                    return status
-                if status == 'reachable':
-                    result = status
-            except Exception:
-                pass
-        return result
+        return any(is_playable_hls(urljoin(url, variant), referer, timeout, depth + 1) for variant in variants[:3])
+
     if '#EXT-X-TARGETDURATION:' not in manifest or '#EXTINF:' not in manifest:
-        return 'unverified'
-    # Recorded/finished HLS should not be marked Live.
+        return False
+    # Reject finished/VOD playlists when exporting live feeds.
     if '#EXT-X-ENDLIST' in manifest:
-        return 'reachable'
+        return False
+
     segments = [line for line in lines if not line.startswith('#')]
     if not segments:
-        return 'reachable'
+        return False
     segment_url = urljoin(url, segments[-1])
     segment = urlsplit(segment_url)
     if segment.scheme not in ('https', 'http') or not segment.hostname or segment.username:
-        return 'reachable'
+        return False
+
     try:
         with urlopen(Request(segment_url, headers={**headers, 'Range': 'bytes=0-2047'}), timeout=timeout) as response:
             chunk = response.read(2048)
-        # HLS media segments commonly use MPEG-TS sync byte or fragmented MP4 boxes.
-        ts = len(chunk) >= 376 and chunk[0] == 0x47 and chunk[188] == 0x47
-        mp4 = len(chunk) >= 8 and chunk[4:8] in (b'ftyp', b'styp', b'moof')
-        if ts or mp4:
-            return 'verified'
     except Exception:
-        pass
-    return 'reachable'
+        return False
+
+    if not chunk:
+        return False
+    if '#EXT-X-KEY:' in manifest:
+        return True
+    ts = len(chunk) >= 376 and chunk[0] == 0x47 and chunk[188] == 0x47
+    mp4 = len(chunk) >= 8 and chunk[4:8] in (b'ftyp', b'styp', b'moof')
+    return ts or mp4
 
 
 def verify_candidates(entries):
-    """Keep candidates even when the server changes or a probe temporarily fails."""
-    references = {}
+    """Probe each (url, referrer) pair and report playability per URL."""
+    pairs = {}
     for entry in entries:
-        references.setdefault(entry['url'], entry['page'])
+        ref = _entry_referrer(entry)
+        pairs.setdefault((entry['url'], ref), (entry['url'], ref))
+
     checked_at = dt.datetime.now(dt.timezone.utc).isoformat()
+
     def probe(item):
         url, referer = item
-        try:
-            state = inspect_hls(url, referer)
-        except Exception:
-            state = 'unverified'
-        return url, {'status': state, 'checked_at': checked_at}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        return dict(pool.map(probe, references.items()))
+        playable = is_playable_hls(url, referer)
+        return url, {
+            'playable': playable,
+            'status': 'verified' if playable else 'unplayable',
+            'checked_at': checked_at,
+        }
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        results = {}
+        for url, info in pool.map(probe, pairs.values()):
+            if not results.get(url, {}).get('playable'):
+                results[url] = info
+        return results
 
 
 def safe(value):
-    return ' '.join(value.replace('"', "'").split())
+    return ' '.join(clean_opt(value).replace('"', "'").split())
 
 
 def _entry_referrer(entry):
-    return entry.get('page') or extract_referrer(entry)
+    return clean_opt(entry.get('page') or extract_referrer(entry))
 
 
 def render(entries):
@@ -217,18 +228,24 @@ def render(entries):
         referrer = _entry_referrer(entry)
         if is_blocked_referrer(referrer, extract_referrer(entry)):
             continue
-        label = safe(entry.get("display_name", entry["name"]))
-        stream_status = entry.get("stream_status", "unverified")
-        if stream_status not in ("verified", "reachable", "unverified"): stream_status = "unverified"
-        user_agent = safe(entry.get("user_agent") or entry.get("http-user-agent") or UA)
-        lines += [f'#EXTINF:-1 tvg-id="{safe(entry.get("tvg_id", ""))}" tvg-name="{label}" tvg-logo="{safe(entry.get("poster", ""))}" group-title="{safe(entry["group"])}" x-stream-status="{stream_status}",{label}',
-                  f'#EXTVLCOPT:http-referrer={referrer}',
-                  f'#EXTVLCOPT:http-user-agent={user_agent}', entry['url']]
+        label = safe(entry.get('display_name', entry['name']))
+        stream_status = entry.get('stream_status', 'verified')
+        if stream_status not in ('verified', 'reachable', 'unverified'):
+            stream_status = 'verified'
+        user_agent = safe(entry.get('user_agent') or entry.get('http-user-agent') or UA)
+        lines += [
+            f'#EXTINF:-1 tvg-id="{safe(entry.get("tvg_id", ""))}" tvg-name="{label}" '
+            f'tvg-logo="{safe(entry.get("poster", ""))}" group-title="{safe(entry["group"])}" '
+            f'x-stream-status="{stream_status}",{label}',
+            f'#EXTVLCOPT:http-referrer={referrer}',
+            f'#EXTVLCOPT:http-user-agent={user_agent}',
+            entry['url'],
+        ]
     return '\n'.join(lines) + '\n'
 
 
 def discover_roxie(base, pool):
-    pages, errors, labels = {}, [], {base:'RoxieStreams'}
+    pages, errors, labels = {}, [], {base: 'RoxieStreams'}
     pending = {base}
     for _ in range(5):
         batch = sorted(pending - pages.keys())
@@ -238,22 +255,22 @@ def discover_roxie(base, pool):
         if len(pages) + len(batch) > 200:
             raise RuntimeError('Crawl exceeded 200 pages; review website structure')
         pending = set()
-        futures = {pool.submit(fetch, url, base):url for url in batch}
+        futures = {pool.submit(fetch, url, base): url for url in batch}
         for future in concurrent.futures.as_completed(futures):
             page = futures[future]
             try:
                 text = future.result()
                 pages[page] = text
-                for url, label in internal_links(text,page,base):
+                for url, label in internal_links(text, page, base):
                     if label:
-                        labels.setdefault(url,label)
+                        labels.setdefault(url, label)
                     if url not in pages:
                         pending.add(url)
             except Exception as exc:
                 pages[page] = ''
-                errors.append({'page':page,'error':str(exc)})
+                errors.append({'page': page, 'error': str(exc)})
     if pending - pages.keys():
-        errors.append({'error':'Crawl depth limit reached'})
+        errors.append({'error': 'Crawl depth limit reached'})
     return pages, labels, errors
 
 
@@ -265,9 +282,13 @@ def collect_roxie(pages, labels):
         try:
             sources = extract_sources(text, page)
             for url in sources:
-                candidates.setdefault(url, []).append({'name': clean_title(labels.get(page) or urlsplit(page).path.strip('/')),
-                                            'group': roxie_group(page), 'provider':'RoxieStreams',
-                                            'page': page, 'url': url})
+                candidates.setdefault(url, []).append({
+                    'name': clean_title(labels.get(page) or urlsplit(page).path.strip('/')),
+                    'group': roxie_group(page),
+                    'provider': 'RoxieStreams',
+                    'page': page,
+                    'url': url,
+                })
             if not sources and re.search(r'<(?:iframe|video)\b', text):
                 unsupported.append(page)
         except Exception as exc:
@@ -282,27 +303,33 @@ def select_roxie(pool):
     for base in dict.fromkeys((BASE, *BACKUPS)):
         BASE = base
         try:
-            pages, labels, errors = discover_roxie(base,pool)
-            candidates, unsupported, source_errors = collect_roxie(pages,labels)
+            pages, labels, errors = discover_roxie(base, pool)
+            candidates, unsupported, source_errors = collect_roxie(pages, labels)
             errors.extend(source_errors)
             if not candidates:
-                errors.append({'error':'No HLS sources discovered'})
+                errors.append({'error': 'No HLS sources discovered'})
         except Exception as exc:
-            pages, candidates, unsupported, errors = {}, {}, [], [{'error':str(exc)}]
-        attempts.append({'base':base,'pages':len(pages),'errors':errors.copy()})
+            pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
+        attempts.append({'base': base, 'pages': len(pages), 'errors': errors.copy()})
         if not errors:
             return pages, candidates, unsupported, errors, attempts
-        # Page-level errors must not discard usable results from this mirror.
         if candidates:
             if best is None or len(candidates) > len(best[2]):
                 best = (base, pages, candidates, unsupported, errors)
             if all(error.get('page') for error in errors):
                 print(f'Skipping {len(errors)} failed pages on {base}; continuing', flush=True)
                 return pages, candidates, unsupported, errors, attempts
-        print(f'Incomplete discovery on {base}; trying backup',flush=True)
+        print(f'Incomplete discovery on {base}; trying backup', flush=True)
     if best is not None:
         BASE, pages, candidates, unsupported, errors = best
     return pages, candidates, unsupported, errors, attempts
+
+
+def write_json_atomic(path, payload):
+    target = Path(path)
+    temp = target.with_suffix(target.suffix + '.tmp')
+    temp.write_text(json.dumps(payload, indent=2) + '\n', encoding='utf-8')
+    temp.replace(target)
 
 
 def main():
@@ -313,39 +340,78 @@ def main():
         catalog, ppv_entries, ppv_status = ppv_catalog(fetch)
         for entry in ppv_entries:
             candidates.setdefault(entry['url'], []).append(entry)
-        # The discovery list is authoritative for inclusion; probe failures never delete it.
         entries = [dict(alias) for aliases in candidates.values() for alias in aliases]
         print(f'Checking {len(candidates)} HLS candidates from {len(pages)} pages...', flush=True)
+
     entries = decorate(entries, catalog)
     entries = [
         entry for entry in entries
         if not is_blocked_referrer(_entry_referrer(entry), extract_referrer(entry))
     ]
+
     probes = verify_candidates(entries)
+    total_candidates = len(entries)
+    playable_entries = []
+    removed_streams = []
+
     for entry in entries:
-        entry['stream_status'] = probes.get(entry['url'], {}).get('status', 'unverified')
-    counts = {state: sum(e['stream_status'] == state for e in entries)
-              for state in ('verified', 'reachable', 'unverified')}
-    report = {'updated_utc': dt.datetime.now(dt.timezone.utc).isoformat(), 'pages': len(pages),
-              'candidate_urls': len(candidates), 'live_urls': counts['verified'],
-              'published_urls': len(entries), 'unverified_urls': counts['unverified'],
-              'verified_urls': counts['verified'], 'reachable_urls': counts['reachable'],
-              'not_checked_urls': 0, 'validation_mode': 'lightweight_hls',
-              'unavailable_urls': 0, 'unsupported_pages': unsupported, 'errors': errors, 'ppv': ppv_status,
-              'event_groups': len({e['event_id'] for e in entries}),
-              'event_posters': sum('assets/logos/' not in e['poster'] for e in entries),
-              'roxie_source': BASE, 'roxie_attempts': attempts,
-              'streams': [{'url': e['url'], 'tvg_id': e.get('tvg_id', ''),
-                           'name': e['display_name'],
-                           'status': e['stream_status'],
-                           'checked_at': probes.get(e['url'], {}).get('checked_at')}
-                          for e in entries]}
-    Path('ppv-catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')
-    Path('status.json').write_text(json.dumps(report, indent=2) + '\n')
+        info = probes.get(entry['url'], {'playable': False, 'status': 'unplayable', 'checked_at': None})
+        if info['playable']:
+            entry['stream_status'] = 'verified'
+            playable_entries.append(entry)
+        else:
+            removed_streams.append({
+                'url': entry['url'],
+                'tvg_id': entry.get('tvg_id', ''),
+                'name': entry.get('display_name', entry.get('name', '')),
+                'status': info['status'],
+                'checked_at': info['checked_at'],
+            })
+
+    entries = playable_entries
+    removed_count = total_candidates - len(entries)
+
+    report = {
+        'updated_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
+        'pages': len(pages),
+        'candidate_urls': len(candidates),
+        'checked_entries': total_candidates,
+        'removed_urls': removed_count,
+        'live_urls': len(entries),
+        'published_urls': len(entries),
+        'unverified_urls': 0,
+        'verified_urls': len(entries),
+        'reachable_urls': 0,
+        'not_checked_urls': 0,
+        'validation_mode': 'strict_playable_hls',
+        'unavailable_urls': removed_count,
+        'unsupported_pages': unsupported,
+        'errors': errors,
+        'ppv': ppv_status,
+        'event_groups': len({e['event_id'] for e in entries if 'event_id' in e}),
+        'event_posters': sum('assets/logos/' not in e.get('poster', '') for e in entries),
+        'roxie_source': BASE,
+        'roxie_attempts': attempts,
+        'streams': [
+            {
+                'url': e['url'],
+                'tvg_id': e.get('tvg_id', ''),
+                'name': e.get('display_name', e.get('name', '')),
+                'status': e['stream_status'],
+                'checked_at': probes.get(e['url'], {}).get('checked_at'),
+            }
+            for e in entries
+        ],
+        'removed_streams': removed_streams,
+    }
+    write_json_atomic('ppv-catalog.json', catalog)
+    write_json_atomic('status.json', report)
     print(json.dumps(report, indent=2))
-    # Retain the last successful playlist and EPG when no entries were discovered.
+
+    # Retain the last successful playlist and EPG when no playable entries remain.
     if not entries:
-        raise RuntimeError('No entries discovered; playlist was not updated. See status.json.')
+        raise RuntimeError('No playable streams found; playlist was not updated. See status.json.')
+
     write_xmltv('epg.xml', entries, catalog=catalog)
     if errors:
         print(f'Publishing partial discovery; {len(errors)} errors recorded in status.json.', flush=True)
