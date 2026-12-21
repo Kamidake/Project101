@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import time
+from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from epg import EPG_URL, write_xmltv
@@ -34,6 +35,13 @@ TIMEOUT = 12
 
 def clean_opt(value):
     return re.sub(r'[\r\n\x00]+', ' ', str(value or '')).strip()
+
+
+def _origin_from_referer(referer):
+    parts = urlsplit(referer or '')
+    if parts.scheme in ('http', 'https') and parts.netloc:
+        return f'{parts.scheme}://{parts.netloc}'
+    return ''
 
 
 def fetch(url, referer=BASE):
@@ -148,68 +156,86 @@ def live_media(url, referer, depth=0):
         return bool(response.read(1024))
 
 
-def inspect_hls(url, referer, timeout=6, depth=0):
-    """Bounded unauthenticated HLS probe. Never equate HTTP 200 with playback."""
+def inspect_hls_detail(url, referer, timeout=6, depth=0):
+    """Bounded unauthenticated HLS probe returning (status, reason)."""
     if depth > 2:
-        return 'unverified'
+        return 'unverified', 'max_depth'
     parsed = urlsplit(url)
     if parsed.scheme not in ('https', 'http') or not parsed.hostname or parsed.username:
-        return 'unverified'
+        return 'unverified', 'invalid_url'
+    ref = clean_opt(referer) or BASE
     headers = {
         'User-Agent': UA,
-        'Referer': clean_opt(referer) or BASE,
+        'Referer': ref,
         'Accept': 'application/vnd.apple.mpegurl, application/x-mpegURL, */*',
     }
+    origin = _origin_from_referer(ref)
+    if origin:
+        headers['Origin'] = origin
     try:
         with urlopen(Request(url, headers=headers), timeout=timeout) as response:
             manifest = response.read(200_000).decode('utf-8', errors='replace').lstrip('\ufeff').strip()
-    except Exception:
-        return 'unverified'
+    except HTTPError as exc:
+        return 'unverified', f'http_{exc.code}'
+    except Exception as exc:
+        return 'unverified', f'manifest_error:{type(exc).__name__}'
     if not manifest.startswith('#EXTM3U'):
-        return 'unverified'
+        head = manifest[:40].lower()
+        reason = 'html_challenge' if '<html' in head or '<!doctype' in head else 'not_m3u8'
+        return 'unverified', reason
     lines = [line.strip() for line in manifest.splitlines() if line.strip()]
     if not any(line.startswith('#EXT-X-') for line in lines):
-        return 'unverified'
+        return 'unverified', 'missing_hls_tags'
     if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
         variants = [line for line in lines if not line.startswith('#')]
         result = 'reachable'
+        last_reason = 'variant_unverified'
         for variant in variants[:2]:
             try:
-                status = inspect_hls(urljoin(url, variant), referer, timeout, depth + 1)
+                status, reason = inspect_hls_detail(urljoin(url, variant), ref, timeout, depth + 1)
                 if status == 'verified':
-                    return status
+                    return status, reason
                 if status == 'reachable':
                     result = status
-            except Exception:
-                pass
-        return result
+                last_reason = reason
+            except Exception as exc:
+                last_reason = f'variant_error:{type(exc).__name__}'
+        return result, last_reason
     if '#EXT-X-TARGETDURATION:' not in manifest or '#EXTINF:' not in manifest:
-        return 'unverified'
+        return 'unverified', 'missing_media_tags'
     if '#EXT-X-ENDLIST' in manifest:
-        return 'reachable'
+        return 'reachable', 'vod_endlist'
     segments = [line for line in lines if not line.startswith('#')]
     if not segments:
-        return 'reachable'
+        return 'reachable', 'no_segments'
     segment_url = urljoin(url, segments[-1])
     segment = urlsplit(segment_url)
     if segment.scheme not in ('https', 'http') or not segment.hostname or segment.username:
-        return 'reachable'
+        return 'reachable', 'invalid_segment_url'
     try:
         with urlopen(Request(segment_url, headers={**headers, 'Range': 'bytes=0-2047'}), timeout=timeout) as response:
             chunk = response.read(2048)
         if chunk and '#EXT-X-KEY:' in manifest:
-            return 'verified'
+            return 'verified', 'encrypted_segment'
         ts = len(chunk) >= 376 and chunk[0] == 0x47 and chunk[188] == 0x47
         mp4 = len(chunk) >= 8 and chunk[4:8] in (b'ftyp', b'styp', b'moof')
         if ts or mp4:
-            return 'verified'
-    except Exception:
-        pass
-    return 'reachable'
+            return 'verified', 'media_segment_ok'
+        return 'reachable', 'segment_non_media_bytes'
+    except HTTPError as exc:
+        return 'reachable', f'segment_http_{exc.code}'
+    except Exception as exc:
+        return 'reachable', f'segment_error:{type(exc).__name__}'
+
+
+def inspect_hls(url, referer, timeout=6, depth=0):
+    """Bounded unauthenticated HLS probe. Never equate HTTP 200 with playback."""
+    status, _ = inspect_hls_detail(url, referer, timeout=timeout, depth=depth)
+    return status
 
 
 def verify_candidates(entries):
-    """Probe each (url, referrer) pair and report status per URL."""
+    """Probe each (url, referrer) pair and report status/reason per URL."""
     pairs = {}
     for entry in entries:
         ref = _entry_referrer(entry)
@@ -220,10 +246,10 @@ def verify_candidates(entries):
     def probe(item):
         url, referer = item
         try:
-            state = inspect_hls(url, referer)
-        except Exception:
-            state = 'unverified'
-        return url, {'status': state, 'checked_at': checked_at}
+            state, reason = inspect_hls_detail(url, referer)
+        except Exception as exc:
+            state, reason = 'unverified', f'probe_error:{type(exc).__name__}'
+        return url, {'status': state, 'reason': reason, 'checked_at': checked_at}
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         results = {}
@@ -387,6 +413,7 @@ def main():
                 'tvg_id': entry.get('tvg_id', ''),
                 'name': entry.get('display_name', entry.get('name', '')),
                 'status': status,
+                'reason': info.get('reason', 'unknown'),
                 'checked_at': info.get('checked_at'),
             })
 
