@@ -669,7 +669,7 @@ def discover_base_only(base, pool=None):
 
 def select_roxie(pool=None):
     """Select a RoxieStreams mirror with failover across BASE and BACKUPS."""
-    global _LAST_ACTIVE_BASE
+    global BASE, _LAST_ACTIVE_BASE
     primary_base = BASE
     attempts = []
     best = None
@@ -685,6 +685,7 @@ def select_roxie(pool=None):
             pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
         attempts.append({'base': base, 'pages': len(pages), 'errors': errors.copy()})
         if not errors:
+            BASE = base
             _LAST_ACTIVE_BASE = base
             return pages, candidates, unsupported, errors, attempts
         if candidates:
@@ -692,11 +693,13 @@ def select_roxie(pool=None):
                 best = (base, pages, candidates, unsupported, errors)
             if all(error.get('page') for error in errors):
                 print(f'Skipping {len(errors)} failed pages on {base}; continuing', flush=True)
+                BASE = base
                 _LAST_ACTIVE_BASE = base
                 return pages, candidates, unsupported, errors, attempts
         print(f'Incomplete discovery on {base}; trying backup', flush=True)
     if best is not None:
         base, pages, candidates, unsupported, errors = best
+        BASE = base
         _LAST_ACTIVE_BASE = base
     else:
         _LAST_ACTIVE_BASE = primary_base
