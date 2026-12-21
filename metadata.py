@@ -40,7 +40,7 @@ PLAYABLE_TIMEOUT = max(1.0, float(os.getenv('PLAYABLE_TIMEOUT', '6.0') or '6.0')
 PLAYABLE_CHECK_SEGMENT = os.getenv('PLAYABLE_CHECK_SEGMENT', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 REJECT_ENDED_VOD = os.getenv('REJECT_ENDED_VOD', '1').strip().lower() in ('1', 'true', 'yes', 'on')
 
-BLOCKED_REFERRER_WORDS = ('soccer', 'nhl', 'f1', 'nfl', 'floracing', 'redzone')
+BLOCKED_REFERRER_WORDS = ('soccer', 'ncaa', 'nhl', 'f1', 'nfl', 'floracing', 'redzone')
 BLOCKED_REFERRER_RE = re.compile(
     r'(?:^|[^a-z0-9])(?:' + '|'.join(re.escape(w) for w in BLOCKED_REFERRER_WORDS) + r')(?:$|[^a-z0-9])',
     flags=re.I,
