@@ -105,8 +105,6 @@ def filter_blocked_entries(entries):
             extract_referrer(entry),
             entry.get('http-referrer'),
             entry.get('referer'),
-            entry.get('page'),
-            entry.get('url'),
         ):
             continue
         kept.append(entry)
@@ -296,13 +294,7 @@ def is_stream_playable(
     url = (entry or {}).get('url') or ''
     if not hls_url(url):
         return False
-    if is_blocked_referrer(
-        extract_referrer(entry),
-        entry.get('http-referrer'),
-        entry.get('referer'),
-        entry.get('page'),
-        url,
-    ):
+    if is_blocked_referrer(extract_referrer(entry), entry.get('http-referrer'), entry.get('referer')):
         return False
 
     headers = _entry_headers(entry, range_header='bytes=0-65535')
@@ -364,13 +356,12 @@ def filter_playable_with_stats(
         return [], {'checked': 0, 'playable': 0, 'removed': 0}
 
     results = [False] * total
-    to_check = [
-        (idx, entry) for idx, entry in enumerate(entries)
-        if not (isinstance(entry, dict) and entry.get('_playable_verified') is True)
-    ]
+    to_check = []
     for idx, entry in enumerate(entries):
         if isinstance(entry, dict) and entry.get('_playable_verified') is True:
             results[idx] = True
+        else:
+            to_check.append((idx, entry))
 
     if to_check:
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
@@ -460,7 +451,7 @@ def ppv_catalog(fetcher, now=None, verify_playable=None):
             raw_uri = item.get('uri_name')
             uri = str(raw_uri) if raw_uri else ''
             page = 'https://ppv.st/live/' + quote(uri, safe='/')
-            if is_blocked_referrer(item_ref, page, uri):
+            if is_blocked_referrer(item_ref):
                 continue
             if STRICT_ALLOWLIST and not is_allowed(group, provider='PPV', tag=tag, category=cat_name, referrer=item_ref):
                 continue
@@ -500,7 +491,7 @@ def ppv_catalog(fetcher, now=None, verify_playable=None):
                 variant_ref = extract_referrer(variant) or item_ref
                 variant_uri = str(variant.get('uri') or uri)
                 variant_page = 'https://ppv.st/live/' + quote(variant_uri, safe='/')
-                if is_blocked_referrer(variant_ref, variant_page):
+                if is_blocked_referrer(variant_ref):
                     continue
                 for url in direct_sources(variant):
                     found += 1
@@ -545,7 +536,8 @@ def roxie_group(page):
 
 
 def fallback_logo(group):
-    return LOGO_BASE + LOGOS.get(group, 'live') + '.png'
+    norm = normalize_group(group) if group not in LOGOS else group
+    return LOGO_BASE + LOGOS.get(norm, 'live') + '.png'
 
 
 def decorate(entries, catalog, verify_playable=None):
@@ -578,13 +570,7 @@ def decorate(entries, catalog, verify_playable=None):
         url = (entry.get('url') or '').strip()
         if not url:
             continue
-        if is_blocked_referrer(
-            extract_referrer(entry),
-            entry.get('http-referrer'),
-            entry.get('referer'),
-            entry.get('page'),
-            url,
-        ):
+        if is_blocked_referrer(extract_referrer(entry), entry.get('http-referrer'), entry.get('referer')):
             continue
         item = dict(entry)
         item['url'] = url
