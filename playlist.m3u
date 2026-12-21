@@ -19,11 +19,11 @@ https://admin2.formaturamaxi.com.br/nba2.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-10
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba10.m3u8
-#EXTINF:-1 tvg-id="live.9839392d458c9fcc" tvg-name="Oklahoma City Thunder vs Atlanta Hawks" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Oklahoma City Thunder vs Atlanta Hawks
+#EXTINF:-1 tvg-id="live.9839392d458c9fcc" tvg-name="Oklahoma City Thunder vs Atlanta Hawks" tvg-logo="https://static.ppvservices.st/assets/thumb/deb3be40f0e56ce91d95d4c43ec29e07-thumbnail.jpg" group-title="NBA" x-stream-status="unverified",Oklahoma City Thunder vs Atlanta Hawks
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-6
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba6.m3u8
-#EXTINF:-1 tvg-id="live.fa233622a57ef2af" tvg-name="Phoenix Suns vs Memphis Grizzlies" tvg-logo="https://static.ppvservices.st/assets/thumb/3263f52d21187c939c75e18b3caee9f8-thumbnail.jpg" group-title="NBA" x-stream-status="unverified",Phoenix Suns vs Memphis Grizzlies
+#EXTINF:-1 tvg-id="live.fa233622a57ef2af" tvg-name="Phoenix Suns vs Memphis Grizzlies" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",Phoenix Suns vs Memphis Grizzlies
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-3
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin.formaturamaxi.com.br/nba3.m3u8
@@ -31,7 +31,7 @@ https://admin.formaturamaxi.com.br/nba3.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-5
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba5.m3u8
-#EXTINF:-1 tvg-id="live.a8921b46a11e8895" tvg-name="San Antonio Spurs vs New Orleans Pelicans" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="unverified",San Antonio Spurs vs New Orleans Pelicans
+#EXTINF:-1 tvg-id="live.a8921b46a11e8895" tvg-name="San Antonio Spurs vs New Orleans Pelicans" tvg-logo="https://static.ppvservices.st/assets/thumb/26bfb738021f6c03cdd73b494f3e2a25-thumbnail.jpg" group-title="NBA" x-stream-status="unverified",San Antonio Spurs vs New Orleans Pelicans
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-7
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (compatible; LivePlaylist/1.0)
 https://admin2.formaturamaxi.com.br/nba7.m3u8
