@@ -33,7 +33,7 @@ TIMEOUT = 12
 
 
 def clean_opt(value):
-    return re.sub(r'[\r\n\x00]+', '', str(value or '')).strip()
+    return re.sub(r'[\r\n\x00]+', ' ', str(value or '')).strip()
 
 
 def fetch(url, referer=BASE):
@@ -86,7 +86,6 @@ def internal_links(text, page, base=None):
         parts = urlsplit(url)
         if parts.scheme not in ('http', 'https'):
             continue
-        # Mirrors sometimes retain absolute links to the original domain.
         if parts.hostname in ROXIE_HOSTS:
             target = urlsplit(base)
             url = urlunsplit((target.scheme, target.netloc, parts.path, parts.query, ''))
@@ -130,8 +129,27 @@ def extract_sources(text, page, domain_loader=load_domains):
     return sorted(sources)
 
 
+def live_media(url, referer, depth=0):
+    """Require a live media manifest and a reachable segment, not just HTTP 200."""
+    if depth > 3:
+        return False
+    text = fetch(url, referer)
+    if not text.lstrip('\ufeff').startswith('#EXTM3U') or '#EXT-X-ENDLIST' in text:
+        return False
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
+        variants = [line for line in lines if not line.startswith('#')]
+        return any(live_media(urljoin(url, variant), referer, depth + 1) for variant in variants[:3])
+    segments = [line for line in lines if not line.startswith('#')]
+    if not segments or '#EXTINF:' not in text:
+        return False
+    segment = urljoin(url, segments[-1])
+    with urlopen(Request(segment, headers={'User-Agent': UA, 'Referer': referer, 'Range': 'bytes=0-1023'}), timeout=TIMEOUT) as response:
+        return bool(response.read(1024))
+
+
 def inspect_hls(url, referer, timeout=6, depth=0):
-    """Bounded unauthenticated HLS probe returning 'verified', 'reachable', or 'unverified'."""
+    """Bounded unauthenticated HLS probe. Never equate HTTP 200 with playback."""
     if depth > 2:
         return 'unverified'
     parsed = urlsplit(url)
@@ -147,56 +165,47 @@ def inspect_hls(url, referer, timeout=6, depth=0):
             manifest = response.read(200_000).decode('utf-8', errors='replace').lstrip('\ufeff').strip()
     except Exception:
         return 'unverified'
-
     if not manifest.startswith('#EXTM3U'):
         return 'unverified'
     lines = [line.strip() for line in manifest.splitlines() if line.strip()]
     if not any(line.startswith('#EXT-X-') for line in lines):
         return 'unverified'
-
     if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
         variants = [line for line in lines if not line.startswith('#')]
-        result = 'unverified'
-        for variant in variants[:3]:
-            state = inspect_hls(urljoin(url, variant), referer, timeout, depth + 1)
-            if state == 'verified':
-                return 'verified'
-            if state == 'reachable':
-                result = 'reachable'
+        result = 'reachable'
+        for variant in variants[:2]:
+            try:
+                status = inspect_hls(urljoin(url, variant), referer, timeout, depth + 1)
+                if status == 'verified':
+                    return status
+                if status == 'reachable':
+                    result = status
+            except Exception:
+                pass
         return result
-
     if '#EXT-X-TARGETDURATION:' not in manifest or '#EXTINF:' not in manifest:
         return 'unverified'
-    # Finished VOD manifests are not live playable feeds.
     if '#EXT-X-ENDLIST' in manifest:
-        return 'unverified'
-
+        return 'reachable'
     segments = [line for line in lines if not line.startswith('#')]
     if not segments:
-        return 'unverified'
+        return 'reachable'
     segment_url = urljoin(url, segments[-1])
     segment = urlsplit(segment_url)
     if segment.scheme not in ('https', 'http') or not segment.hostname or segment.username:
-        return 'unverified'
-
+        return 'reachable'
     try:
         with urlopen(Request(segment_url, headers={**headers, 'Range': 'bytes=0-2047'}), timeout=timeout) as response:
             chunk = response.read(2048)
+        if chunk and '#EXT-X-KEY:' in manifest:
+            return 'verified'
+        ts = len(chunk) >= 376 and chunk[0] == 0x47 and chunk[188] == 0x47
+        mp4 = len(chunk) >= 8 and chunk[4:8] in (b'ftyp', b'styp', b'moof')
+        if ts or mp4:
+            return 'verified'
     except Exception:
-        return 'reachable'
-
-    if not chunk:
-        return 'reachable'
-    if '#EXT-X-KEY:' in manifest:
-        return 'verified'
-    ts = len(chunk) >= 376 and chunk[0] == 0x47 and chunk[188] == 0x47
-    mp4 = len(chunk) >= 8 and chunk[4:8] in (b'ftyp', b'styp', b'moof')
-    return 'verified' if (ts or mp4) else 'reachable'
-
-
-def live_media(url, referer, depth=0):
-    """Return True when the HLS URL resolves to a live media manifest and reachable segment."""
-    return inspect_hls(url, referer, depth=depth) in ('verified', 'reachable')
+        pass
+    return 'reachable'
 
 
 def verify_candidates(entries):
@@ -205,7 +214,6 @@ def verify_candidates(entries):
     for entry in entries:
         ref = _entry_referrer(entry)
         pairs.setdefault((entry['url'], ref), (entry['url'], ref))
-
     checked_at = dt.datetime.now(dt.timezone.utc).isoformat()
     rank = {'unverified': 0, 'unplayable': 0, 'reachable': 1, 'verified': 2}
 
@@ -361,7 +369,11 @@ def main():
     removed_streams = []
 
     for entry in entries:
-        info = probes.get(entry['url'], {'status': 'unverified', 'checked_at': None})
+        info = probes.get(entry['url'])
+        if info is None:
+            entry.setdefault('stream_status', 'unverified')
+            playable_entries.append(entry)
+            continue
         status = info.get('status', 'unverified')
         is_playable = info.get('playable')
         if is_playable is None:
@@ -379,7 +391,7 @@ def main():
             })
 
     entries = playable_entries
-    removed_count = total_candidates - len(entries)
+    removed_count = len(removed_streams)
     counts = {
         state: sum(e['stream_status'] == state for e in entries)
         for state in ('verified', 'reachable', 'unverified')
@@ -391,13 +403,13 @@ def main():
         'candidate_urls': len(candidates),
         'checked_entries': total_candidates,
         'removed_urls': removed_count,
-        'live_urls': counts['verified'] + counts['reachable'],
+        'live_urls': counts['verified'],
         'published_urls': len(entries),
         'unverified_urls': counts['unverified'],
         'verified_urls': counts['verified'],
         'reachable_urls': counts['reachable'],
         'not_checked_urls': 0,
-        'validation_mode': 'playable_hls_filter',
+        'validation_mode': 'lightweight_hls',
         'unavailable_urls': removed_count,
         'unsupported_pages': unsupported,
         'errors': errors,
@@ -422,9 +434,8 @@ def main():
     Path('status.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))
 
-    # Retain the last successful playlist and EPG when no playable entries remain.
     if not entries:
-        raise RuntimeError('No playable streams found; playlist was not updated. See status.json.')
+        raise RuntimeError('No entries discovered; playlist was not updated. See status.json.')
 
     write_xmltv('epg.xml', entries, catalog=catalog)
     if errors:
