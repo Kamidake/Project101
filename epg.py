@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import os
 from pathlib import Path
+import re
 from typing import Iterable, Mapping
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
@@ -14,6 +15,8 @@ from metadata import event_key, extract_referrer, is_blocked_referrer
 DEFAULT_DURATION_SECONDS = 4 * 3600
 DEFAULT_EPG_SHIFT_HOURS = 16.0
 MAX_ENDED_EPG_SECONDS = 60 * 60
+XML_INVALID_CHARS_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
+
 try:
     PHT: dt.tzinfo = ZoneInfo('Asia/Manila')
 except Exception:
@@ -74,6 +77,16 @@ def _xmltv_ts(epoch_seconds: int) -> str:
 def _format_pht_start(start_epoch: int) -> str:
     start_dt = dt.datetime.fromtimestamp(int(start_epoch), tz=PHT)
     return start_dt.strftime('%b %d @ %I:%M %p PHT')
+
+
+def _format_pht_date(epoch_seconds: int) -> str:
+    stamp = dt.datetime.fromtimestamp(int(epoch_seconds), tz=PHT)
+    return stamp.strftime('%b %d, %Y')
+
+
+def _xml_escape(value: object) -> str:
+    cleaned = XML_INVALID_CHARS_RE.sub('', str(value or ''))
+    return escape(cleaned)
 
 
 def _catalog_index(catalog: Iterable[Mapping[str, object]] | None) -> dict[str, Mapping[str, object]]:
@@ -205,11 +218,16 @@ def build_xmltv(
             if not poster:
                 poster = str(cat_match.get('poster') or '').strip()
 
+        raw_schedule_epoch = start if start > 0 else now_ts
+
         if start <= 0:
             start = now_ts
             stop = now_ts + default_duration_seconds
         elif stop <= start:
             stop = start + default_duration_seconds
+
+        start_text = _format_pht_start(start)
+        title_date = _format_pht_date(raw_schedule_epoch)
 
         start += offset_sec
         stop += offset_sec
@@ -221,36 +239,34 @@ def build_xmltv(
             continue
         seen_programmes.add(dedup_key)
 
-        start_text = _format_pht_start(start)
-
         prog_lines = [
-            f'  <programme start="{_xmltv_ts(start)}" stop="{_xmltv_ts(stop)}" channel="{escape(tvg_id)}">',
-            f'    <title>{escape(title)}</title>',
-            f'    <category>{escape(group)}</category>',
+            f'  <programme start="{_xmltv_ts(start)}" stop="{_xmltv_ts(stop)}" channel="{_xml_escape(tvg_id)}">',
+            f'    <title>{_xml_escape(title_date)}</title>',
+            f'    <category>{_xml_escape(group)}</category>',
         ]
         if cat_match and cat_match.get('category'):
-            prog_lines.append(f'    <sub-title>{escape(str(cat_match["category"]))}</sub-title>')
+            prog_lines.append(f'    <sub-title>{_xml_escape(cat_match["category"])}</sub-title>')
         if has_explicit_schedule or (schedule_source and schedule_source != 'none'):
-            desc = f'Scheduled: {start_text}'
+            desc = f'{title} — Scheduled: {start_text}'
             if schedule_source and schedule_source != 'none':
                 desc += f' ({schedule_source})'
         else:
-            desc = f'Live: {start_text}'
-        prog_lines.append(f'    <desc>{escape(desc)}</desc>')
+            desc = f'{title} — Live: {start_text}'
+        prog_lines.append(f'    <desc>{_xml_escape(desc)}</desc>')
         if poster:
-            prog_lines.append(f'    <icon src="{escape(poster)}" />')
+            prog_lines.append(f'    <icon src="{_xml_escape(poster)}" />')
         prog_lines.append('  </programme>')
         programmes.append('\n'.join(prog_lines))
 
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        f'<tv generator-info-name="{escape(generator_name)}">',
+        f'<tv generator-info-name="{_xml_escape(generator_name)}">',
     ]
     for tvg_id, (title, poster) in sorted(channels.items()):
-        lines.append(f'  <channel id="{escape(tvg_id)}">')
-        lines.append(f'    <display-name>{escape(title)}</display-name>')
+        lines.append(f'  <channel id="{_xml_escape(tvg_id)}">')
+        lines.append(f'    <display-name>{_xml_escape(title)}</display-name>')
         if poster:
-            lines.append(f'    <icon src="{escape(poster)}" />')
+            lines.append(f'    <icon src="{_xml_escape(poster)}" />')
         lines.append('  </channel>')
     lines.extend(programmes)
     lines.append('</tv>')
