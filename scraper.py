@@ -130,13 +130,13 @@ def extract_sources(text, page, domain_loader=load_domains):
     return sorted(sources)
 
 
-def is_playable_hls(url, referer, timeout=6, depth=0):
-    """Return True only when a live HLS manifest and media segment are reachable."""
+def inspect_hls(url, referer, timeout=6, depth=0):
+    """Bounded unauthenticated HLS probe returning 'verified', 'reachable', or 'unverified'."""
     if depth > 2:
-        return False
+        return 'unverified'
     parsed = urlsplit(url)
     if parsed.scheme not in ('https', 'http') or not parsed.hostname or parsed.username:
-        return False
+        return 'unverified'
     headers = {
         'User-Agent': UA,
         'Referer': clean_opt(referer) or BASE,
@@ -146,79 +146,82 @@ def is_playable_hls(url, referer, timeout=6, depth=0):
         with urlopen(Request(url, headers=headers), timeout=timeout) as response:
             manifest = response.read(200_000).decode('utf-8', errors='replace').lstrip('\ufeff').strip()
     except Exception:
-        return False
+        return 'unverified'
 
     if not manifest.startswith('#EXTM3U'):
-        return False
+        return 'unverified'
     lines = [line.strip() for line in manifest.splitlines() if line.strip()]
     if not any(line.startswith('#EXT-X-') for line in lines):
-        return False
+        return 'unverified'
 
     if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
         variants = [line for line in lines if not line.startswith('#')]
-        return any(is_playable_hls(urljoin(url, variant), referer, timeout, depth + 1) for variant in variants[:3])
+        result = 'unverified'
+        for variant in variants[:3]:
+            state = inspect_hls(urljoin(url, variant), referer, timeout, depth + 1)
+            if state == 'verified':
+                return 'verified'
+            if state == 'reachable':
+                result = 'reachable'
+        return result
 
     if '#EXT-X-TARGETDURATION:' not in manifest or '#EXTINF:' not in manifest:
-        return False
-    # Reject finished/VOD playlists when exporting live feeds.
+        return 'unverified'
+    # Finished VOD manifests are not live playable feeds.
     if '#EXT-X-ENDLIST' in manifest:
-        return False
+        return 'unverified'
 
     segments = [line for line in lines if not line.startswith('#')]
     if not segments:
-        return False
+        return 'unverified'
     segment_url = urljoin(url, segments[-1])
     segment = urlsplit(segment_url)
     if segment.scheme not in ('https', 'http') or not segment.hostname or segment.username:
-        return False
+        return 'unverified'
 
     try:
         with urlopen(Request(segment_url, headers={**headers, 'Range': 'bytes=0-2047'}), timeout=timeout) as response:
             chunk = response.read(2048)
     except Exception:
-        return False
+        return 'reachable'
 
     if not chunk:
-        return False
+        return 'reachable'
     if '#EXT-X-KEY:' in manifest:
-        return True
+        return 'verified'
     ts = len(chunk) >= 376 and chunk[0] == 0x47 and chunk[188] == 0x47
     mp4 = len(chunk) >= 8 and chunk[4:8] in (b'ftyp', b'styp', b'moof')
-    return ts or mp4
+    return 'verified' if (ts or mp4) else 'reachable'
 
 
 def live_media(url, referer, depth=0):
-    """Backward-compatible wrapper around is_playable_hls."""
-    return is_playable_hls(url, referer, depth=depth)
-
-
-def inspect_hls(url, referer, timeout=6, depth=0):
-    """Backward-compatible HLS probe returning 'verified' or 'unverified'."""
-    return 'verified' if is_playable_hls(url, referer, timeout=timeout, depth=depth) else 'unverified'
+    """Return True when the HLS URL resolves to a live media manifest and reachable segment."""
+    return inspect_hls(url, referer, depth=depth) in ('verified', 'reachable')
 
 
 def verify_candidates(entries):
-    """Probe each (url, referrer) pair and report playability per URL."""
+    """Probe each (url, referrer) pair and report status per URL."""
     pairs = {}
     for entry in entries:
         ref = _entry_referrer(entry)
         pairs.setdefault((entry['url'], ref), (entry['url'], ref))
 
     checked_at = dt.datetime.now(dt.timezone.utc).isoformat()
+    rank = {'unverified': 0, 'unplayable': 0, 'reachable': 1, 'verified': 2}
 
     def probe(item):
         url, referer = item
-        playable = is_playable_hls(url, referer)
-        return url, {
-            'playable': playable,
-            'status': 'verified' if playable else 'unplayable',
-            'checked_at': checked_at,
-        }
+        try:
+            state = inspect_hls(url, referer)
+        except Exception:
+            state = 'unverified'
+        return url, {'status': state, 'checked_at': checked_at}
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         results = {}
         for url, info in pool.map(probe, pairs.values()):
-            if not results.get(url, {}).get('playable'):
+            prev = results.get(url)
+            if prev is None or rank.get(info['status'], 0) > rank.get(prev['status'], 0):
                 results[url] = info
         return results
 
@@ -239,9 +242,9 @@ def render(entries):
         if is_blocked_referrer(referrer, extract_referrer(entry)):
             continue
         label = safe(entry.get('display_name', entry['name']))
-        stream_status = entry.get('stream_status', 'verified')
+        stream_status = entry.get('stream_status', 'unverified')
         if stream_status not in ('verified', 'reachable', 'unverified'):
-            stream_status = 'verified'
+            stream_status = 'unverified'
         user_agent = safe(entry.get('user_agent') or entry.get('http-user-agent') or UA)
         lines += [
             f'#EXTINF:-1 tvg-id="{safe(entry.get("tvg_id", ""))}" tvg-name="{label}" '
@@ -335,13 +338,6 @@ def select_roxie(pool):
     return pages, candidates, unsupported, errors, attempts
 
 
-def write_json_atomic(path, payload):
-    target = Path(path)
-    temp = target.with_suffix(target.suffix + '.tmp')
-    temp.write_text(json.dumps(payload, indent=2) + '\n', encoding='utf-8')
-    temp.replace(target)
-
-
 def main():
     print('Discovering stream pages...', flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
@@ -365,24 +361,29 @@ def main():
     removed_streams = []
 
     for entry in entries:
-        info = probes.get(entry['url'], {'status': 'unplayable', 'checked_at': None})
+        info = probes.get(entry['url'], {'status': 'unverified', 'checked_at': None})
+        status = info.get('status', 'unverified')
         is_playable = info.get('playable')
         if is_playable is None:
-            is_playable = info.get('status') == 'verified'
+            is_playable = status in ('verified', 'reachable')
         if is_playable:
-            entry['stream_status'] = 'verified'
+            entry['stream_status'] = status if status in ('verified', 'reachable') else 'verified'
             playable_entries.append(entry)
         else:
             removed_streams.append({
                 'url': entry['url'],
                 'tvg_id': entry.get('tvg_id', ''),
                 'name': entry.get('display_name', entry.get('name', '')),
-                'status': info.get('status', 'unplayable'),
+                'status': status,
                 'checked_at': info.get('checked_at'),
             })
 
     entries = playable_entries
     removed_count = total_candidates - len(entries)
+    counts = {
+        state: sum(e['stream_status'] == state for e in entries)
+        for state in ('verified', 'reachable', 'unverified')
+    }
 
     report = {
         'updated_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -390,13 +391,13 @@ def main():
         'candidate_urls': len(candidates),
         'checked_entries': total_candidates,
         'removed_urls': removed_count,
-        'live_urls': len(entries),
+        'live_urls': counts['verified'] + counts['reachable'],
         'published_urls': len(entries),
-        'unverified_urls': 0,
-        'verified_urls': len(entries),
-        'reachable_urls': 0,
+        'unverified_urls': counts['unverified'],
+        'verified_urls': counts['verified'],
+        'reachable_urls': counts['reachable'],
         'not_checked_urls': 0,
-        'validation_mode': 'strict_playable_hls',
+        'validation_mode': 'playable_hls_filter',
         'unavailable_urls': removed_count,
         'unsupported_pages': unsupported,
         'errors': errors,
@@ -417,8 +418,8 @@ def main():
         ],
         'removed_streams': removed_streams,
     }
-    write_json_atomic('ppv-catalog.json', catalog)
-    write_json_atomic('status.json', report)
+    Path('ppv-catalog.json').write_text(json.dumps(catalog, indent=2) + '\n', encoding='utf-8')
+    Path('status.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))
 
     # Retain the last successful playlist and EPG when no playable entries remain.
