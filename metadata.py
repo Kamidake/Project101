@@ -1,5 +1,6 @@
 """Public PPV catalogue metadata and consistent IPTV presentation."""
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import html
 import json
@@ -7,7 +8,9 @@ import os
 import re
 import time
 import unicodedata
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
+import urllib.error
+import urllib.request
 
 PPV_BASES = ('https://api.ppv.st/api', 'https://api.ppv.cx/api')
 LOGO_BASE = 'https://raw.githubusercontent.com/' + os.getenv('GITHUB_REPOSITORY', 'Kamidake/Project101') + '/main/assets/logos/'
@@ -31,11 +34,26 @@ LOGOS = {
 ALLOWED_GROUPS = {'NBA', 'Boxing', 'Combat Sports', 'UFC', 'PPV', 'WWE'}
 ALLOWED_TAGS = {'NBA', 'UFC', 'WWE', 'BOXING', 'FIGHTING', 'PPV'}
 STRICT_ALLOWLIST = os.getenv('ALLOWED_GROUPS_ONLY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
+CHECK_PLAYABLE = os.getenv('CHECK_PLAYABLE', '1').strip().lower() in ('1', 'true', 'yes', 'on')
+PLAYABLE_WORKERS = max(1, int(os.getenv('PLAYABLE_WORKERS', '12') or '12'))
+PLAYABLE_TIMEOUT = max(1.0, float(os.getenv('PLAYABLE_TIMEOUT', '6.0') or '6.0'))
+PLAYABLE_CHECK_SEGMENT = os.getenv('PLAYABLE_CHECK_SEGMENT', '1').strip().lower() in ('1', 'true', 'yes', 'on')
+
 BLOCKED_REFERRER_WORDS = ('soccer', 'nhl', 'f1', 'nfl', 'floracing', 'redzone')
 BLOCKED_REFERRER_RE = re.compile(
-    r'(?:' + '|'.join(re.escape(w) for w in BLOCKED_REFERRER_WORDS) + r')',
+    r'(?:^|[^a-z0-9])(?:' + '|'.join(re.escape(w) for w in BLOCKED_REFERRER_WORDS) + r')(?:$|[^a-z0-9])',
     flags=re.I,
 )
+
+
+def _decode_fully(value, max_rounds=3):
+    current = str(value)
+    for _ in range(max_rounds):
+        nxt = unquote(current)
+        if nxt == current:
+            break
+        current = nxt
+    return current
 
 
 def extract_referrer(item):
@@ -69,7 +87,7 @@ def is_blocked_referrer(*values):
         if not v:
             continue
         raw = str(v)
-        decoded = unquote(raw)
+        decoded = _decode_fully(raw)
         for candidate in (raw, decoded):
             if BLOCKED_REFERRER_RE.search(candidate):
                 return True
@@ -79,7 +97,9 @@ def is_blocked_referrer(*values):
 def filter_blocked_entries(entries):
     kept = []
     for entry in entries:
-        if is_blocked_referrer(extract_referrer(entry)):
+        if not isinstance(entry, dict):
+            continue
+        if is_blocked_referrer(extract_referrer(entry), entry.get('page'), entry.get('url')):
             continue
         kept.append(entry)
     return kept
@@ -155,15 +175,20 @@ def hls_url(value):
 
 def direct_sources(detail):
     """Accept only directly published HLS. Keep iframe integrations intact."""
-    if detail.get('auth') or detail.get('vip_stream'):
+    if not isinstance(detail, dict) or detail.get('auth') or detail.get('vip_stream'):
         return []
     urls = set()
     for field in ('m3u8', 'playlist_full'):
-        if hls_url(detail.get(field)):
-            urls.add(detail[field])
+        val = detail.get(field)
+        if hls_url(val):
+            urls.add(val)
     for source in detail.get('sources') or []:
-        if source.get('type') in ('hls', 'playlist', 'm3u8') and hls_url(source.get('data')):
-            urls.add(source['data'])
+        if not isinstance(source, dict):
+            continue
+        if str(source.get('type') or '').lower() in ('hls', 'playlist', 'm3u8'):
+            val = source.get('data')
+            if hls_url(val):
+                urls.add(val)
     return sorted(urls)
 
 
@@ -173,28 +198,148 @@ def _fetch_with_referrer(fetcher, url, referer):
     return fetcher(url, referer)
 
 
-def ppv_catalog(fetcher, now=None):
+def _entry_headers(entry, range_header='bytes=0-65535'):
+    headers = {
+        'User-Agent': 'Mozilla/5.0',
+        'Accept': '*/*',
+    }
+    if range_header:
+        headers['Range'] = range_header
+    referer = entry.get('http-referrer') or entry.get('referer') or entry.get('page')
+    if referer:
+        headers['Referer'] = referer
+        parts = urlsplit(referer)
+        if parts.scheme and parts.netloc:
+            headers['Origin'] = f'{parts.scheme}://{parts.netloc}'
+    extra = entry.get('headers')
+    if isinstance(extra, dict):
+        headers.update(extra)
+    return headers
+
+
+def _fetch_snippet(url, headers, timeout=6.0, max_bytes=65536):
+    req = urllib.request.Request(url, headers=headers, method='GET')
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        status = getattr(resp, 'status', resp.getcode())
+        body = resp.read(max_bytes).decode('utf-8', errors='replace')
+        return status, body
+
+
+def _check_url_with_retry(url, headers, timeout=6.0, max_bytes=65536, retries=1):
+    for attempt in range(retries + 1):
+        try:
+            status, body = _fetch_snippet(url, headers, timeout=timeout, max_bytes=max_bytes)
+            if status in (200, 206):
+                return True, status, body
+            if status in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            return False, status, ''
+        except urllib.error.HTTPError as exc:
+            if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            return False, exc.code, ''
+        except Exception:
+            if attempt < retries:
+                time.sleep(0.5 * (attempt + 1))
+                continue
+            return False, None, ''
+    return False, None, ''
+
+
+def is_stream_playable(entry, timeout=PLAYABLE_TIMEOUT, check_segment=PLAYABLE_CHECK_SEGMENT):
+    """Return True if the HLS manifest (and optionally first segment) is reachable."""
+    url = (entry or {}).get('url') or ''
+    if not hls_url(url):
+        return False
+    if is_blocked_referrer(extract_referrer(entry), entry.get('page'), url):
+        return False
+
+    headers = _entry_headers(entry, range_header='bytes=0-65535')
+    ok, _, body = _check_url_with_retry(url, headers, timeout=timeout, max_bytes=65536)
+    if not ok or not body or '#EXTM3U' not in body:
+        return False
+
+    if not check_segment:
+        return True
+
+    lines = [line.strip() for line in body.splitlines() if line.strip() and not line.startswith('#')]
+    if not lines:
+        return False
+
+    first_uri = urljoin(url, lines[0])
+    seg_headers = dict(headers)
+    seg_headers['Range'] = 'bytes=0-4095'
+
+    ok, _, target_body = _check_url_with_retry(first_uri, seg_headers, timeout=timeout, max_bytes=65536)
+    if not ok:
+        return False
+
+    if '#EXTM3U' in target_body:
+        media_lines = [
+            line.strip() for line in target_body.splitlines()
+            if line.strip() and not line.startswith('#')
+        ]
+        if not media_lines:
+            return False
+        seg_url = urljoin(first_uri, media_lines[0])
+        ok, _, _ = _check_url_with_retry(seg_url, seg_headers, timeout=timeout, max_bytes=1024)
+        return ok
+
+    return bool(target_body)
+
+
+def filter_playable_entries(entries, max_workers=PLAYABLE_WORKERS, timeout=PLAYABLE_TIMEOUT, check_segment=PLAYABLE_CHECK_SEGMENT):
+    """Remove unplayable streams while preserving input order."""
+    if not entries:
+        return []
+
+    results = [False] * len(entries)
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        future_to_idx = {
+            pool.submit(is_stream_playable, entry, timeout, check_segment): idx
+            for idx, entry in enumerate(entries)
+        }
+        for future in as_completed(future_to_idx):
+            idx = future_to_idx[future]
+            try:
+                results[idx] = bool(future.result())
+            except Exception:
+                results[idx] = False
+
+    return [entry for entry, ok in zip(entries, results) if ok]
+
+
+def ppv_catalog(fetcher, now=None, verify_playable=CHECK_PLAYABLE):
     now = int(time.time()) if now is None else now
     referer = 'https://ppv.st/'
     if is_blocked_referrer(referer):
         return [], [], {'status': 'blocked', 'error': 'Blocked HTTP referrer', 'active_events': 0, 'direct_candidates': 0}
     failure = None
+    index = None
+    working_bases = []
     for api in PPV_BASES:
         try:
-            index = json.loads(_fetch_with_referrer(fetcher, api + '/streams', referer))
-            if index.get('success') is not True or not isinstance(index.get('streams'), list):
+            candidate = json.loads(_fetch_with_referrer(fetcher, api + '/streams', referer))
+            if candidate.get('success') is not True or not isinstance(candidate.get('streams'), list):
                 raise ValueError('Unexpected PPV catalogue schema')
-            break
+            working_bases.append(api)
+            if index is None:
+                index = candidate
         except Exception as exc:
             failure = str(exc)
-    else:
+    if index is None:
         return [], [], {'status': 'unavailable', 'error': failure, 'active_events': 0, 'direct_candidates': 0}
+
     catalog, entries, errors = [], [], []
     embed_only = 0
     for category in index['streams']:
+        if not isinstance(category, dict):
+            continue
         cat_name = category.get('category') or 'Live'
         for item in category.get('streams') or []:
-            if not active(item, now):
+            if not isinstance(item, dict) or not active(item, now):
                 continue
             item_ref = extract_referrer(item) or referer
             if is_blocked_referrer(item_ref):
@@ -223,44 +368,58 @@ def ppv_catalog(fetcher, now=None):
             if not uri:
                 errors.append({'id': item.get('id'), 'error': 'Missing stream URI'})
                 continue
-            try:
-                response = json.loads(_fetch_with_referrer(fetcher, api + '/streams/' + quote(uri, safe='/'), item_ref))
-                if response.get('success') is not True or not isinstance(response.get('data'), dict):
-                    raise ValueError('Unexpected PPV stream schema')
-                detail = response['data']
-                if detail.get('auth') or detail.get('vip_stream'):
+            detail = None
+            detail_error = None
+            for api in working_bases:
+                try:
+                    response = json.loads(_fetch_with_referrer(fetcher, api + '/streams/' + quote(uri, safe='/'), item_ref))
+                    if response.get('success') is not True or not isinstance(response.get('data'), dict):
+                        raise ValueError('Unexpected PPV stream schema')
+                    detail = response['data']
+                    break
+                except Exception as exc:
+                    detail_error = str(exc)
+            if detail is None:
+                errors.append({'uri': uri, 'error': detail_error or 'Failed to fetch stream detail'})
+                continue
+            if detail.get('auth') or detail.get('vip_stream'):
+                continue
+            found = 0
+            for variant in [detail] + [v for v in (detail.get('substreams') or []) if isinstance(v, dict)]:
+                variant_ref = extract_referrer(variant) or item_ref
+                variant_uri = str(variant.get('uri') or uri)
+                variant_page = 'https://ppv.st/live/' + quote(variant_uri, safe='/')
+                if is_blocked_referrer(variant_ref, variant_page):
                     continue
-                found = 0
-                for variant in [detail] + list(detail.get('substreams') or []):
-                    variant_ref = extract_referrer(variant) or item_ref
-                    variant_uri = str(variant.get('uri') or uri)
-                    variant_page = 'https://ppv.st/live/' + quote(variant_uri, safe='/')
-                    if is_blocked_referrer(variant_ref, variant_page):
-                        continue
-                    for url in direct_sources(variant):
-                        found += 1
-                        entries.append({
-                            'name': clean_title(item.get('name') or detail.get('name') or 'Untitled Stream'),
-                            'group': group if group in ALLOWED_GROUPS else 'PPV',
-                            'page': variant_page,
-                            'referer': variant_ref,
-                            'http-referrer': variant_ref,
-                            'url': url,
-                            'provider': 'PPV',
-                            'poster': item.get('poster') or '',
-                            'source_tag': variant.get('source_tag') or detail.get('source_tag') or '',
-                            'locale': variant.get('locale') or item.get('locale') or '',
-                            'identity': f'ppv:{variant.get("id", item.get("id"))}:{urlsplit(url).path}',
-                            'starts_at': _safe_int(item.get('starts_at'), 0),
-                        })
-                if found == 0:
-                    embed_only += 1
-            except Exception as exc:
-                errors.append({'uri': uri, 'error': str(exc)})
+                for url in direct_sources(variant):
+                    found += 1
+                    entries.append({
+                        'name': clean_title(item.get('name') or detail.get('name') or 'Untitled Stream'),
+                        'group': group if group in ALLOWED_GROUPS else 'PPV',
+                        'page': variant_page,
+                        'referer': variant_ref,
+                        'http-referrer': variant_ref,
+                        'url': url,
+                        'provider': 'PPV',
+                        'poster': item.get('poster') or '',
+                        'source_tag': variant.get('source_tag') or detail.get('source_tag') or '',
+                        'locale': variant.get('locale') or item.get('locale') or '',
+                        'identity': f'ppv:{variant.get("id", item.get("id"))}:{urlsplit(url).path}',
+                        'starts_at': _safe_int(item.get('starts_at'), 0),
+                    })
+            if found == 0:
+                embed_only += 1
+
+    raw_candidates = len(entries)
+    if verify_playable and entries:
+        entries = filter_playable_entries(entries)
+
     return catalog, entries, {
         'status': 'partial' if errors else ('direct-hls' if entries else 'embed-only'),
         'active_events': len(catalog),
+        'raw_direct_candidates': raw_candidates,
         'direct_candidates': len(entries),
+        'removed_unplayable': max(0, raw_candidates - len(entries)),
         'embed_only_events': embed_only,
         'errors': errors,
     }
@@ -275,54 +434,72 @@ def fallback_logo(group):
     return LOGO_BASE + LOGOS.get(group, 'live') + '.png'
 
 
-def decorate(entries, catalog):
-    """Dedupe exact URLs; merge matching event names, number distinct feeds."""
+def decorate(entries, catalog, verify_playable=False):
+    """Dedupe exact URLs, optionally drop unplayable feeds, merge matching events, number feeds."""
+    if verify_playable and entries:
+        entries = filter_playable_entries(entries)
+
     metadata = {}
     for item in catalog:
+        if not isinstance(item, dict):
+            continue
         item_ref = extract_referrer(item)
         if is_blocked_referrer(item_ref):
             continue
+        norm_group = normalize_group(item.get('tag') or item.get('category', ''), tag=item.get('tag', ''), category=item.get('category', ''))
         if is_allowed(
-            item.get('tag') or item.get('category', ''),
+            norm_group,
             provider='PPV',
             tag=item.get('tag', ''),
             category=item.get('category', ''),
             referrer=item_ref,
         ):
-            metadata.setdefault(event_key(item['name']), item)
+            metadata.setdefault(event_key(item.get('name') or ''), item)
+
     by_url = defaultdict(list)
     for entry in entries:
-        if is_blocked_referrer(extract_referrer(entry)):
+        if not isinstance(entry, dict):
             continue
-        by_url[entry['url']].append(dict(entry))
+        url = entry.get('url')
+        if not url:
+            continue
+        if is_blocked_referrer(extract_referrer(entry), entry.get('page'), url):
+            continue
+        by_url[url].append(dict(entry))
+
     unique = []
     for url, aliases in sorted(by_url.items()):
-        aliases.sort(key=lambda e: (e.get('provider', 'RoxieStreams'), e['page'], e['name']))
+        aliases.sort(key=lambda e: (e.get('provider', 'RoxieStreams'), e.get('page', ''), e.get('name', '')))
         entry = aliases[0]
-        names = {event_key(e['name']) for e in aliases}
+        names = {event_key(e.get('name') or '') for e in aliases}
         entry['provider'] = ' + '.join(sorted({e.get('provider', 'RoxieStreams') for e in aliases}))
-        if len(names) > 1:
+        is_shared = len(names) > 1
+        if is_shared:
             channel = urlsplit(url).path.rsplit('/', 1)[-1].removesuffix('.m3u8')
             entry['name'] = channel.upper() + ' — Shared Feed'
             entry['group'] = 'Shared Channels'
             entry['poster'] = ''
+            identity = f'shared:{urlsplit(url).netloc}:{urlsplit(url).path}'
         else:
-            entry['name'] = clean_title(entry['name'])
+            entry['name'] = clean_title(entry.get('name') or 'Untitled Stream')
             match = metadata.get(event_key(entry['name']))
             if match:
                 entry['name'] = clean_title(match['name'])
-                entry['poster'] = match['poster']
-                entry['starts_at'] = _safe_int(match.get('starts_at'), 0)
-        entry['poster'] = entry.get('poster') or fallback_logo(entry['group'])
+                entry['poster'] = match.get('poster') or entry.get('poster') or ''
+                entry['starts_at'] = _safe_int(match.get('starts_at'), _safe_int(entry.get('starts_at'), 0))
+            identity = entry.get('identity') or f'{entry["provider"]}:{urlsplit(url).netloc}:{urlsplit(url).path}'
+            entry['poster'] = entry.get('poster') or fallback_logo(entry.get('group') or 'Live')
+
         starts_at = _safe_int(entry.get('starts_at'), 0)
         date = time.strftime('%Y-%m-%d', time.gmtime(starts_at)) if starts_at else ''
-        entry['event_id'] = f'{entry["group"]}:{event_key(entry["name"])}:{date}'
-        identity = entry.get('identity') or f'{entry["provider"]}:{urlsplit(url).netloc}:{urlsplit(url).path}'
+        entry['event_id'] = f'{entry.get("group") or "Live"}:{event_key(entry["name"])}:{date}'
         entry['tvg_id'] = 'live.' + hashlib.sha256(identity.encode()).hexdigest()[:16]
         unique.append(entry)
+
     groups = defaultdict(list)
     for entry in unique:
         groups[entry['event_id']].append(entry)
+
     result = []
     for key in sorted(groups):
         feeds = sorted(groups[key], key=lambda e: (e['provider'], e.get('source_tag', ''), e['url']))
@@ -338,6 +515,7 @@ def decorate(entries, catalog):
                 details.append(entry['locale'].upper())
             entry['display_name'] = entry['name'] + (' — ' + ' · '.join(details) if details else '')
             result.append(entry)
+
     filtered = filter_blocked_entries(result)
     if STRICT_ALLOWLIST:
         filtered = [
