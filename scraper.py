@@ -68,7 +68,7 @@ SCRAPE_ALL_BASES = env_bool('SCRAPE_ALL_BASES', False)
 SCRAPE_MERGE_BASES = env_bool('SCRAPE_MERGE_BASES', False)
 PROBE_ALL_UAS = env_bool('PROBE_ALL_UAS', True)
 MAX_UA_PROBES = env_int('MAX_UA_PROBES', 14, minimum=1)
-DEFAULT_EVENT_TZ = os.getenv('EVENT_DEFAULT_TZ', 'UTC').strip() or 'UTC'
+DEFAULT_EVENT_TZ = os.getenv('EVENT_DEFAULT_TZ', 'Asia/Manila').strip() or 'Asia/Manila'
 DEFAULT_EVENT_HOURS = env_int('EVENT_DEFAULT_DURATION_HOURS', 3, minimum=1)
 
 TZ_ALIASES = {
@@ -157,6 +157,8 @@ def parse_event_datetime(raw, default_tz=DEFAULT_EVENT_TZ):
             body, zone = parts[0], candidate_zone
 
     for fmt in (
+        '%b %d, %Y, %I:%M %p',
+        '%B %d, %Y, %I:%M %p',
         '%b %d, %Y %I:%M %p',
         '%B %d, %Y %I:%M %p',
         '%b %d %Y %I:%M %p',
@@ -208,6 +210,85 @@ def _extract_jsonld_schedule(text):
     return None, None, 'none'
 
 
+class _TableScheduleParser(HTMLParser):
+    """Map event page URLs from table rows to their Start Time cell."""
+
+    def __init__(self, page_url, base_url):
+        super().__init__()
+        self.page_url = page_url
+        self.base_url = base_url
+        self.in_row = False
+        self.in_cell = False
+        self.cell_index = -1
+        self.cells = []
+        self.row_links = []
+        self.current_href = None
+        self.schedules = {}
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'tr':
+            self.in_row = True
+            self.cells = []
+            self.row_links = []
+        elif self.in_row and tag in ('td', 'th'):
+            self.in_cell = True
+            self.cell_index += 1
+            self.cells.append('')
+        elif self.in_row and tag == 'a' and attrs.get('href'):
+            self.current_href = attrs['href']
+
+    def handle_data(self, data):
+        if self.in_row and self.in_cell:
+            self.cells[-1] += data
+
+    def handle_endtag(self, tag):
+        if self.in_row and tag == 'a' and self.current_href:
+            resolved = urljoin(self.page_url, self.current_href).split('#')[0]
+            parts = urlsplit(resolved)
+            if parts.scheme in ('http', 'https'):
+                if parts.hostname in ROXIE_HOSTS:
+                    target = urlsplit(self.base_url)
+                    resolved = urlunsplit((target.scheme, target.netloc, parts.path, parts.query, ''))
+                self.row_links.append(resolved.rstrip('/') or resolved)
+            self.current_href = None
+        elif self.in_row and tag in ('td', 'th'):
+            self.in_cell = False
+        elif self.in_row and tag == 'tr':
+            start_dt = None
+            for cell in self.cells:
+                cleaned = ' '.join(html.unescape(cell).split())
+                parsed = parse_event_datetime(cleaned)
+                if parsed is not None:
+                    start_dt = parsed
+                    break
+            if start_dt is not None:
+                end_dt = start_dt + dt.timedelta(hours=DEFAULT_EVENT_HOURS)
+                for link in self.row_links:
+                    self.schedules.setdefault(link, (start_dt.isoformat(), end_dt.isoformat(), 'table'))
+                    self.schedules.setdefault(link + '/', (start_dt.isoformat(), end_dt.isoformat(), 'table'))
+            self.in_row = False
+            self.in_cell = False
+            self.cell_index = -1
+
+
+def extract_table_schedules(pages, base_url=None):
+    """Build a {page_url: (start_utc_iso, end_utc_iso, 'table')} map from listing tables."""
+    effective_base = base_url or BASE
+    schedules = {}
+    for page, text in sorted(pages.items()):
+        if not text or '<tr' not in text.lower():
+            continue
+        parser = _TableScheduleParser(page, effective_base)
+        try:
+            parser.feed(text)
+        except Exception:
+            continue
+        for url, sched in parser.schedules.items():
+            schedules.setdefault(url, sched)
+    return schedules
+
+
 def extract_event_schedule(text):
     """Extract (start_utc, end_utc, source) from HTML page content."""
     if not text:
@@ -227,11 +308,11 @@ def extract_event_schedule(text):
         if start:
             return start, start + dt.timedelta(hours=DEFAULT_EVENT_HOURS), 'html_attr'
 
-    # Visible text fallback (e.g. "Dec 21, 2026 8:00 PM EST" or "2026-12-21 21:00 UTC")
+    # Visible text fallback (including comma-after-year table format)
     plain = re.sub(r'<[^>]+>', ' ', html.unescape(text))
     plain = ' '.join(plain.split())
     text_patterns = (
-        r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4}\s+\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s+[A-Z]{2,5})?\b',
+        r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4},?\s+\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s+[A-Z]{2,5})?\b',
         r'\b\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2})?(?:\s*(?:Z|[+-]\d{2}:?\d{2}|[A-Z]{2,5}))?\b',
     )
     for pattern in text_patterns:
@@ -500,6 +581,8 @@ def inspect_hls_scan_uas(url, referer, timeout=6):
         ):
             break
 
+    if best[0] == 'unverified' and attempts:
+        best = (best[0], attempts[-1]['reason'], best[2], attempts)
     if best[0] == 'reachable':
         _remember_host_ua(host, best[2])
     return best
@@ -614,14 +697,25 @@ def discover_roxie(base, pool):
     return pages, labels, errors
 
 
-def collect_roxie(pages, labels):
+def collect_roxie(pages, labels, base_url=None):
     errors = []
     candidates = {}
     unsupported = []
+    table_schedules = extract_table_schedules(pages, base_url=base_url)
+
     for page, text in sorted(pages.items()):
         try:
             sources = extract_sources(text, page)
             start_utc, end_utc, schedule_source = extract_event_schedule(text)
+            start_iso = start_utc.isoformat() if start_utc else None
+            end_iso = end_utc.isoformat() if end_utc else None
+
+            if not start_iso:
+                norm_page = page.rstrip('/') or page
+                table_sched = table_schedules.get(norm_page) or table_schedules.get(page)
+                if table_sched:
+                    start_iso, end_iso, schedule_source = table_sched
+
             for url in sources:
                 candidates.setdefault(url, []).append({
                     'name': clean_title(labels.get(page) or urlsplit(page).path.strip('/')),
@@ -629,8 +723,8 @@ def collect_roxie(pages, labels):
                     'provider': 'RoxieStreams',
                     'page': page,
                     'url': url,
-                    'start_utc': start_utc.isoformat() if start_utc else None,
-                    'end_utc': end_utc.isoformat() if end_utc else None,
+                    'start_utc': start_iso,
+                    'end_utc': end_iso,
                     'schedule_source': schedule_source,
                 })
             if not sources and re.search(r'<(?:iframe|video)\b', text):
@@ -652,7 +746,7 @@ def discover_base_only(base, pool=None):
     pages, labels, candidates, unsupported, errors = {}, {}, {}, [], []
     try:
         pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
-        candidates, unsupported, source_errors = collect_roxie(pages, labels)
+        candidates, unsupported, source_errors = collect_roxie(pages, labels, base_url=base)
         errors.extend(source_errors)
         if not candidates:
             errors.append({'error': 'No HLS sources discovered'})
@@ -677,7 +771,7 @@ def select_roxie(pool=None):
     for base in dict.fromkeys((primary_base, *BACKUPS)):
         try:
             pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
-            candidates, unsupported, source_errors = collect_roxie(pages, labels)
+            candidates, unsupported, source_errors = collect_roxie(pages, labels, base_url=base)
             errors.extend(source_errors)
             if not candidates:
                 errors.append({'error': 'No HLS sources discovered'})
@@ -724,7 +818,7 @@ def scrape_all_roxie_bases(pool=None):
     for base in bases:
         try:
             pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
-            candidates, unsupported, source_errors = collect_roxie(pages, labels)
+            candidates, unsupported, source_errors = collect_roxie(pages, labels, base_url=base)
             errors.extend(source_errors)
             if not candidates:
                 errors.append({'error': 'No HLS sources discovered'})
