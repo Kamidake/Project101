@@ -24,10 +24,6 @@
     <display-name>Denver Nuggets vs Los Angeles Clippers</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </channel>
-  <channel id="live.f711b92fe87a4639">
-    <display-name>Indiana Pacers vs Los Angeles Lakers</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
-  </channel>
   <programme start="20261224010000 +0000" stop="20261224040000 +0000" channel="live.9f8fe02a311ada66">
     <title>Dec 23, 2026</title>
     <category>AEW</category>
@@ -62,12 +58,6 @@
     <title>Dec 21, 2026</title>
     <category>NBA</category>
     <desc>Denver Nuggets vs Los Angeles Clippers — Scheduled: Dec 21 @ 07:30 PM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
-  </programme>
-  <programme start="20261222030000 +0000" stop="20261222060000 +0000" channel="live.f711b92fe87a4639">
-    <title>Dec 21, 2026</title>
-    <category>NBA</category>
-    <desc>Indiana Pacers vs Los Angeles Lakers — Scheduled: Dec 21 @ 07:00 PM PHT (table)</desc>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" />
   </programme>
 </tv>
