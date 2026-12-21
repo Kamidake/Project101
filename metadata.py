@@ -101,7 +101,13 @@ def filter_blocked_entries(entries):
     for entry in entries:
         if not isinstance(entry, dict):
             continue
-        if is_blocked_referrer(extract_referrer(entry), entry.get('page'), entry.get('url')):
+        if is_blocked_referrer(
+            extract_referrer(entry),
+            entry.get('http-referrer'),
+            entry.get('referer'),
+            entry.get('page'),
+            entry.get('url'),
+        ):
             continue
         kept.append(entry)
     return kept
@@ -171,8 +177,8 @@ def active(item, now):
 def hls_url(value):
     if not isinstance(value, str):
         return False
-    parts = urlsplit(value)
-    return parts.scheme in ('http', 'https') and parts.path.lower().endswith('.m3u8')
+    parts = urlsplit(value.strip())
+    return parts.scheme in ('http', 'https') and bool(parts.hostname) and parts.path.lower().endswith('.m3u8')
 
 
 def direct_sources(detail):
@@ -183,14 +189,14 @@ def direct_sources(detail):
     for field in ('m3u8', 'playlist_full'):
         val = detail.get(field)
         if hls_url(val):
-            urls.add(val)
+            urls.add(val.strip())
     for source in detail.get('sources') or []:
         if not isinstance(source, dict):
             continue
         if str(source.get('type') or '').lower() in ('hls', 'playlist', 'm3u8'):
             val = source.get('data')
             if hls_url(val):
-                urls.add(val)
+                urls.add(val.strip())
     return sorted(urls)
 
 
@@ -219,63 +225,63 @@ def _entry_headers(entry, range_header='bytes=0-65535'):
     return headers
 
 
-def _fetch_snippet(url, headers, timeout=6.0, max_bytes=65536):
+def _fetch_bytes(url, headers, timeout=6.0, max_bytes=65536):
     req = urllib.request.Request(url, headers=headers, method='GET')
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         status = getattr(resp, 'status', resp.getcode())
         content_type = (resp.headers.get('Content-Type') or '').lower()
-        body = resp.read(max_bytes).decode('utf-8', errors='replace')
-        return status, content_type, body
+        raw = resp.read(max_bytes)
+        return status, content_type, raw
 
 
 def _check_url_with_retry(url, headers, timeout=6.0, max_bytes=65536, retries=1):
     for attempt in range(retries + 1):
         try:
-            status, content_type, body = _fetch_snippet(url, headers, timeout=timeout, max_bytes=max_bytes)
+            status, content_type, raw = _fetch_bytes(url, headers, timeout=timeout, max_bytes=max_bytes)
             if status in (200, 206):
-                return True, status, content_type, body
+                return True, status, content_type, raw
             if status in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(0.5 * (attempt + 1))
                 continue
-            return False, status, content_type, ''
+            return False, status, content_type, b''
         except urllib.error.HTTPError as exc:
             if exc.code in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(0.5 * (attempt + 1))
                 continue
-            return False, exc.code, '', ''
+            return False, exc.code, '', b''
         except Exception:
             if attempt < retries:
                 time.sleep(0.5 * (attempt + 1))
                 continue
-            return False, None, '', ''
-    return False, None, '', ''
+            return False, None, '', b''
+    return False, None, '', b''
 
 
-def _looks_like_html(content_type, body):
+def _looks_like_html(content_type, raw):
     ct = (content_type or '').lower()
     if 'text/html' in ct or 'application/xhtml+xml' in ct:
         return True
-    head = (body or '').lstrip()[:256].lower()
-    return head.startswith('<!doctype html') or head.startswith('<html')
+    text = (raw or b'').decode('utf-8', errors='ignore').lstrip()[:256].lower()
+    return text.startswith('<!doctype html') or text.startswith('<html')
 
 
-def _manifest_uris(body):
+def _manifest_uris(text):
     return [
-        line.strip() for line in (body or '').splitlines()
+        line.strip() for line in (text or '').splitlines()
         if line.strip() and not line.strip().startswith('#')
     ]
 
 
-def _check_encryption_keys(manifest_url, body, headers, timeout):
-    for match in EXT_X_KEY_URI_RE.finditer(body or ''):
+def _check_encryption_keys(manifest_url, text, headers, timeout):
+    for match in EXT_X_KEY_URI_RE.finditer(text or ''):
         key_uri = match.group(1).strip()
         if not key_uri or key_uri.startswith('data:'):
             continue
         resolved = urljoin(manifest_url, key_uri)
         key_headers = dict(headers)
         key_headers.pop('Range', None)
-        ok, _, key_ct, key_body = _check_url_with_retry(resolved, key_headers, timeout=timeout, max_bytes=64, retries=0)
-        if not ok or not key_body or _looks_like_html(key_ct, key_body):
+        ok, _, key_ct, key_raw = _check_url_with_retry(resolved, key_headers, timeout=timeout, max_bytes=64, retries=0)
+        if not ok or not key_raw or _looks_like_html(key_ct, key_raw):
             return False
     return True
 
@@ -290,12 +296,21 @@ def is_stream_playable(
     url = (entry or {}).get('url') or ''
     if not hls_url(url):
         return False
-    if is_blocked_referrer(extract_referrer(entry), entry.get('page'), url):
+    if is_blocked_referrer(
+        extract_referrer(entry),
+        entry.get('http-referrer'),
+        entry.get('referer'),
+        entry.get('page'),
+        url,
+    ):
         return False
 
     headers = _entry_headers(entry, range_header='bytes=0-65535')
-    ok, _, content_type, body = _check_url_with_retry(url, headers, timeout=timeout, max_bytes=65536)
-    if not ok or not body or _looks_like_html(content_type, body) or '#EXTM3U' not in body:
+    ok, _, content_type, raw = _check_url_with_retry(url, headers, timeout=timeout, max_bytes=65536)
+    if not ok or not raw or _looks_like_html(content_type, raw):
+        return False
+    body = raw.decode('utf-8', errors='replace').lstrip('\ufeff')
+    if '#EXTM3U' not in body:
         return False
     if reject_ended_vod and '#EXT-X-ENDLIST' in body:
         return False
@@ -313,22 +328,23 @@ def is_stream_playable(
     seg_headers = dict(headers)
     seg_headers['Range'] = 'bytes=0-4095'
 
-    ok, _, target_ct, target_body = _check_url_with_retry(first_uri, seg_headers, timeout=timeout, max_bytes=65536)
-    if not ok or not target_body or _looks_like_html(target_ct, target_body):
+    ok, _, target_ct, target_raw = _check_url_with_retry(first_uri, seg_headers, timeout=timeout, max_bytes=65536)
+    if not ok or not target_raw or _looks_like_html(target_ct, target_raw):
         return False
 
-    if '#EXTM3U' in target_body:
-        if reject_ended_vod and '#EXT-X-ENDLIST' in target_body:
+    target_text = target_raw.decode('utf-8', errors='replace').lstrip('\ufeff')
+    if '#EXTM3U' in target_text:
+        if reject_ended_vod and '#EXT-X-ENDLIST' in target_text:
             return False
-        if not _check_encryption_keys(first_uri, target_body, seg_headers, timeout):
+        if not _check_encryption_keys(first_uri, target_text, seg_headers, timeout):
             return False
-        media_uris = _manifest_uris(target_body)
+        media_uris = _manifest_uris(target_text)
         if not media_uris:
             return False
         for rel in media_uris[:2]:
             seg_url = urljoin(first_uri, rel)
-            ok, _, seg_ct, seg_body = _check_url_with_retry(seg_url, seg_headers, timeout=timeout, max_bytes=1024)
-            if not ok or not seg_body or _looks_like_html(seg_ct, seg_body):
+            ok, _, seg_ct, seg_raw = _check_url_with_retry(seg_url, seg_headers, timeout=timeout, max_bytes=1024)
+            if not ok or not seg_raw or _looks_like_html(seg_ct, seg_raw):
                 return False
         return True
 
@@ -348,21 +364,36 @@ def filter_playable_with_stats(
         return [], {'checked': 0, 'playable': 0, 'removed': 0}
 
     results = [False] * total
-    with ThreadPoolExecutor(max_workers=max_workers) as pool:
-        future_to_idx = {
-            pool.submit(is_stream_playable, entry, timeout, check_segment, reject_ended_vod): idx
-            for idx, entry in enumerate(entries)
-        }
-        for future in as_completed(future_to_idx):
-            idx = future_to_idx[future]
-            try:
-                results[idx] = bool(future.result())
-            except Exception:
-                results[idx] = False
+    to_check = [
+        (idx, entry) for idx, entry in enumerate(entries)
+        if not (isinstance(entry, dict) and entry.get('_playable_verified') is True)
+    ]
+    for idx, entry in enumerate(entries):
+        if isinstance(entry, dict) and entry.get('_playable_verified') is True:
+            results[idx] = True
 
-    playable = [entry for entry, ok in zip(entries, results) if ok]
+    if to_check:
+        with ThreadPoolExecutor(max_workers=max_workers) as pool:
+            future_to_idx = {
+                pool.submit(is_stream_playable, entry, timeout, check_segment, reject_ended_vod): idx
+                for idx, entry in to_check
+            }
+            for future in as_completed(future_to_idx):
+                idx = future_to_idx[future]
+                try:
+                    results[idx] = bool(future.result())
+                except Exception:
+                    results[idx] = False
+
+    playable = []
+    for entry, ok in zip(entries, results):
+        if ok:
+            cleaned = dict(entry) if isinstance(entry, dict) else entry
+            if isinstance(cleaned, dict):
+                cleaned.pop('_playable_verified', None)
+            playable.append(cleaned)
     return playable, {
-        'checked': total,
+        'checked': len(to_check),
         'playable': len(playable),
         'removed': max(0, total - len(playable)),
     }
@@ -494,6 +525,8 @@ def ppv_catalog(fetcher, now=None, verify_playable=None):
     probe_stats = {'checked': raw_candidates, 'playable': raw_candidates, 'removed': 0}
     if verify_playable and entries:
         entries, probe_stats = filter_playable_with_stats(entries)
+        for entry in entries:
+            entry['_playable_verified'] = True
 
     return catalog, entries, {
         'status': 'partial' if errors else ('direct-hls' if entries else 'embed-only'),
@@ -542,12 +575,20 @@ def decorate(entries, catalog, verify_playable=None):
     for entry in entries:
         if not isinstance(entry, dict):
             continue
-        url = entry.get('url')
+        url = (entry.get('url') or '').strip()
         if not url:
             continue
-        if is_blocked_referrer(extract_referrer(entry), entry.get('page'), url):
+        if is_blocked_referrer(
+            extract_referrer(entry),
+            entry.get('http-referrer'),
+            entry.get('referer'),
+            entry.get('page'),
+            url,
+        ):
             continue
-        by_url[url].append(dict(entry))
+        item = dict(entry)
+        item['url'] = url
+        by_url[url].append(item)
 
     unique = []
     for url, aliases in sorted(by_url.items()):
