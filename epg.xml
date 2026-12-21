@@ -84,13 +84,13 @@
   </programme>
   <programme start="20261225010000 +0000" stop="20261225040000 +0000" channel="live.a6b214907c7a09ef">
     <title>TNA — Feed 1</title>
-    <category>Live</category>
+    <category>TNA</category>
     <desc>Scheduled: Dec 25 @ 09:00 AM PHT (table)</desc>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
   </programme>
   <programme start="20261225010000 +0000" stop="20261225040000 +0000" channel="live.81cb3ed1699ff63c">
     <title>TNA — Feed 2</title>
-    <category>Live</category>
+    <category>TNA</category>
     <desc>Scheduled: Dec 25 @ 09:00 AM PHT (table)</desc>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
   </programme>
