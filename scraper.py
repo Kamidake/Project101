@@ -13,6 +13,8 @@ import time
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
+
 from epg import EPG_URL, write_xmltv
 from metadata import (
     clean_title,
@@ -36,13 +38,55 @@ DEFAULT_UA = (
     'Chrome/131.0.0.0 Safari/537.36'
 )
 TIMEOUT = 12
-FAIL_ON_EMPTY = os.getenv('FAIL_ON_EMPTY_PLAYABLE', '1').strip().lower() in ('1', 'true', 'yes', 'on')
-PUBLISH_UNVERIFIED_ON_EMPTY = os.getenv('PUBLISH_UNVERIFIED_ON_EMPTY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
-WRITE_BLANK_ON_EMPTY = os.getenv('WRITE_BLANK_ON_EMPTY', '0').strip().lower() in ('1', 'true', 'yes', 'on')
-SCRAPE_ALL_BASES = os.getenv('SCRAPE_ALL_BASES', '0').strip().lower() in ('1', 'true', 'yes', 'on')
-SCRAPE_MERGE_BASES = os.getenv('SCRAPE_MERGE_BASES', '0').strip().lower() in ('1', 'true', 'yes', 'on')
-PROBE_ALL_UAS = os.getenv('PROBE_ALL_UAS', '1').strip().lower() in ('1', 'true', 'yes', 'on')
-MAX_UA_PROBES = max(1, int(os.getenv('MAX_UA_PROBES', '14')))
+
+
+def env_bool(name, default):
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+def env_int(name, default, minimum=None):
+    raw = os.getenv(name)
+    if raw is None:
+        value = default
+    else:
+        try:
+            value = int(raw.strip())
+        except (TypeError, ValueError):
+            value = default
+    if minimum is not None:
+        return max(minimum, value)
+    return value
+
+
+FAIL_ON_EMPTY = env_bool('FAIL_ON_EMPTY_PLAYABLE', True)
+PUBLISH_UNVERIFIED_ON_EMPTY = env_bool('PUBLISH_UNVERIFIED_ON_EMPTY', False)
+WRITE_BLANK_ON_EMPTY = env_bool('WRITE_BLANK_ON_EMPTY', False)
+SCRAPE_ALL_BASES = env_bool('SCRAPE_ALL_BASES', False)
+SCRAPE_MERGE_BASES = env_bool('SCRAPE_MERGE_BASES', False)
+PROBE_ALL_UAS = env_bool('PROBE_ALL_UAS', True)
+MAX_UA_PROBES = env_int('MAX_UA_PROBES', 14, minimum=1)
+DEFAULT_EVENT_TZ = os.getenv('EVENT_DEFAULT_TZ', 'UTC').strip() or 'UTC'
+DEFAULT_EVENT_HOURS = env_int('EVENT_DEFAULT_DURATION_HOURS', 3, minimum=1)
+
+TZ_ALIASES = {
+    'UTC': ZoneInfo('UTC'),
+    'GMT': ZoneInfo('UTC'),
+    'EST': ZoneInfo('America/New_York'),
+    'EDT': ZoneInfo('America/New_York'),
+    'CST': ZoneInfo('America/Chicago'),
+    'CDT': ZoneInfo('America/Chicago'),
+    'MST': ZoneInfo('America/Denver'),
+    'MDT': ZoneInfo('America/Denver'),
+    'PST': ZoneInfo('America/Los_Angeles'),
+    'PDT': ZoneInfo('America/Los_Angeles'),
+    'PHT': ZoneInfo('Asia/Manila'),
+    'BST': ZoneInfo('Europe/London'),
+    'CET': ZoneInfo('Europe/Berlin'),
+    'CEST': ZoneInfo('Europe/Berlin'),
+}
 
 
 def clean_opt(value):
@@ -72,6 +116,130 @@ UA_CANDIDATES = (
 
 _HOST_UA_CACHE = {}
 _HOST_UA_LOCK = threading.Lock()
+
+
+def _resolve_tz(name):
+    cleaned = (name or '').strip()
+    upper = cleaned.upper()
+    if upper in TZ_ALIASES:
+        return TZ_ALIASES[upper]
+    try:
+        return ZoneInfo(cleaned)
+    except Exception:
+        return ZoneInfo('UTC')
+
+
+def parse_event_datetime(raw, default_tz=DEFAULT_EVENT_TZ):
+    text = ' '.join(clean_opt(raw).split())
+    if not text:
+        return None
+
+    default_zone = _resolve_tz(default_tz)
+
+    # ISO-8601 (handles Z and +/-HH:MM offsets)
+    iso_candidate = re.sub(r'Z$', '+00:00', text, flags=re.IGNORECASE)
+    try:
+        parsed = dt.datetime.fromisoformat(iso_candidate)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=default_zone)
+        return parsed.astimezone(dt.timezone.utc)
+    except ValueError:
+        pass
+
+    # Trailing timezone abbreviation/zone, e.g. "Dec 21, 2026 8:00 PM EST"
+    zone = default_zone
+    body = text
+    parts = text.rsplit(' ', 1)
+    if len(parts) == 2 and re.fullmatch(r'[A-Za-z/_+-]{2,20}', parts[1]):
+        candidate_zone = _resolve_tz(parts[1])
+        if candidate_zone != ZoneInfo('UTC') or parts[1].upper() in ('UTC', 'GMT'):
+            body, zone = parts[0], candidate_zone
+
+    for fmt in (
+        '%b %d, %Y %I:%M %p',
+        '%B %d, %Y %I:%M %p',
+        '%b %d %Y %I:%M %p',
+        '%B %d %Y %I:%M %p',
+        '%Y-%m-%d %H:%M:%S',
+        '%Y-%m-%d %H:%M',
+        '%Y-%m-%d %I:%M %p',
+        '%m/%d/%Y %I:%M %p',
+        '%m/%d/%Y %H:%M',
+    ):
+        try:
+            naive = dt.datetime.strptime(body, fmt)
+            return naive.replace(tzinfo=zone).astimezone(dt.timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def _extract_jsonld_schedule(text):
+    for match in re.finditer(
+        r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+        text,
+        flags=re.IGNORECASE | re.DOTALL,
+    ):
+        raw_json = html.unescape(match.group(1)).strip()
+        if not raw_json:
+            continue
+        try:
+            payload = json.loads(raw_json)
+        except Exception:
+            continue
+
+        stack = payload if isinstance(payload, list) else [payload]
+        while stack:
+            item = stack.pop()
+            if isinstance(item, list):
+                stack.extend(item)
+                continue
+            if not isinstance(item, dict):
+                continue
+            if '@graph' in item and isinstance(item['@graph'], list):
+                stack.extend(item['@graph'])
+            kind = str(item.get('@type') or '').lower()
+            if 'event' in kind or 'broadcast' in kind:
+                start = parse_event_datetime(item.get('startDate'))
+                if start:
+                    end = parse_event_datetime(item.get('endDate'))
+                    return start, end, 'jsonld'
+    return None, None, 'none'
+
+
+def extract_event_schedule(text):
+    """Extract (start_utc, end_utc, source) from HTML page content."""
+    if not text:
+        return None, None, 'none'
+
+    start, end, source = _extract_jsonld_schedule(text)
+    if start:
+        return start, end or (start + dt.timedelta(hours=DEFAULT_EVENT_HOURS)), source
+
+    # HTML <time datetime="..."> or data-* attributes
+    for match in re.finditer(
+        r'<(?:time|span|div|p)[^>]*(?:datetime|data-start|data-event-time|data-time)=["\']([^"\']+)["\'][^>]*>',
+        text,
+        flags=re.IGNORECASE,
+    ):
+        start = parse_event_datetime(match.group(1))
+        if start:
+            return start, start + dt.timedelta(hours=DEFAULT_EVENT_HOURS), 'html_attr'
+
+    # Visible text fallback (e.g. "Dec 21, 2026 8:00 PM EST" or "2026-12-21 21:00 UTC")
+    plain = re.sub(r'<[^>]+>', ' ', html.unescape(text))
+    plain = ' '.join(plain.split())
+    text_patterns = (
+        r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4}\s+\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s+[A-Z]{2,5})?\b',
+        r'\b\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2})?(?:\s*(?:Z|[+-]\d{2}:?\d{2}|[A-Z]{2,5}))?\b',
+    )
+    for pattern in text_patterns:
+        for match in re.finditer(pattern, plain, flags=re.IGNORECASE):
+            start = parse_event_datetime(match.group(0))
+            if start:
+                return start, start + dt.timedelta(hours=DEFAULT_EVENT_HOURS), 'text'
+
+    return None, None, 'none'
 
 
 def _ua_pool_for_host(host):
@@ -113,11 +281,11 @@ def _origin_from_referer(referer):
     return ''
 
 
-def fetch(url, referer=BASE):
-    referer = clean_opt(referer) or BASE
+def fetch(url, referer=None):
+    default_ref = clean_opt(referer) or BASE
     for attempt in range(2):
         try:
-            with urlopen(Request(url, headers={'User-Agent': UA, 'Referer': referer}), timeout=TIMEOUT) as response:
+            with urlopen(Request(url, headers={'User-Agent': UA, 'Referer': default_ref}), timeout=TIMEOUT) as response:
                 return response.read(2_000_000).decode('utf-8', errors='replace')
         except Exception:
             if attempt:
@@ -154,8 +322,7 @@ class Links(HTMLParser):
             self.heading = False
 
 
-def internal_links(text, page, base=None):
-    base = base or BASE
+def internal_links(text, page, base):
     parser = Links()
     parser.feed(text)
     for href, label in parser.links:
@@ -206,33 +373,14 @@ def extract_sources(text, page, domain_loader=load_domains):
     return sorted(sources)
 
 
-def live_media(url, referer, depth=0):
-    """Require a live media manifest and a reachable segment, not just HTTP 200."""
-    if depth > 3:
-        return False
-    text = fetch(url, referer)
-    if not text.lstrip('\ufeff').startswith('#EXTM3U') or '#EXT-X-ENDLIST' in text:
-        return False
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
-        variants = [line for line in lines if not line.startswith('#')]
-        return any(live_media(urljoin(url, variant), referer, depth + 1) for variant in variants[:3])
-    segments = [line for line in lines if not line.startswith('#')]
-    if not segments or '#EXTINF:' not in text:
-        return False
-    segment = urljoin(url, segments[-1])
-    with urlopen(Request(segment, headers={'User-Agent': UA, 'Referer': referer, 'Range': 'bytes=0-1023'}), timeout=TIMEOUT) as response:
-        return bool(response.read(1024))
-
-
-def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0):
+def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0, default_referer=None):
     """Bounded unauthenticated HLS probe using a specific User-Agent."""
     if depth > 2:
         return 'unverified', 'max_depth'
     parsed = urlsplit(url)
     if parsed.scheme not in ('https', 'http') or not parsed.hostname or parsed.username:
         return 'unverified', 'invalid_url'
-    ref = clean_opt(referer) or BASE
+    ref = clean_opt(referer) or clean_opt(default_referer) or BASE
     headers = {
         'User-Agent': user_agent,
         'Referer': ref,
@@ -261,7 +409,9 @@ def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0):
         last_reason = 'variant_unverified'
         for variant in variants[:2]:
             try:
-                status, reason = inspect_hls_with_ua(urljoin(url, variant), ref, user_agent, timeout, depth + 1)
+                status, reason = inspect_hls_with_ua(
+                    urljoin(url, variant), ref, user_agent, timeout, depth + 1, default_referer=ref
+                )
                 if status == 'verified':
                     return status, reason
                 if status == 'reachable':
@@ -319,10 +469,13 @@ def inspect_hls_scan_uas(url, referer, timeout=6):
             _remember_host_ua(host, candidate_ua)
             return status, reason, candidate_ua, attempts
         if candidate_ua == candidates[0] and status == 'unverified' and reason not in (
-            'http_403',
+            'http_400',
             'http_401',
+            'http_403',
+            'http_406',
             'http_429',
             'html_challenge',
+            'manifest_error:RemoteDisconnected',
         ):
             break
 
@@ -389,21 +542,25 @@ def render(entries):
         if stream_status not in ('verified', 'reachable', 'unverified'):
             stream_status = 'unverified'
         user_agent = safe(entry.get('user_agent') or entry.get('http-user-agent') or UA)
-        lines += [
+        entry_lines = [
             f'#EXTINF:-1 tvg-id="{safe(entry.get("tvg_id", ""))}" tvg-name="{label}" '
             f'tvg-logo="{safe(entry.get("poster", ""))}" group-title="{safe(entry["group"])}" '
             f'x-stream-status="{stream_status}",{label}',
-            f'#EXTVLCOPT:http-referrer={referrer}',
-            f'#EXTVLCOPT:http-user-agent={user_agent}',
-            entry['url'],
         ]
+        if referrer:
+            entry_lines.append(f'#EXTVLCOPT:http-referrer={referrer}')
+        entry_lines.append(f'#EXTVLCOPT:http-user-agent={user_agent}')
+        entry_lines.append(entry['url'])
+        lines.extend(entry_lines)
     return '\n'.join(lines) + '\n'
 
 
 def write_playlist(path, content):
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(f'{path}.tmp')
     temporary.write_text(content, encoding='utf-8')
-    temporary.replace(path)
+    temporary.replace(target)
 
 
 def discover_roxie(base, pool):
@@ -443,6 +600,7 @@ def collect_roxie(pages, labels):
     for page, text in sorted(pages.items()):
         try:
             sources = extract_sources(text, page)
+            start_utc, end_utc, schedule_source = extract_event_schedule(text)
             for url in sources:
                 candidates.setdefault(url, []).append({
                     'name': clean_title(labels.get(page) or urlsplit(page).path.strip('/')),
@@ -450,6 +608,9 @@ def collect_roxie(pages, labels):
                     'provider': 'RoxieStreams',
                     'page': page,
                     'url': url,
+                    'start_utc': start_utc.isoformat() if start_utc else None,
+                    'end_utc': end_utc.isoformat() if end_utc else None,
+                    'schedule_source': schedule_source,
                 })
             if not sources and re.search(r'<(?:iframe|video)\b', text):
                 unsupported.append(page)
@@ -474,16 +635,14 @@ def discover_base_only(base, pool):
         'candidates': len(candidates),
         'errors': errors.copy(),
     }]
-    return pages, candidates, unsupported, errors, attempts
+    return pages, candidates, unsupported, errors, attempts, base
 
 
-def select_roxie(pool):
-    """Select a RoxieStreams mirror with failover across BASE and BACKUPS."""
-    global BASE
+def select_roxie(primary_base, pool):
+    """Select a RoxieStreams mirror with failover across primary_base and BACKUPS."""
     attempts = []
     best = None
-    for base in dict.fromkeys((BASE, *BACKUPS)):
-        BASE = base
+    for base in dict.fromkeys((primary_base, *BACKUPS)):
         try:
             pages, labels, errors = discover_roxie(base, pool)
             candidates, unsupported, source_errors = collect_roxie(pages, labels)
@@ -494,22 +653,22 @@ def select_roxie(pool):
             pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
         attempts.append({'base': base, 'pages': len(pages), 'errors': errors.copy()})
         if not errors:
-            return pages, candidates, unsupported, errors, attempts
+            return pages, candidates, unsupported, errors, attempts, base
         if candidates:
             if best is None or len(candidates) > len(best[2]):
                 best = (base, pages, candidates, unsupported, errors)
             if all(error.get('page') for error in errors):
                 print(f'Skipping {len(errors)} failed pages on {base}; continuing', flush=True)
-                return pages, candidates, unsupported, errors, attempts
+                return pages, candidates, unsupported, errors, attempts, base
         print(f'Incomplete discovery on {base}; trying backup', flush=True)
     if best is not None:
-        BASE, pages, candidates, unsupported, errors = best
-    return pages, candidates, unsupported, errors, attempts
+        base, pages, candidates, unsupported, errors = best
+        return pages, candidates, unsupported, errors, attempts, base
+    return pages, candidates, unsupported, errors, attempts, primary_base
 
 
-def scrape_all_roxie_bases(pool):
+def scrape_all_roxie_bases(primary_base, pool):
     """Crawl primary and backup RoxieStreams mirrors and merge candidates by URL."""
-    primary_base = BASE
     if not SCRAPE_ALL_BASES:
         return discover_base_only(primary_base, pool)
 
@@ -547,7 +706,26 @@ def scrape_all_roxie_bases(pool):
             tagged.setdefault('base', base)
             merged_errors.append(tagged)
 
-    return merged_pages, merged_candidates, merged_unsupported, merged_errors, attempts
+    return merged_pages, merged_candidates, merged_unsupported, merged_errors, attempts, primary_base
+
+
+def _merge_entry_schedules(entries):
+    """Propagate the earliest known schedule across aliases of the same URL/event."""
+    best_by_url = {}
+    for entry in entries:
+        start = entry.get('start_utc')
+        if not start:
+            continue
+        cur = best_by_url.get(entry['url'])
+        if cur is None or start < cur[0]:
+            best_by_url[entry['url']] = (start, entry.get('end_utc'), entry.get('schedule_source', 'none'))
+    for entry in entries:
+        if not entry.get('start_utc') and entry['url'] in best_by_url:
+            start, end, src = best_by_url[entry['url']]
+            entry['start_utc'] = start
+            entry['end_utc'] = end
+            entry['schedule_source'] = src
+    return entries
 
 
 def main():
@@ -555,9 +733,9 @@ def main():
     primary_base = BASE
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         if SCRAPE_ALL_BASES and SCRAPE_MERGE_BASES:
-            pages, candidates, unsupported, errors, attempts = scrape_all_roxie_bases(pool)
+            pages, candidates, unsupported, errors, attempts, active_base = scrape_all_roxie_bases(primary_base, pool)
         else:
-            pages, candidates, unsupported, errors, attempts = select_roxie(pool)
+            pages, candidates, unsupported, errors, attempts, active_base = select_roxie(primary_base, pool)
         print('Loading PPV public catalogue and direct HLS sources...', flush=True)
         catalog, ppv_entries, ppv_status = ppv_catalog(fetch)
         for entry in ppv_entries:
@@ -565,6 +743,7 @@ def main():
         entries = [dict(alias) for aliases in candidates.values() for alias in aliases]
         print(f'Checking {len(candidates)} HLS candidates from {len(pages)} pages...', flush=True)
 
+    entries = _merge_entry_schedules(entries)
     entries = decorate(entries, catalog)
     entries = [
         entry for entry in entries
@@ -575,6 +754,7 @@ def main():
     total_candidates = len(entries)
     playable_entries = []
     removed_streams = []
+    removed_seen = set()
     fallback_entries = []
 
     for entry in entries:
@@ -592,16 +772,20 @@ def main():
             entry['user_agent'] = info.get('user_agent') or entry.get('user_agent') or UA
             playable_entries.append(entry)
         else:
-            removed_streams.append({
-                'url': entry['url'],
-                'tvg_id': entry.get('tvg_id', ''),
-                'name': entry.get('display_name', entry.get('name', '')),
-                'status': status,
-                'reason': info.get('reason', 'unknown'),
-                'user_agent': info.get('user_agent', UA),
-                'ua_attempts_count': len(info.get('ua_attempts', [])),
-                'checked_at': info.get('checked_at'),
-            })
+            reason = info.get('reason', 'unknown')
+            dedup_key = (entry['url'], reason)
+            if dedup_key not in removed_seen:
+                removed_seen.add(dedup_key)
+                removed_streams.append({
+                    'url': entry['url'],
+                    'tvg_id': entry.get('tvg_id', ''),
+                    'name': entry.get('display_name', entry.get('name', '')),
+                    'status': status,
+                    'reason': reason,
+                    'user_agent': info.get('user_agent', UA),
+                    'ua_attempts_count': len(info.get('ua_attempts', [])),
+                    'checked_at': info.get('checked_at'),
+                })
             fallback_entry = dict(entry)
             fallback_entry['stream_status'] = 'unverified'
             fallback_entry['user_agent'] = info.get('user_agent') or entry.get('user_agent') or UA
@@ -648,7 +832,9 @@ def main():
         'ppv': ppv_status,
         'event_groups': len({e['event_id'] for e in entries if 'event_id' in e}),
         'event_posters': sum('assets/logos/' not in e.get('poster', '') for e in entries),
+        'scheduled_entries': sum(1 for e in entries if e.get('start_utc')),
         'roxie_source': primary_base,
+        'roxie_active_source': active_base,
         'roxie_attempts': attempts,
         'streams': [
             {
@@ -657,6 +843,9 @@ def main():
                 'name': e.get('display_name', e.get('name', '')),
                 'status': e['stream_status'],
                 'user_agent': e.get('user_agent', UA),
+                'start_utc': e.get('start_utc'),
+                'end_utc': e.get('end_utc'),
+                'schedule_source': e.get('schedule_source', 'none'),
                 'checked_at': probes.get(e['url'], {}).get('checked_at'),
             }
             for e in entries
