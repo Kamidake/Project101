@@ -116,6 +116,7 @@ UA_CANDIDATES = (
 
 _HOST_UA_CACHE = {}
 _HOST_UA_LOCK = threading.Lock()
+_LAST_ACTIVE_BASE = BASE
 
 
 def _resolve_tz(name):
@@ -322,7 +323,8 @@ class Links(HTMLParser):
             self.heading = False
 
 
-def internal_links(text, page, base):
+def internal_links(text, page, base=None):
+    base = base or BASE
     parser = Links()
     parser.feed(text)
     for href, label in parser.links:
@@ -371,6 +373,25 @@ def extract_sources(text, page, domain_loader=load_domains):
                 f'https://{subdomain or (default.group(1) if default else "admin2")}.{domain}/{path.lstrip("/")}'
             )
     return sorted(sources)
+
+
+def live_media(url, referer, depth=0):
+    """Require a live media manifest and a reachable segment, not just HTTP 200."""
+    if depth > 3:
+        return False
+    text = fetch(url, referer)
+    if not text.lstrip('\ufeff').startswith('#EXTM3U') or '#EXT-X-ENDLIST' in text:
+        return False
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
+        variants = [line for line in lines if not line.startswith('#')]
+        return any(live_media(urljoin(url, variant), referer, depth + 1) for variant in variants[:3])
+    segments = [line for line in lines if not line.startswith('#')]
+    if not segments or '#EXTINF:' not in text:
+        return False
+    segment = urljoin(url, segments[-1])
+    with urlopen(Request(segment, headers={'User-Agent': UA, 'Referer': referer, 'Range': 'bytes=0-1023'}), timeout=TIMEOUT) as response:
+        return bool(response.read(1024))
 
 
 def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0, default_referer=None):
@@ -619,10 +640,18 @@ def collect_roxie(pages, labels):
     return candidates, unsupported, errors
 
 
-def discover_base_only(base, pool):
+def _run_pool_task(pool, fn, *args):
+    if pool is not None:
+        return fn(*args, pool)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as temp_pool:
+        return fn(*args, temp_pool)
+
+
+def discover_base_only(base, pool=None):
     """Crawl only the primary base URL without trying backup mirrors."""
+    pages, labels, candidates, unsupported, errors = {}, {}, {}, [], []
     try:
-        pages, labels, errors = discover_roxie(base, pool)
+        pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
         candidates, unsupported, source_errors = collect_roxie(pages, labels)
         errors.extend(source_errors)
         if not candidates:
@@ -635,16 +664,19 @@ def discover_base_only(base, pool):
         'candidates': len(candidates),
         'errors': errors.copy(),
     }]
-    return pages, candidates, unsupported, errors, attempts, base
+    return pages, candidates, unsupported, errors, attempts
 
 
-def select_roxie(primary_base, pool):
-    """Select a RoxieStreams mirror with failover across primary_base and BACKUPS."""
+def select_roxie(pool=None):
+    """Select a RoxieStreams mirror with failover across BASE and BACKUPS."""
+    global _LAST_ACTIVE_BASE
+    primary_base = BASE
     attempts = []
     best = None
+    pages, candidates, unsupported, errors = {}, {}, [], []
     for base in dict.fromkeys((primary_base, *BACKUPS)):
         try:
-            pages, labels, errors = discover_roxie(base, pool)
+            pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
             candidates, unsupported, source_errors = collect_roxie(pages, labels)
             errors.extend(source_errors)
             if not candidates:
@@ -653,22 +685,29 @@ def select_roxie(primary_base, pool):
             pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
         attempts.append({'base': base, 'pages': len(pages), 'errors': errors.copy()})
         if not errors:
-            return pages, candidates, unsupported, errors, attempts, base
+            _LAST_ACTIVE_BASE = base
+            return pages, candidates, unsupported, errors, attempts
         if candidates:
             if best is None or len(candidates) > len(best[2]):
                 best = (base, pages, candidates, unsupported, errors)
             if all(error.get('page') for error in errors):
                 print(f'Skipping {len(errors)} failed pages on {base}; continuing', flush=True)
-                return pages, candidates, unsupported, errors, attempts, base
+                _LAST_ACTIVE_BASE = base
+                return pages, candidates, unsupported, errors, attempts
         print(f'Incomplete discovery on {base}; trying backup', flush=True)
     if best is not None:
         base, pages, candidates, unsupported, errors = best
-        return pages, candidates, unsupported, errors, attempts, base
-    return pages, candidates, unsupported, errors, attempts, primary_base
+        _LAST_ACTIVE_BASE = base
+    else:
+        _LAST_ACTIVE_BASE = primary_base
+    return pages, candidates, unsupported, errors, attempts
 
 
-def scrape_all_roxie_bases(primary_base, pool):
+def scrape_all_roxie_bases(pool=None):
     """Crawl primary and backup RoxieStreams mirrors and merge candidates by URL."""
+    global _LAST_ACTIVE_BASE
+    primary_base = BASE
+    _LAST_ACTIVE_BASE = primary_base
     if not SCRAPE_ALL_BASES:
         return discover_base_only(primary_base, pool)
 
@@ -681,7 +720,7 @@ def scrape_all_roxie_bases(primary_base, pool):
 
     for base in bases:
         try:
-            pages, labels, errors = discover_roxie(base, pool)
+            pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
             candidates, unsupported, source_errors = collect_roxie(pages, labels)
             errors.extend(source_errors)
             if not candidates:
@@ -706,7 +745,7 @@ def scrape_all_roxie_bases(primary_base, pool):
             tagged.setdefault('base', base)
             merged_errors.append(tagged)
 
-    return merged_pages, merged_candidates, merged_unsupported, merged_errors, attempts, primary_base
+    return merged_pages, merged_candidates, merged_unsupported, merged_errors, attempts
 
 
 def _merge_entry_schedules(entries):
@@ -728,14 +767,25 @@ def _merge_entry_schedules(entries):
     return entries
 
 
+def _unpack_discovery_result(result, fallback_base):
+    if len(result) == 6:
+        pages, candidates, unsupported, errors, attempts, active_base = result
+        return pages, candidates, unsupported, errors, attempts, active_base
+    pages, candidates, unsupported, errors, attempts = result
+    return pages, candidates, unsupported, errors, attempts, _LAST_ACTIVE_BASE or fallback_base
+
+
 def main():
     print('Discovering stream pages...', flush=True)
     primary_base = BASE
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         if SCRAPE_ALL_BASES and SCRAPE_MERGE_BASES:
-            pages, candidates, unsupported, errors, attempts, active_base = scrape_all_roxie_bases(primary_base, pool)
+            raw_result = scrape_all_roxie_bases(pool)
         else:
-            pages, candidates, unsupported, errors, attempts, active_base = select_roxie(primary_base, pool)
+            raw_result = select_roxie(pool)
+        pages, candidates, unsupported, errors, attempts, active_base = _unpack_discovery_result(
+            raw_result, primary_base
+        )
         print('Loading PPV public catalogue and direct HLS sources...', flush=True)
         catalog, ppv_entries, ppv_status = ppv_catalog(fetch)
         for entry in ppv_entries:
