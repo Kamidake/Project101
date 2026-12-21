@@ -18,7 +18,7 @@
   </channel>
   <channel id="live.81cb3ed1699ff63c">
     <display-name>TNA — Feed 2</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/tna.png" />
   </channel>
   <channel id="live.9839392d458c9fcc">
     <display-name>Phoenix Suns vs Minnesota Timberwolves</display-name>
@@ -30,7 +30,7 @@
   </channel>
   <channel id="live.a6b214907c7a09ef">
     <display-name>TNA — Feed 1</display-name>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/tna.png" />
   </channel>
   <channel id="live.a8921b46a11e8895">
     <display-name>Memphis Grizzlies vs New Orleans Pelicans</display-name>
@@ -74,13 +74,13 @@
     <title>TNA — Feed 1</title>
     <category>TNA</category>
     <desc>Scheduled: Dec 25 @ 09:00 AM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/tna.png" />
   </programme>
   <programme start="20261225010000 +0000" stop="20261225040000 +0000" channel="live.81cb3ed1699ff63c">
     <title>TNA — Feed 2</title>
     <category>TNA</category>
     <desc>Scheduled: Dec 25 @ 09:00 AM PHT (table)</desc>
-    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/tna.png" />
   </programme>
   <programme start="20261222003000 +0000" stop="20261222033000 +0000" channel="live.4e05893217110266">
     <title>Chicago Bulls vs Miami Heat</title>
