@@ -580,6 +580,11 @@ def decorate(entries, catalog, verify_playable=None):
     for url, aliases in sorted(by_url.items()):
         aliases.sort(key=lambda e: (e.get('provider', 'RoxieStreams'), e.get('page', ''), e.get('name', '')))
         entry = aliases[0]
+        for alias in aliases:
+            if alias.get('start_utc') and not entry.get('start_utc'):
+                entry['start_utc'] = alias['start_utc']
+                entry['end_utc'] = alias.get('end_utc')
+                entry['schedule_source'] = alias.get('schedule_source', 'none')
         names = {event_key(e.get('name') or '') for e in aliases}
         entry['provider'] = ' + '.join(sorted({e.get('provider', 'RoxieStreams') for e in aliases}))
         is_shared = len(names) > 1
@@ -595,7 +600,9 @@ def decorate(entries, catalog, verify_playable=None):
             if match:
                 entry['name'] = clean_title(match['name'])
                 entry['poster'] = match.get('poster') or entry.get('poster') or ''
-                entry['starts_at'] = _safe_int(match.get('starts_at'), _safe_int(entry.get('starts_at'), 0))
+                cat_start = _safe_int(match.get('starts_at'), 0)
+                if cat_start and not entry.get('start_utc'):
+                    entry['starts_at'] = cat_start
             identity = entry.get('identity') or f'{entry["provider"]}:{urlsplit(url).netloc}:{urlsplit(url).path}'
             entry['poster'] = entry.get('poster') or fallback_logo(entry.get('group') or 'Live')
 
