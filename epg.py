@@ -108,8 +108,17 @@ def build_xmltv(
         poster = str(entry.get('poster') or '').strip()
 
         cat_match = cat_by_key.get(event_key(base_name))
-        start = _safe_int(entry.get('starts_at'), 0) or _parse_utc_epoch(entry.get('start_utc'))
-        stop = _safe_int(entry.get('ends_at'), 0) or _parse_utc_epoch(entry.get('end_utc'))
+        scraped_start = _parse_utc_epoch(entry.get('start_utc'))
+        scraped_stop = _parse_utc_epoch(entry.get('end_utc'))
+        schedule_source = str(entry.get('schedule_source') or '').strip()
+
+        if schedule_source in ('table', 'jsonld') and scraped_start > 0:
+            start = scraped_start
+            stop = scraped_stop
+        else:
+            start = _safe_int(entry.get('starts_at'), 0) or scraped_start
+            stop = _safe_int(entry.get('ends_at'), 0) or scraped_stop
+
         has_explicit_schedule = start > 0
 
         if cat_match:
@@ -134,7 +143,6 @@ def build_xmltv(
             continue
         seen_programmes.add(dedup_key)
 
-        schedule_source = str(entry.get('schedule_source') or '').strip()
         start_text = _format_pht_start(start)
 
         prog_lines = [
