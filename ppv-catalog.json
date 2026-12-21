@@ -12,30 +12,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Utah Jazz vs Cleveland Cavaliers",
-    "poster": "https://static.ppvservices.st/assets/thumb/573d04f23e28c328c72f616c1627b316-thumbnail.jpg",
-    "tag": "NBA",
-    "category": "Basketball",
-    "uri": "nba/2026-12-20/utah-cle",
-    "starts_at": 1797807600,
-    "ends_at": 1797818400,
-    "page": "https://ppv.st/live/nba/2026-12-20/utah-cle",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
-    "name": "Sacramento Kings vs Miami Heat",
-    "poster": "https://static.ppvservices.st/assets/thumb/08430c74dd1899b5b7779bbdb0fd14af-thumbnail.jpg",
-    "tag": "NBA",
-    "category": "Basketball",
-    "uri": "nba/2026-12-20/sac-mia",
-    "starts_at": 1797807600,
-    "ends_at": 1797818400,
-    "page": "https://ppv.st/live/nba/2026-12-20/sac-mia",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Oklahoma City Thunder vs Atlanta Hawks",
     "poster": "https://static.ppvservices.st/assets/thumb/deb3be40f0e56ce91d95d4c43ec29e07-thumbnail.jpg",
     "tag": "NBA",
