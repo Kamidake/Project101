@@ -45,6 +45,7 @@ BLOCKED_REFERRER_RE = re.compile(
     r'(?:^|[^a-z0-9])(?:' + '|'.join(re.escape(w) for w in BLOCKED_REFERRER_WORDS) + r')(?:$|[^a-z0-9])',
     flags=re.I,
 )
+EXT_X_KEY_URI_RE = re.compile(r'#EXT-X-KEY:[^#\r\n]*URI="([^"]+)"', flags=re.I)
 
 
 def _decode_fully(value, max_rounds=3):
@@ -265,13 +266,27 @@ def _manifest_uris(body):
     ]
 
 
+def _check_encryption_keys(manifest_url, body, headers, timeout):
+    for match in EXT_X_KEY_URI_RE.finditer(body or ''):
+        key_uri = match.group(1).strip()
+        if not key_uri or key_uri.startswith('data:'):
+            continue
+        resolved = urljoin(manifest_url, key_uri)
+        key_headers = dict(headers)
+        key_headers.pop('Range', None)
+        ok, _, key_ct, key_body = _check_url_with_retry(resolved, key_headers, timeout=timeout, max_bytes=64, retries=0)
+        if not ok or not key_body or _looks_like_html(key_ct, key_body):
+            return False
+    return True
+
+
 def is_stream_playable(
     entry,
     timeout=PLAYABLE_TIMEOUT,
     check_segment=PLAYABLE_CHECK_SEGMENT,
     reject_ended_vod=REJECT_ENDED_VOD,
 ):
-    """Return True if the HLS manifest (and optionally first segment) is reachable and live."""
+    """Return True if the HLS manifest, keys, and media segments are reachable and live."""
     url = (entry or {}).get('url') or ''
     if not hls_url(url):
         return False
@@ -283,6 +298,8 @@ def is_stream_playable(
     if not ok or not body or _looks_like_html(content_type, body) or '#EXTM3U' not in body:
         return False
     if reject_ended_vod and '#EXT-X-ENDLIST' in body:
+        return False
+    if not _check_encryption_keys(url, body, headers, timeout):
         return False
 
     if not check_segment:
@@ -303,28 +320,34 @@ def is_stream_playable(
     if '#EXTM3U' in target_body:
         if reject_ended_vod and '#EXT-X-ENDLIST' in target_body:
             return False
+        if not _check_encryption_keys(first_uri, target_body, seg_headers, timeout):
+            return False
         media_uris = _manifest_uris(target_body)
         if not media_uris:
             return False
-        seg_url = urljoin(first_uri, media_uris[0])
-        ok, _, seg_ct, seg_body = _check_url_with_retry(seg_url, seg_headers, timeout=timeout, max_bytes=1024)
-        return bool(ok and seg_body and not _looks_like_html(seg_ct, seg_body))
+        for rel in media_uris[:2]:
+            seg_url = urljoin(first_uri, rel)
+            ok, _, seg_ct, seg_body = _check_url_with_retry(seg_url, seg_headers, timeout=timeout, max_bytes=1024)
+            if not ok or not seg_body or _looks_like_html(seg_ct, seg_body):
+                return False
+        return True
 
     return True
 
 
-def filter_playable_entries(
+def filter_playable_with_stats(
     entries,
     max_workers=PLAYABLE_WORKERS,
     timeout=PLAYABLE_TIMEOUT,
     check_segment=PLAYABLE_CHECK_SEGMENT,
     reject_ended_vod=REJECT_ENDED_VOD,
 ):
-    """Remove unplayable streams while preserving input order."""
-    if not entries:
-        return []
+    """Remove unplayable streams while preserving order and returning probe counts."""
+    total = len(entries or [])
+    if total == 0:
+        return [], {'checked': 0, 'playable': 0, 'removed': 0}
 
-    results = [False] * len(entries)
+    results = [False] * total
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         future_to_idx = {
             pool.submit(is_stream_playable, entry, timeout, check_segment, reject_ended_vod): idx
@@ -337,7 +360,33 @@ def filter_playable_entries(
             except Exception:
                 results[idx] = False
 
-    return [entry for entry, ok in zip(entries, results) if ok]
+    playable = [entry for entry, ok in zip(entries, results) if ok]
+    return playable, {
+        'checked': total,
+        'playable': len(playable),
+        'removed': max(0, total - len(playable)),
+    }
+
+
+def filter_playable_entries(
+    entries,
+    max_workers=PLAYABLE_WORKERS,
+    timeout=PLAYABLE_TIMEOUT,
+    check_segment=PLAYABLE_CHECK_SEGMENT,
+    reject_ended_vod=REJECT_ENDED_VOD,
+):
+    """Remove unplayable streams while preserving input order."""
+    playable, _ = filter_playable_with_stats(
+        entries,
+        max_workers=max_workers,
+        timeout=timeout,
+        check_segment=check_segment,
+        reject_ended_vod=reject_ended_vod,
+    )
+    return playable
+
+
+verify_playable_entries = filter_playable_entries
 
 
 def ppv_catalog(fetcher, now=None, verify_playable=None):
@@ -442,15 +491,16 @@ def ppv_catalog(fetcher, now=None, verify_playable=None):
                 embed_only += 1
 
     raw_candidates = len(entries)
+    probe_stats = {'checked': raw_candidates, 'playable': raw_candidates, 'removed': 0}
     if verify_playable and entries:
-        entries = filter_playable_entries(entries)
+        entries, probe_stats = filter_playable_with_stats(entries)
 
     return catalog, entries, {
         'status': 'partial' if errors else ('direct-hls' if entries else 'embed-only'),
         'active_events': len(catalog),
         'raw_direct_candidates': raw_candidates,
         'direct_candidates': len(entries),
-        'removed_unplayable': max(0, raw_candidates - len(entries)),
+        'removed_unplayable': probe_stats['removed'],
         'embed_only_events': embed_only,
         'errors': errors,
     }
@@ -465,9 +515,10 @@ def fallback_logo(group):
     return LOGO_BASE + LOGOS.get(group, 'live') + '.png'
 
 
-def decorate(entries, catalog, verify_playable=False):
+def decorate(entries, catalog, verify_playable=None):
     """Dedupe exact URLs, optionally drop unplayable feeds, merge matching events, number feeds."""
-    if verify_playable and entries:
+    should_verify = CHECK_PLAYABLE if verify_playable is None else bool(verify_playable)
+    if should_verify and entries:
         entries = filter_playable_entries(entries)
 
     metadata = {}
