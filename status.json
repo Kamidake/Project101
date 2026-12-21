@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-21T08:00:52.940241+00:00",
+  "updated_utc": "2026-12-21T08:41:29.766177+00:00",
   "pages": 36,
   "candidate_urls": 35,
   "checked_entries": 19,
@@ -18,16 +18,18 @@
   "errors": [],
   "ppv": {
     "status": "embed-only",
-    "active_events": 16,
+    "active_events": 17,
     "raw_direct_candidates": 0,
     "direct_candidates": 0,
     "removed_unplayable": 0,
-    "embed_only_events": 16,
+    "embed_only_events": 17,
     "errors": []
   },
   "event_groups": 14,
   "event_posters": 0,
+  "scheduled_entries": 0,
   "roxie_source": "https://roxiestreams.info/",
+  "roxie_active_source": "https://roxiestreams.info/",
   "roxie_attempts": [
     {
       "base": "https://roxiestreams.info/",
@@ -42,7 +44,10 @@
       "name": "AEW \u2014 Feed 1",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/aewalt.m3u8",
@@ -50,7 +55,10 @@
       "name": "AEW \u2014 Feed 2",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ncaa.m3u8",
@@ -58,7 +66,10 @@
       "name": "App State vs Middle Tennessee \u2014 Feed 2",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppv.m3u8",
@@ -66,7 +77,10 @@
       "name": "Miller vs Yoka: The Showdown II",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppv2.m3u8",
@@ -74,7 +88,10 @@
       "name": "TNA \u2014 Feed 1",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppvalt.m3u8",
@@ -82,7 +99,10 @@
       "name": "TNA \u2014 Feed 2",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba5.m3u8",
@@ -90,7 +110,10 @@
       "name": "Chicago Bulls vs Miami Heat",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba10.m3u8",
@@ -98,7 +121,10 @@
       "name": "Denver Nuggets vs Los Angeles Clippers",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba9.m3u8",
@@ -106,7 +132,10 @@
       "name": "Indiana Pacers vs Los Angeles Lakers",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba7.m3u8",
@@ -114,7 +143,10 @@
       "name": "Memphis Grizzlies vs New Orleans Pelicans",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba8.m3u8",
@@ -122,7 +154,10 @@
       "name": "Milwaukee Bucks vs San Antonio Spurs \u2014 Feed 1",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba8alt.m3u8",
@@ -130,7 +165,10 @@
       "name": "Milwaukee Bucks vs San Antonio Spurs \u2014 Feed 2",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba2.m3u8",
@@ -138,7 +176,10 @@
       "name": "New York Knicks vs Cleveland Cavaliers",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba.m3u8",
@@ -146,7 +187,10 @@
       "name": "Philadelphia 76ers vs Charlotte Hornets",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba6.m3u8",
@@ -154,7 +198,10 @@
       "name": "Phoenix Suns vs Minnesota Timberwolves",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba4.m3u8",
@@ -162,7 +209,10 @@
       "name": "Portland Trail Blazers vs Brooklyn Nets",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin.formaturamaxi.com.br/nba3.m3u8",
@@ -170,7 +220,10 @@
       "name": "Sacramento Kings vs Orlando Magic",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "start_utc": null,
+      "end_utc": null,
+      "schedule_source": "none",
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     }
   ],
   "removed_streams": [
@@ -182,7 +235,7 @@
       "reason": "no_ua_attempts",
       "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       "ua_attempts_count": 14,
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/wwe.m3u8",
@@ -192,7 +245,7 @@
       "reason": "no_ua_attempts",
       "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       "ua_attempts_count": 1,
-      "checked_at": "2026-12-21T08:00:51.655203+00:00"
+      "checked_at": "2026-12-21T08:41:26.145837+00:00"
     }
   ]
 }
