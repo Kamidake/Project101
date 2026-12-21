@@ -53,12 +53,9 @@ def _xmltv_ts(epoch_seconds: int) -> str:
     return stamp.strftime('%Y%m%d%H%M%S +0000')
 
 
-def _format_utc_window(start_epoch: int, stop_epoch: int) -> str:
+def _format_utc_start(start_epoch: int) -> str:
     start_dt = dt.datetime.fromtimestamp(start_epoch, tz=dt.timezone.utc)
-    stop_dt = dt.datetime.fromtimestamp(stop_epoch, tz=dt.timezone.utc)
-    if start_dt.date() == stop_dt.date():
-        return f"{start_dt.strftime('%Y-%m-%d %H:%M')} - {stop_dt.strftime('%H:%M UTC')}"
-    return f"{start_dt.strftime('%Y-%m-%d %H:%M')} - {stop_dt.strftime('%Y-%m-%d %H:%M UTC')}"
+    return start_dt.strftime('%b %d @ %H:%M UTC')
 
 
 def _catalog_index(catalog: Iterable[Mapping[str, object]] | None) -> dict[str, Mapping[str, object]]:
@@ -137,7 +134,7 @@ def build_xmltv(
         seen_programmes.add(dedup_key)
 
         schedule_source = str(entry.get('schedule_source') or '').strip()
-        window_text = _format_utc_window(start, stop)
+        start_text = _format_utc_start(start)
 
         prog_lines = [
             f'  <programme start="{_xmltv_ts(start)}" stop="{_xmltv_ts(stop)}" channel="{escape(tvg_id)}">',
@@ -147,11 +144,11 @@ def build_xmltv(
         if cat_match and cat_match.get('category'):
             prog_lines.append(f'    <sub-title>{escape(str(cat_match["category"]))}</sub-title>')
         if has_explicit_schedule or (schedule_source and schedule_source != 'none'):
-            desc = f'Scheduled: {window_text}'
+            desc = f'Scheduled: {start_text}'
             if schedule_source and schedule_source != 'none':
                 desc += f' ({schedule_source})'
         else:
-            desc = f'Live window: {window_text}'
+            desc = f'Live: {start_text}'
         prog_lines.append(f'    <desc>{escape(desc)}</desc>')
         if poster:
             prog_lines.append(f'    <icon src="{escape(poster)}" />')
