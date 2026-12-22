@@ -15,7 +15,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-from epg import EPG_URL, resolve_tvg_id, write_xmltv
+from epg import EPG_URL, build_xmltv, resolve_tvg_id
 from metadata import (
     clean_title,
     decorate,
@@ -769,6 +769,17 @@ def write_playlist(path, content):
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = Path(f'{path}.tmp')
     temporary.write_text(content, encoding='utf-8')
+    temporary.replace(target)
+
+
+def write_xmltv(path, entries, catalog=None):
+    xml_content = build_xmltv(entries, catalog=catalog)
+    if isinstance(xml_content, bytes):
+        xml_content = xml_content.decode('utf-8')
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = Path(f'{path}.tmp')
+    temporary.write_text(xml_content, encoding='utf-8')
     temporary.replace(target)
 
 
