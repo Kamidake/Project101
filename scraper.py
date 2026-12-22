@@ -916,8 +916,14 @@ def main():
             enriched['user_agent'] = info['user_agent']
         entries.append(enriched)
 
-    entries = decorate(entries)
-    catalog_entries = ppv_catalog(entries) if entries else []
+    catalog = []
+    if entries:
+        try:
+            catalog = ppv_catalog(entries)
+        except Exception:
+            catalog = []
+
+    entries = decorate(entries, catalog)
     playable = [e for e in entries if e.get('stream_status') in ('verified', 'reachable')]
 
     if playable:
@@ -933,7 +939,7 @@ def main():
         write_playlist(playlist_path, render([]))
 
     try:
-        write_xmltv(epg_path, catalog_entries or entries)
+        write_xmltv(epg_path, catalog or entries)
     except Exception:
         pass
 
