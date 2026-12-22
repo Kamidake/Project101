@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 from metadata import event_key, extract_referrer, is_blocked_referrer
 
 DEFAULT_DURATION_SECONDS = 4 * 3600
-DEFAULT_EPG_SHIFT_HOURS = 0.0
+DEFAULT_EPG_SHIFT_HOURS = 8.0
 MAX_ENDED_EPG_SECONDS = 60 * 60
 XML_INVALID_CHARS_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
 NBA_PREFIX_RE = re.compile(r'^\s*NBA\s*[:\-–—]?\s*', re.IGNORECASE)
