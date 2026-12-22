@@ -108,6 +108,14 @@ def _fallback_tvg_id(entry: Mapping[str, object]) -> str:
     return f'{slug}.{digest}'
 
 
+def resolve_tvg_id(entry: Mapping[str, object]) -> str:
+    """Return explicit tvg_id or a deterministic fallback matching playlist.m3u."""
+    explicit = str(entry.get('tvg_id') or '').strip()
+    if explicit:
+        return explicit
+    return _fallback_tvg_id(entry)
+
+
 def _normalize_catalog(catalog: object) -> list[Mapping[str, object]]:
     if isinstance(catalog, Mapping):
         for key in ('events', 'items', 'streams', 'catalog'):
@@ -234,7 +242,7 @@ def build_xmltv(
         title = str(entry.get('display_name') or entry.get('name') or 'Live Stream').strip()
         group = str(entry.get('group') or 'Live').strip()
         poster = str(entry.get('poster') or '').strip()
-        tvg_id = str(entry.get('tvg_id') or '').strip() or _fallback_tvg_id(entry)
+        tvg_id = resolve_tvg_id(entry)
 
         cat_match = _match_catalog(entry, cat_by_key)
         if is_epg_expired(entry, cat_match, now=now_ts):
