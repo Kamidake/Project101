@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-22T06:00:33.828601+00:00",
+  "validation_mode": "lightweight_hls",
+  "base": "https://roxiestreams.info/",
+  "attempts": [
+    {
+      "base": "https://roxiestreams.info/",
+      "pages": 35,
+      "errors": []
+    }
+  ],
+  "pages_crawled": 35,
+  "candidate_urls": 5,
+  "total_entries": 5,
+  "playable_entries": 5,
+  "published_entries": 5,
+  "verified_urls": 5,
+  "reachable_urls": 5,
+  "unsupported_pages": [],
+  "errors": []
+}
