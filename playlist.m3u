@@ -19,11 +19,11 @@ https://admin2.formaturamaxi.com.br/ppv2.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/ppv-streams-2
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/ppvalt.m3u8
-#EXTINF:-1 tvg-id="live.4e05893217110266" tvg-name="Chicago Bulls vs Miami Heat" tvg-logo="https://static.ppvservices.st/assets/thumb/150dcb9ad7e48d6f99dbc00333dbe0cb-thumbnail.jpg" group-title="NBA" x-stream-status="verified",Chicago Bulls vs Miami Heat
+#EXTINF:-1 tvg-id="live.4e05893217110266" tvg-name="Chicago Bulls vs Miami Heat" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Chicago Bulls vs Miami Heat
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-5
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/nba5.m3u8
-#EXTINF:-1 tvg-id="live.f53396dafb2f0125" tvg-name="Denver Nuggets vs Los Angeles Clippers" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Denver Nuggets vs Los Angeles Clippers
+#EXTINF:-1 tvg-id="live.f53396dafb2f0125" tvg-name="Denver Nuggets vs Los Angeles Clippers" tvg-logo="https://static.ppvservices.st/assets/thumb/e17e34175e765c260952b0f0d2c24b11-thumbnail.jpg" group-title="NBA" x-stream-status="verified",Denver Nuggets vs Los Angeles Clippers
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-10
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/nba10.m3u8
@@ -31,11 +31,11 @@ https://admin2.formaturamaxi.com.br/nba10.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-9
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/nba9.m3u8
-#EXTINF:-1 tvg-id="live.a8921b46a11e8895" tvg-name="Memphis Grizzlies vs New Orleans Pelicans" tvg-logo="https://static.ppvservices.st/assets/thumb/70fdbb8a91c4000129944249ba58bead-thumbnail.jpg" group-title="NBA" x-stream-status="verified",Memphis Grizzlies vs New Orleans Pelicans
+#EXTINF:-1 tvg-id="live.a8921b46a11e8895" tvg-name="Memphis Grizzlies vs New Orleans Pelicans" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Memphis Grizzlies vs New Orleans Pelicans
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-7
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/nba7.m3u8
-#EXTINF:-1 tvg-id="live.1a6a9aeb6646aa63" tvg-name="Milwaukee Bucks vs San Antonio Spurs" tvg-logo="https://static.ppvservices.st/assets/thumb/92527f36e1c8b5b3df16039d23948e95-thumbnail.jpg" group-title="NBA" x-stream-status="verified",Milwaukee Bucks vs San Antonio Spurs
+#EXTINF:-1 tvg-id="live.1a6a9aeb6646aa63" tvg-name="Milwaukee Bucks vs San Antonio Spurs" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Milwaukee Bucks vs San Antonio Spurs
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-8
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/nba8.m3u8
@@ -51,11 +51,11 @@ https://admin2.formaturamaxi.com.br/nba.m3u8
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-1
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/nbaalt.m3u8
-#EXTINF:-1 tvg-id="live.9839392d458c9fcc" tvg-name="Phoenix Suns vs Minnesota Timberwolves" tvg-logo="https://static.ppvservices.st/assets/thumb/2674c3cbe5eb3896167fd01661005f20-thumbnail.jpg" group-title="NBA" x-stream-status="verified",Phoenix Suns vs Minnesota Timberwolves
+#EXTINF:-1 tvg-id="live.9839392d458c9fcc" tvg-name="Phoenix Suns vs Minnesota Timberwolves" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Phoenix Suns vs Minnesota Timberwolves
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-6
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/nba6.m3u8
-#EXTINF:-1 tvg-id="live.f1320cc92c40b210" tvg-name="Portland Trail Blazers vs Brooklyn Nets" tvg-logo="https://static.ppvservices.st/assets/thumb/dbf98e563d0be0cb19a0805076f523be-thumbnail.jpg" group-title="NBA" x-stream-status="verified",Portland Trail Blazers vs Brooklyn Nets
+#EXTINF:-1 tvg-id="live.f1320cc92c40b210" tvg-name="Portland Trail Blazers vs Brooklyn Nets" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/nba.png" group-title="NBA" x-stream-status="verified",Portland Trail Blazers vs Brooklyn Nets
 #EXTVLCOPT:http-referrer=https://roxiestreams.info/nba-streams-4
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36
 https://admin2.formaturamaxi.com.br/nba4.m3u8
