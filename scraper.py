@@ -15,7 +15,7 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-from epg import EPG_URL, write_xmltv
+from epg import EPG_URL, resolve_tvg_id, write_xmltv
 from metadata import (
     clean_title,
     decorate,
@@ -726,22 +726,33 @@ def _entry_referrer(entry):
     return clean_opt(entry.get('page') or extract_referrer(entry))
 
 
-def render(entries):
-    header = f'#EXTM3U x-tvg-url="{safe(EPG_URL)}" url-tvg="{safe(EPG_URL)}"'
-    lines = [header]
+def prepare_published_entries(entries):
+    """Filter expired/blocked entries and lock deterministic tvg_id values."""
+    prepared = []
     for entry in entries:
         if is_stream_expired(entry):
             continue
         referrer = _entry_referrer(entry)
         if is_blocked_referrer(referrer, extract_referrer(entry)):
             continue
+        item = dict(entry)
+        item['tvg_id'] = safe(resolve_tvg_id(item))
+        prepared.append(item)
+    return prepared
+
+
+def render(entries):
+    header = f'#EXTM3U x-tvg-url="{safe(EPG_URL)}" url-tvg="{safe(EPG_URL)}"'
+    lines = [header]
+    for entry in prepare_published_entries(entries):
+        referrer = _entry_referrer(entry)
         label = safe(entry.get('display_name', entry['name']))
         stream_status = entry.get('stream_status', 'unverified')
         if stream_status not in ('verified', 'reachable', 'unverified'):
             stream_status = 'unverified'
         user_agent = safe(entry.get('user_agent') or entry.get('http-user-agent') or UA)
         entry_lines = [
-            f'#EXTINF:-1 tvg-id="{safe(entry.get("tvg_id", ""))}" tvg-name="{label}" '
+            f'#EXTINF:-1 tvg-id="{entry["tvg_id"]}" tvg-name="{label}" '
             f'tvg-logo="{safe(entry.get("poster", ""))}" group-title="{safe(entry["group"])}" '
             f'x-stream-status="{stream_status}",{label}',
         ]
@@ -926,14 +937,18 @@ def main():
             enriched['user_agent'] = info['user_agent']
         entries.append(enriched)
 
-    catalog = []
+    catalog_items = []
     if entries:
         try:
-            catalog = ppv_catalog(entries)
+            raw_catalog = ppv_catalog(entries)
+            if isinstance(raw_catalog, tuple) and raw_catalog:
+                catalog_items = raw_catalog[0] if isinstance(raw_catalog[0], list) else []
+            elif isinstance(raw_catalog, list):
+                catalog_items = raw_catalog
         except Exception:
-            catalog = []
+            catalog_items = []
 
-    entries = decorate(entries, catalog)
+    entries = decorate(entries, catalog_items)
     playable = [e for e in entries if e.get('stream_status') in ('verified', 'reachable')]
     is_partial_discovery = bool(candidates) and bool(errors)
 
@@ -944,13 +959,15 @@ def main():
     else:
         publish_entries = []
 
-    if publish_entries:
-        write_playlist(playlist_path, render(publish_entries))
+    published_entries = prepare_published_entries(publish_entries)
+
+    if published_entries:
+        write_playlist(playlist_path, render(published_entries))
     elif WRITE_BLANK_ON_EMPTY:
         write_playlist(playlist_path, render([]))
 
     try:
-        write_xmltv(epg_path, catalog or entries)
+        write_xmltv(epg_path, published_entries, catalog=catalog_items)
     except Exception:
         pass
 
@@ -971,7 +988,7 @@ def main():
         'candidate_urls': len(candidates),
         'total_entries': len(entries),
         'playable_entries': len(playable),
-        'published_entries': len(publish_entries),
+        'published_entries': len(published_entries),
         'verified_urls': verified_urls,
         'reachable_urls': reachable_urls,
         'unsupported_pages': unsupported,
@@ -980,7 +997,7 @@ def main():
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
     Path(report_path).write_text(json.dumps(report, indent=2), encoding='utf-8')
 
-    if flat_entries and not publish_entries and fail_on_empty and not publish_unverified and not is_partial_discovery:
+    if flat_entries and not published_entries and fail_on_empty and not publish_unverified and not is_partial_discovery:
         raise SystemExit(1)
 
 
