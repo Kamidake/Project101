@@ -1,4 +1,5 @@
 import datetime as dt
+import os
 import re
 import unittest
 from unittest.mock import patch
@@ -241,6 +242,48 @@ class PlaylistEpgAlignmentTests(unittest.TestCase):
             missing_in_epg,
             f'Playlist tvg-id values missing from EPG channels: {sorted(missing_in_epg)}',
         )
+
+
+class EpgTimezoneShiftTests(unittest.TestCase):
+    def _sample_entries(self):
+        start_utc = dt.datetime(2026, 12, 23, 9, 0, tzinfo=dt.timezone.utc)
+        end_utc = dt.datetime(2026, 12, 23, 12, 0, tzinfo=dt.timezone.utc)
+        return start_utc, [
+            {
+                'tvg_id': 'aew.feed.1',
+                'name': 'AEW — Feed 1',
+                'group': 'AEW',
+                'page': 'https://roxiestreams.info/aew-1',
+                'url': 'https://cdn.example.com/aew1.m3u8',
+                'start_utc': start_utc.isoformat(),
+                'end_utc': end_utc.isoformat(),
+                'schedule_source': 'table',
+            }
+        ]
+
+    def test_build_xmltv_uses_pht_plus_0800_without_16h_shift(self):
+        start_utc, entries = self._sample_entries()
+        env_without_shift = {k: v for k, v in os.environ.items() if k != 'EPG_SHIFT_HOURS'}
+        with patch.dict(os.environ, env_without_shift, clear=True):
+            xmltv = epg.build_xmltv(entries, now=int(start_utc.timestamp()))
+
+        root = ET.fromstring(xmltv)
+        programme = root.find('programme')
+        self.assertIsNotNone(programme)
+        self.assertEqual(programme.attrib['start'], '20261223170000 +0800')
+        self.assertEqual(programme.attrib['stop'], '20261223200000 +0800')
+        self.assertEqual(programme.attrib['channel'], 'aew.feed.1')
+
+    def test_build_xmltv_respects_epg_shift_hours_override(self):
+        start_utc, entries = self._sample_entries()
+        with patch.dict(os.environ, {'EPG_SHIFT_HOURS': '2'}, clear=False):
+            xmltv = epg.build_xmltv(entries, now=int(start_utc.timestamp()))
+
+        root = ET.fromstring(xmltv)
+        programme = root.find('programme')
+        self.assertIsNotNone(programme)
+        self.assertEqual(programme.attrib['start'], '20261223190000 +0800')
+        self.assertEqual(programme.attrib['stop'], '20261223220000 +0800')
 
 
 if __name__ == '__main__':
