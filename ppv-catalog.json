@@ -36,18 +36,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Northern Illinois Huskies vs Arizona Wildcats",
-    "poster": "https://static.ppvservices.st/assets/thumb/0285b4b30f7edba8e9a4af6407127cd4-thumbnail.jpg",
-    "tag": "College Basketball",
-    "category": "Basketball",
-    "uri": "cbb/2026-12-21/niu-ariz",
-    "starts_at": 1797904800,
-    "ends_at": 1797915600,
-    "page": "https://ppv.st/live/cbb/2026-12-21/niu-ariz",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Indiana Pacers vs Los Angeles Lakers",
     "poster": "https://static.ppvservices.st/assets/thumb/3b4784f14d32fc021ac87460eca7bf1b-thumbnail.jpg",
     "tag": "NBA",
@@ -116,18 +104,6 @@
     "starts_at": 0,
     "ends_at": 14400,
     "page": "https://ppv.st/live/nhl-network-29780",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
-    "name": "Utah Mammoth vs Vancouver Canucks",
-    "poster": "https://static.ppvservices.st/assets/thumb/d36e851f464bfa1fe2d9f1d38fbf67c9-thumbnail.jpg",
-    "tag": "NHL",
-    "category": "Ice Hockey",
-    "uri": "nhl/2026-12-21/uta-van",
-    "starts_at": 1797904800,
-    "ends_at": 1797915600,
-    "page": "https://ppv.st/live/nhl/2026-12-21/uta-van",
     "referer": "https://ppv.st/",
     "http-referrer": "https://ppv.st/"
   },
