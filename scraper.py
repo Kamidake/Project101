@@ -70,6 +70,8 @@ PROBE_ALL_UAS = env_bool('PROBE_ALL_UAS', True)
 MAX_UA_PROBES = env_int('MAX_UA_PROBES', 14, minimum=1)
 DEFAULT_EVENT_TZ = os.getenv('EVENT_DEFAULT_TZ', 'Asia/Manila').strip() or 'Asia/Manila'
 DEFAULT_EVENT_HOURS = env_int('EVENT_DEFAULT_DURATION_HOURS', 3, minimum=1)
+EVENT_GRACE_MINUTES = env_int('EVENT_EXPIRED_GRACE_MINUTES', 60, minimum=0)
+DROP_EXPIRED_EVENTS = env_bool('DROP_EXPIRED_EVENTS', True)
 
 TZ_ALIASES = {
     'UTC': ZoneInfo('UTC'),
@@ -146,6 +148,43 @@ def _norm_url(url, base_url=None):
     return urlunsplit((scheme, netloc, path, parts.query, ''))
 
 
+def _parse_iso_utc(value):
+    if not value:
+        return None
+    if isinstance(value, dt.datetime):
+        parsed = value
+    else:
+        text = str(value).strip()
+        if not text:
+            return None
+        try:
+            parsed = dt.datetime.fromisoformat(text.replace('Z', '+00:00'))
+        except ValueError:
+            return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt.timezone.utc)
+    return parsed.astimezone(dt.timezone.utc)
+
+
+def is_stream_expired(entry, now=None, grace_minutes=EVENT_GRACE_MINUTES):
+    """Return True if the entry's scheduled end (or start + default duration) passed > grace_minutes ago."""
+    now_utc = (now or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    end_dt = _parse_iso_utc(entry.get('end_utc'))
+    if end_dt is None:
+        start_dt = _parse_iso_utc(entry.get('start_utc'))
+        if start_dt is None:
+            return False
+        end_dt = start_dt + dt.timedelta(hours=DEFAULT_EVENT_HOURS)
+    cutoff = now_utc - dt.timedelta(minutes=grace_minutes)
+    return end_dt <= cutoff
+
+
+def filter_active_entries(entries, now=None, grace_minutes=EVENT_GRACE_MINUTES):
+    if not DROP_EXPIRED_EVENTS:
+        return list(entries)
+    return [e for e in entries if not is_stream_expired(e, now=now, grace_minutes=grace_minutes)]
+
+
 def _is_countdown_text(text):
     return bool(re.search(r'\b\d+\s*d\s+\d+\s*h\s+\d+\s*m', text, flags=re.IGNORECASE))
 
@@ -157,7 +196,6 @@ def parse_event_datetime(raw, default_tz=DEFAULT_EVENT_TZ):
 
     default_zone = _resolve_tz(default_tz)
 
-    # ISO-8601 (handles Z and +/-HH:MM offsets)
     iso_candidate = re.sub(r'Z$', '+00:00', text, flags=re.IGNORECASE)
     try:
         parsed = dt.datetime.fromisoformat(iso_candidate)
@@ -167,7 +205,6 @@ def parse_event_datetime(raw, default_tz=DEFAULT_EVENT_TZ):
     except ValueError:
         pass
 
-    # Trailing timezone abbreviation/zone, e.g. "Dec 21, 2026 8:00 PM EST"
     zone = default_zone
     body = text
     parts = text.rsplit(' ', 1)
@@ -284,7 +321,6 @@ class _TableScheduleParser(HTMLParser):
             self.cell_is_th = False
         elif self.in_row and tag == 'tr':
             if self.cells and not any(h for h in self.headers) and all(c.strip() for c in self.cells):
-                # Header row rendered with <td>
                 candidate_headers = [' '.join(html.unescape(c).split()).lower() for c in self.cells]
                 if any('start' in h or 'countdown' in h or 'event' in h for h in candidate_headers):
                     self.headers = candidate_headers
@@ -349,7 +385,6 @@ def extract_event_schedule(text):
     if start:
         return start, end or (start + dt.timedelta(hours=DEFAULT_EVENT_HOURS)), source
 
-    # HTML <time datetime="..."> or data-* attributes
     for match in re.finditer(
         r'<(?:time|span|div|p)[^>]*(?:datetime|data-start|data-event-time|data-time)=["\']([^"\']+)["\'][^>]*>',
         text,
@@ -359,7 +394,6 @@ def extract_event_schedule(text):
         if start:
             return start, start + dt.timedelta(hours=DEFAULT_EVENT_HOURS), 'html_attr'
 
-    # Visible text fallback (including comma-after-year table format)
     plain = re.sub(r'<[^>]+>', ' ', html.unescape(text))
     plain = ' '.join(plain.split())
     text_patterns = (
@@ -414,8 +448,8 @@ def _origin_from_referer(referer):
     return ''
 
 
-def fetch(url, referer=None):
-    default_ref = clean_opt(referer) or BASE
+def fetch(url, referer=None, base_url=None):
+    default_ref = clean_opt(referer) or (base_url or BASE)
     for attempt in range(2):
         try:
             with urlopen(Request(url, headers={'User-Agent': UA, 'Referer': default_ref}), timeout=TIMEOUT) as response:
@@ -464,7 +498,8 @@ def internal_links(text, page, base=None):
         parts = urlsplit(url)
         if parts.scheme not in ('http', 'https'):
             continue
-        if parts.hostname in ROXIE_HOSTS:
+        host = (parts.hostname or '').lower()
+        if host in ROXIE_HOSTS:
             target = urlsplit(base)
             url = urlunsplit((target.scheme, target.netloc, parts.path, parts.query, ''))
             parts = urlsplit(url)
@@ -491,10 +526,11 @@ def extract_sources(text, page, domain_loader=load_domains):
         return sorted(sources)
     default = re.search(r"function\s+getRandomStream\([^)]*subdomain\s*=\s*['\"]([^'\"]+)", text)
     domains = []
+    origin = _origin_from_referer(page) or page
     for name in set(re.findall(r"fetch\(\s*['\"]([^'\"]+\.txt)['\"]", text)):
         domains += [
             d.strip()
-            for d in domain_loader(urljoin(page, name), page).splitlines()
+            for d in domain_loader(urljoin(page, name), origin).splitlines()
             if re.fullmatch(r'[A-Za-z0-9.-]+', d.strip())
         ]
     if not domains:
@@ -660,19 +696,24 @@ def verify_candidates(entries):
             state, reason, matched_ua, attempts = inspect_hls_scan_uas(url, referer)
         except Exception as exc:
             state, reason, matched_ua, attempts = 'unverified', f'probe_error:{type(exc).__name__}', UA, []
-        return url, {
+        return (url, referer), {
             'status': state,
             'reason': reason,
             'user_agent': matched_ua,
+            'referer': referer,
             'ua_attempts': attempts,
             'checked_at': checked_at,
         }
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         results = {}
-        for url, info in pool.map(probe, pairs.values()):
-            prev = results.get(url)
-            if prev is None or rank.get(info['status'], 0) > rank.get(prev['status'], 0):
+        for key, info in pool.map(probe, pairs.values()):
+            url, _ = key
+            prev_pair = results.get(key)
+            if prev_pair is None or rank.get(info['status'], 0) > rank.get(prev_pair['status'], 0):
+                results[key] = info
+            prev_url = results.get(url)
+            if prev_url is None or rank.get(info['status'], 0) > rank.get(prev_url['status'], 0):
                 results[url] = info
         return results
 
@@ -689,6 +730,8 @@ def render(entries):
     header = f'#EXTM3U x-tvg-url="{safe(EPG_URL)}" url-tvg="{safe(EPG_URL)}"'
     lines = [header]
     for entry in entries:
+        if is_stream_expired(entry):
+            continue
         referrer = _entry_referrer(entry)
         if is_blocked_referrer(referrer, extract_referrer(entry)):
             continue
@@ -729,7 +772,7 @@ def discover_roxie(base, pool):
         if len(pages) + len(batch) > 200:
             raise RuntimeError('Crawl exceeded 200 pages; review website structure')
         pending = set()
-        futures = {pool.submit(fetch, url, base): url for url in batch}
+        futures = {pool.submit(fetch, url, base, base): url for url in batch}
         for future in concurrent.futures.as_completed(futures):
             page = futures[future]
             try:
@@ -748,7 +791,7 @@ def discover_roxie(base, pool):
     return pages, labels, errors
 
 
-def collect_roxie(pages, labels, base_url=None):
+def collect_roxie(pages, labels, base_url=None, now=None, grace_minutes=EVENT_GRACE_MINUTES):
     errors = []
     candidates = {}
     unsupported = []
@@ -781,6 +824,14 @@ def collect_roxie(pages, labels, base_url=None):
                 unsupported.append(page)
         except Exception as exc:
             errors.append({'page': page, 'error': str(exc)})
+
+    for url in list(candidates.keys()):
+        active = filter_active_entries(candidates[url], now=now, grace_minutes=grace_minutes)
+        if active:
+            candidates[url] = active
+        else:
+            candidates.pop(url, None)
+
     return candidates, unsupported, errors
 
 
@@ -813,7 +864,7 @@ def discover_base_only(base, pool=None):
 
 def select_roxie(pool=None):
     """Select a RoxieStreams mirror with failover across BASE and BACKUPS."""
-    global BASE, _LAST_ACTIVE_BASE
+    global _LAST_ACTIVE_BASE
     primary_base = BASE
     attempts = []
     best = None
@@ -829,255 +880,11 @@ def select_roxie(pool=None):
             pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
         attempts.append({'base': base, 'pages': len(pages), 'errors': errors.copy()})
         if not errors:
-            BASE = base
             _LAST_ACTIVE_BASE = base
             return pages, candidates, unsupported, errors, attempts
         if candidates:
             if best is None or len(candidates) > len(best[2]):
-                best = (base, pages, candidates, unsupported, errors)
-            if all(error.get('page') for error in errors):
-                print(f'Skipping {len(errors)} failed pages on {base}; continuing', flush=True)
-                BASE = base
-                _LAST_ACTIVE_BASE = base
-                return pages, candidates, unsupported, errors, attempts
-        print(f'Incomplete discovery on {base}; trying backup', flush=True)
+                best = (pages, candidates, unsupported, errors)
     if best is not None:
-        base, pages, candidates, unsupported, errors = best
-        BASE = base
-        _LAST_ACTIVE_BASE = base
-    else:
-        _LAST_ACTIVE_BASE = primary_base
+        pages, candidates, unsupported, errors = best
     return pages, candidates, unsupported, errors, attempts
-
-
-def scrape_all_roxie_bases(pool=None):
-    """Crawl primary and backup RoxieStreams mirrors and merge candidates by URL."""
-    global _LAST_ACTIVE_BASE
-    primary_base = BASE
-    _LAST_ACTIVE_BASE = primary_base
-    if not SCRAPE_ALL_BASES:
-        return discover_base_only(primary_base, pool)
-
-    merged_pages = {}
-    merged_candidates = {}
-    merged_unsupported = []
-    merged_errors = []
-    attempts = []
-    bases = list(dict.fromkeys((primary_base, *BACKUPS)))
-
-    for base in bases:
-        try:
-            pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
-            candidates, unsupported, source_errors = collect_roxie(pages, labels, base_url=base)
-            errors.extend(source_errors)
-            if not candidates:
-                errors.append({'error': 'No HLS sources discovered'})
-        except Exception as exc:
-            pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
-
-        attempts.append({
-            'base': base,
-            'pages': len(pages),
-            'candidates': len(candidates),
-            'errors': errors.copy(),
-        })
-        merged_pages.update(pages)
-        for url, aliases in candidates.items():
-            merged_candidates.setdefault(url, []).extend(aliases)
-        for page in unsupported:
-            if page not in merged_unsupported:
-                merged_unsupported.append(page)
-        for err in errors:
-            tagged = dict(err)
-            tagged.setdefault('base', base)
-            merged_errors.append(tagged)
-
-    return merged_pages, merged_candidates, merged_unsupported, merged_errors, attempts
-
-
-def _merge_entry_schedules(entries):
-    """Propagate known schedules only across aliases sharing the same (url, page)."""
-    best_by_key = {}
-    for entry in entries:
-        start = entry.get('start_utc')
-        if not start:
-            continue
-        key = (entry['url'], _norm_url(entry.get('page') or ''))
-        cur = best_by_key.get(key)
-        if cur is None or start < cur[0]:
-            best_by_key[key] = (start, entry.get('end_utc'), entry.get('schedule_source', 'none'))
-    for entry in entries:
-        if not entry.get('start_utc'):
-            key = (entry['url'], _norm_url(entry.get('page') or ''))
-            if key in best_by_key:
-                start, end, src = best_by_key[key]
-                entry['start_utc'] = start
-                entry['end_utc'] = end
-                entry['schedule_source'] = src
-    return entries
-
-
-def _unpack_discovery_result(result, fallback_base):
-    if len(result) == 6:
-        pages, candidates, unsupported, errors, attempts, active_base = result
-        return pages, candidates, unsupported, errors, attempts, active_base
-    pages, candidates, unsupported, errors, attempts = result
-    return pages, candidates, unsupported, errors, attempts, _LAST_ACTIVE_BASE or fallback_base
-
-
-def main():
-    print('Discovering stream pages...', flush=True)
-    primary_base = BASE
-    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-        if SCRAPE_ALL_BASES and SCRAPE_MERGE_BASES:
-            raw_result = scrape_all_roxie_bases(pool)
-        else:
-            raw_result = select_roxie(pool)
-        pages, candidates, unsupported, errors, attempts, active_base = _unpack_discovery_result(
-            raw_result, primary_base
-        )
-        print('Loading PPV public catalogue and direct HLS sources...', flush=True)
-        catalog, ppv_entries, ppv_status = ppv_catalog(fetch)
-        for entry in ppv_entries:
-            candidates.setdefault(entry['url'], []).append(entry)
-        entries = [dict(alias) for aliases in candidates.values() for alias in aliases]
-        print(f'Checking {len(candidates)} HLS candidates from {len(pages)} pages...', flush=True)
-
-    entries = _merge_entry_schedules(entries)
-    entries = decorate(entries, catalog)
-    entries = [
-        entry for entry in entries
-        if not is_blocked_referrer(_entry_referrer(entry), extract_referrer(entry))
-    ]
-
-    probes = verify_candidates(entries)
-    total_candidates = len(entries)
-    playable_entries = []
-    removed_streams = []
-    removed_seen = set()
-    fallback_entries = []
-
-    for entry in entries:
-        info = probes.get(entry['url'])
-        if info is None:
-            entry.setdefault('stream_status', 'unverified')
-            playable_entries.append(entry)
-            continue
-        status = info.get('status', 'unverified')
-        is_playable = info.get('playable')
-        if is_playable is None:
-            is_playable = status in ('verified', 'reachable')
-        if is_playable:
-            entry['stream_status'] = status if status in ('verified', 'reachable') else 'verified'
-            entry['user_agent'] = info.get('user_agent') or entry.get('user_agent') or UA
-            playable_entries.append(entry)
-        else:
-            reason = info.get('reason', 'unknown')
-            dedup_key = (entry['url'], reason)
-            if dedup_key not in removed_seen:
-                removed_seen.add(dedup_key)
-                removed_streams.append({
-                    'url': entry['url'],
-                    'tvg_id': entry.get('tvg_id', ''),
-                    'name': entry.get('display_name', entry.get('name', '')),
-                    'status': status,
-                    'reason': reason,
-                    'user_agent': info.get('user_agent', UA),
-                    'ua_attempts_count': len(info.get('ua_attempts', [])),
-                    'checked_at': info.get('checked_at'),
-                })
-            fallback_entry = dict(entry)
-            fallback_entry['stream_status'] = 'unverified'
-            fallback_entry['user_agent'] = info.get('user_agent') or entry.get('user_agent') or UA
-            fallback_entries.append(fallback_entry)
-
-    fallback_used = False
-    blank_playlist_written = False
-    if playable_entries:
-        entries = playable_entries
-    elif PUBLISH_UNVERIFIED_ON_EMPTY and fallback_entries:
-        entries = fallback_entries
-        fallback_used = True
-        print(
-            f'No playable streams verified from runner; publishing {len(entries)} unverified entries.',
-            flush=True,
-        )
-    else:
-        entries = []
-
-    removed_count = len(removed_streams)
-    counts = {
-        state: sum(e['stream_status'] == state for e in entries)
-        for state in ('verified', 'reachable', 'unverified')
-    }
-
-    report = {
-        'updated_utc': dt.datetime.now(dt.timezone.utc).isoformat(),
-        'pages': len(pages),
-        'candidate_urls': len(candidates),
-        'checked_entries': total_candidates,
-        'removed_urls': removed_count,
-        'live_urls': counts['verified'],
-        'published_urls': len(entries),
-        'fallback_unverified_published': fallback_used,
-        'blank_playlist_written': blank_playlist_written,
-        'unverified_urls': counts['unverified'],
-        'verified_urls': counts['verified'],
-        'reachable_urls': counts['reachable'],
-        'not_checked_urls': 0,
-        'validation_mode': 'lightweight_hls',
-        'unavailable_urls': removed_count,
-        'unsupported_pages': unsupported,
-        'errors': errors,
-        'ppv': ppv_status,
-        'event_groups': len({e['event_id'] for e in entries if 'event_id' in e}),
-        'event_posters': sum('assets/logos/' not in e.get('poster', '') for e in entries),
-        'scheduled_entries': sum(1 for e in entries if e.get('start_utc')),
-        'roxie_source': primary_base,
-        'roxie_active_source': active_base,
-        'roxie_attempts': attempts,
-        'streams': [
-            {
-                'url': e['url'],
-                'tvg_id': e.get('tvg_id', ''),
-                'name': e.get('display_name', e.get('name', '')),
-                'status': e['stream_status'],
-                'user_agent': e.get('user_agent', UA),
-                'start_utc': e.get('start_utc'),
-                'end_utc': e.get('end_utc'),
-                'schedule_source': e.get('schedule_source', 'none'),
-                'checked_at': probes.get(e['url'], {}).get('checked_at'),
-            }
-            for e in entries
-        ],
-        'removed_streams': removed_streams,
-    }
-    Path('ppv-catalog.json').write_text(json.dumps(catalog, indent=2) + '\n', encoding='utf-8')
-
-    if not entries:
-        if WRITE_BLANK_ON_EMPTY:
-            blank_header = f'#EXTM3U x-tvg-url="{safe(EPG_URL)}" url-tvg="{safe(EPG_URL)}"\n'
-            write_playlist('playlist.m3u', blank_header)
-            blank_playlist_written = True
-            report['blank_playlist_written'] = True
-            Path('status.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-            print(json.dumps(report, indent=2))
-            print('No playable streams found; wrote blank playlist.m3u.', flush=True)
-            return
-        Path('status.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-        print(json.dumps(report, indent=2))
-        if FAIL_ON_EMPTY:
-            raise RuntimeError('No entries discovered; playlist was not updated. See status.json.')
-        print('No entries to publish; preserving existing playlist.m3u.', flush=True)
-        return
-
-    Path('status.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-    print(json.dumps(report, indent=2))
-    write_xmltv('epg.xml', entries, catalog=catalog)
-    if errors:
-        print(f'Publishing partial discovery; {len(errors)} errors recorded in status.json.', flush=True)
-    write_playlist('playlist.m3u', render(entries))
-
-
-if __name__ == '__main__':
-    main()
