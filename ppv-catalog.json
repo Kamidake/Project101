@@ -36,18 +36,6 @@
     "http-referrer": "https://ppv.st/"
   },
   {
-    "name": "Utah State Aggies vs George Washington Revolutionaries",
-    "poster": "https://static.ppvservices.st/assets/thumb/eafa447c4855f86951ab10b5572d45fe-thumbnail.jpg",
-    "tag": "College Basketball",
-    "category": "Basketball",
-    "uri": "cbb/2026-12-21/usu-gw",
-    "starts_at": 1797895800,
-    "ends_at": 1797906600,
-    "page": "https://ppv.st/live/cbb/2026-12-21/usu-gw",
-    "referer": "https://ppv.st/",
-    "http-referrer": "https://ppv.st/"
-  },
-  {
     "name": "Philadelphia 76ers vs Charlotte Hornets",
     "poster": "https://static.ppvservices.st/assets/thumb/be4944ec3ff6abe18207fc167d5e2be2-thumbnail.jpg",
     "tag": "NBA",
