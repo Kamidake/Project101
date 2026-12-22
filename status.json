@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-12-22T00:00:59.057260+00:00",
+  "updated_utc": "2026-12-22T01:01:09.089582+00:00",
   "pages": 35,
-  "candidate_urls": 36,
-  "checked_entries": 18,
+  "candidate_urls": 35,
+  "checked_entries": 17,
   "removed_urls": 0,
-  "live_urls": 18,
-  "published_urls": 18,
+  "live_urls": 17,
+  "published_urls": 17,
   "fallback_unverified_published": false,
   "blank_playlist_written": false,
   "unverified_urls": 0,
-  "verified_urls": 18,
+  "verified_urls": 17,
   "reachable_urls": 0,
   "not_checked_urls": 0,
   "validation_mode": "lightweight_hls",
@@ -18,16 +18,16 @@
   "errors": [],
   "ppv": {
     "status": "embed-only",
-    "active_events": 26,
+    "active_events": 31,
     "raw_direct_candidates": 0,
     "direct_candidates": 0,
     "removed_unplayable": 0,
-    "embed_only_events": 26,
+    "embed_only_events": 31,
     "errors": []
   },
   "event_groups": 14,
-  "event_posters": 4,
-  "scheduled_entries": 18,
+  "event_posters": 9,
+  "scheduled_entries": 17,
   "roxie_source": "https://roxiestreams.info/",
   "roxie_active_source": "https://roxiestreams.info/",
   "roxie_attempts": [
@@ -47,7 +47,7 @@
       "start_utc": "2026-12-23T09:00:00+00:00",
       "end_utc": "2026-12-23T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/aewalt.m3u8",
@@ -58,7 +58,7 @@
       "start_utc": "2026-12-23T09:00:00+00:00",
       "end_utc": "2026-12-23T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppv.m3u8",
@@ -69,7 +69,7 @@
       "start_utc": "2026-12-24T09:00:00+00:00",
       "end_utc": "2026-12-24T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppv2.m3u8",
@@ -80,7 +80,7 @@
       "start_utc": "2026-12-24T09:00:00+00:00",
       "end_utc": "2026-12-24T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/ppvalt.m3u8",
@@ -91,7 +91,7 @@
       "start_utc": "2026-12-24T09:00:00+00:00",
       "end_utc": "2026-12-24T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba5.m3u8",
@@ -102,7 +102,7 @@
       "start_utc": "2026-12-21T08:30:00+00:00",
       "end_utc": "2026-12-21T11:30:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba10.m3u8",
@@ -113,7 +113,7 @@
       "start_utc": "2026-12-21T11:30:00+00:00",
       "end_utc": "2026-12-21T14:30:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba9.m3u8",
@@ -124,7 +124,7 @@
       "start_utc": "2026-12-21T11:00:00+00:00",
       "end_utc": "2026-12-21T14:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba7.m3u8",
@@ -135,29 +135,18 @@
       "start_utc": "2026-12-21T09:00:00+00:00",
       "end_utc": "2026-12-21T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba8.m3u8",
       "tvg_id": "live.1a6a9aeb6646aa63",
-      "name": "Milwaukee Bucks vs San Antonio Spurs \u2014 Feed 1",
+      "name": "Milwaukee Bucks vs San Antonio Spurs",
       "status": "verified",
       "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
       "start_utc": "2026-12-21T09:00:00+00:00",
       "end_utc": "2026-12-21T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
-    },
-    {
-      "url": "https://admin2.formaturamaxi.com.br/nba8alt.m3u8",
-      "tvg_id": "live.1b2527c4c245c984",
-      "name": "Milwaukee Bucks vs San Antonio Spurs \u2014 Feed 2",
-      "status": "verified",
-      "user_agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36",
-      "start_utc": "2026-12-21T09:00:00+00:00",
-      "end_utc": "2026-12-21T12:00:00+00:00",
-      "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba2.m3u8",
@@ -168,7 +157,7 @@
       "start_utc": "2026-12-21T08:00:00+00:00",
       "end_utc": "2026-12-21T11:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba.m3u8",
@@ -179,7 +168,7 @@
       "start_utc": "2026-12-21T08:00:00+00:00",
       "end_utc": "2026-12-21T11:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nbaalt.m3u8",
@@ -190,7 +179,7 @@
       "start_utc": "2026-12-21T08:00:00+00:00",
       "end_utc": "2026-12-21T11:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba6.m3u8",
@@ -201,7 +190,7 @@
       "start_utc": "2026-12-21T09:00:00+00:00",
       "end_utc": "2026-12-21T12:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba4.m3u8",
@@ -212,7 +201,7 @@
       "start_utc": "2026-12-21T08:30:00+00:00",
       "end_utc": "2026-12-21T11:30:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/nba3.m3u8",
@@ -223,7 +212,7 @@
       "start_utc": "2026-12-21T08:00:00+00:00",
       "end_utc": "2026-12-21T11:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     },
     {
       "url": "https://admin2.formaturamaxi.com.br/wwe.m3u8",
@@ -234,7 +223,7 @@
       "start_utc": "2026-12-21T08:00:00+00:00",
       "end_utc": "2026-12-21T11:00:00+00:00",
       "schedule_source": "table",
-      "checked_at": "2026-12-22T00:00:57.583925+00:00"
+      "checked_at": "2026-12-22T01:01:08.441829+00:00"
     }
   ],
   "removed_streams": []
