@@ -943,8 +943,10 @@ def main():
     except Exception:
         pass
 
+    validation_mode = 'probe_ua_sweep' if PROBE_ALL_UAS else 'strict_hls'
     report = {
         'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(),
+        'validation_mode': validation_mode,
         'base': BASE,
         'attempts': attempts,
         'pages_crawled': len(pages),
@@ -958,7 +960,7 @@ def main():
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
     Path(report_path).write_text(json.dumps(report, indent=2), encoding='utf-8')
 
-    if not playable and FAIL_ON_EMPTY and not PUBLISH_UNVERIFIED_ON_EMPTY:
+    if flat_entries and not playable and FAIL_ON_EMPTY and not PUBLISH_UNVERIFIED_ON_EMPTY:
         raise SystemExit(1)
 
 
