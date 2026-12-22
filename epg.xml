@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="Project101">
+  <channel id="stream.da39a3ee">
+    <display-name>Live Stream</display-name>
+  </channel>
+  <programme start="20261222220730 +0000" stop="20261223020730 +0000" channel="stream.da39a3ee">
+    <title>Dec 22 | Live Stream</title>
+    <category>Live</category>
+    <desc>Live Stream — Live: Dec 22 @ 02:07 PM PHT</desc>
+  </programme>
 </tv>
