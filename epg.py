@@ -16,6 +16,7 @@ DEFAULT_DURATION_SECONDS = 4 * 3600
 DEFAULT_EPG_SHIFT_HOURS = 16.0
 MAX_ENDED_EPG_SECONDS = 60 * 60
 XML_INVALID_CHARS_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
+NBA_PREFIX_RE = re.compile(r'^\s*NBA\s*[:\-–—]?\s*', re.IGNORECASE)
 
 try:
     PHT: dt.tzinfo = ZoneInfo('Asia/Manila')
@@ -82,6 +83,11 @@ def _format_pht_start(start_epoch: int) -> str:
 def _format_pht_date(epoch_seconds: int) -> str:
     stamp = dt.datetime.fromtimestamp(int(epoch_seconds), tz=PHT)
     return stamp.strftime('%b %d, %Y')
+
+
+def _format_pht_short_date(epoch_seconds: int) -> str:
+    stamp = dt.datetime.fromtimestamp(int(epoch_seconds), tz=PHT)
+    return stamp.strftime('%b %d')
 
 
 def _xml_escape(value: object) -> str:
@@ -227,7 +233,9 @@ def build_xmltv(
             stop = start + default_duration_seconds
 
         start_text = _format_pht_start(start)
-        title_date = _format_pht_date(raw_schedule_epoch)
+        title_date = _format_pht_short_date(raw_schedule_epoch)
+        clean_title = NBA_PREFIX_RE.sub('', title).strip() or title
+        prog_title = f'{title_date} | {clean_title}'
 
         start += offset_sec
         stop += offset_sec
@@ -241,7 +249,7 @@ def build_xmltv(
 
         prog_lines = [
             f'  <programme start="{_xmltv_ts(start)}" stop="{_xmltv_ts(stop)}" channel="{_xml_escape(tvg_id)}">',
-            f'    <title>{_xml_escape(title_date)}</title>',
+            f'    <title>{_xml_escape(prog_title)}</title>',
             f'    <category>{_xml_escape(group)}</category>',
         ]
         if cat_match and cat_match.get('category'):
