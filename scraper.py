@@ -895,6 +895,9 @@ def main():
     epg_path = os.getenv('EPG_PATH', 'epg.xml')
     report_path = os.getenv('REPORT_PATH', 'report.json')
 
+    publish_unverified = env_bool('PUBLISH_UNVERIFIED_ON_EMPTY', PUBLISH_UNVERIFIED_ON_EMPTY)
+    fail_on_empty = env_bool('FAIL_ON_EMPTY_PLAYABLE', FAIL_ON_EMPTY)
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         if SCRAPE_ALL_BASES:
             pages, candidates, unsupported, errors, attempts = discover_base_only(BASE, pool=pool)
@@ -928,7 +931,7 @@ def main():
 
     if playable:
         publish_entries = playable
-    elif PUBLISH_UNVERIFIED_ON_EMPTY:
+    elif publish_unverified:
         publish_entries = entries
     else:
         publish_entries = []
@@ -943,6 +946,13 @@ def main():
     except Exception:
         pass
 
+    verified_urls = len({
+        e['url'] for e in entries if e.get('stream_status') == 'verified'
+    })
+    reachable_urls = len({
+        e['url'] for e in entries if e.get('stream_status') in ('verified', 'reachable')
+    })
+
     validation_mode = 'probe_ua_sweep' if PROBE_ALL_UAS else 'strict_hls'
     report = {
         'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -954,13 +964,22 @@ def main():
         'total_entries': len(entries),
         'playable_entries': len(playable),
         'published_entries': len(publish_entries),
+        'verified_urls': verified_urls,
+        'reachable_urls': reachable_urls,
         'unsupported_pages': unsupported,
         'errors': errors,
     }
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
     Path(report_path).write_text(json.dumps(report, indent=2), encoding='utf-8')
 
-    if flat_entries and not playable and FAIL_ON_EMPTY and not PUBLISH_UNVERIFIED_ON_EMPTY:
+    if not candidates and fail_on_empty:
+        runtime_err = next(
+            (err.get('error') for err in reversed(errors) if err.get('error')),
+            'No HLS sources discovered',
+        )
+        raise RuntimeError(runtime_err)
+
+    if flat_entries and not playable and fail_on_empty and not publish_unverified:
         raise SystemExit(1)
 
 
