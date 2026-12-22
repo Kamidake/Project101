@@ -1,6 +1,7 @@
 """Generate XMLTV EPG data from decorated IPTV entries and PPV catalog metadata."""
 from __future__ import annotations
 
+import argparse
 import datetime as dt
 import hashlib
 import json
@@ -221,6 +222,45 @@ def filter_expired_epg_entries(
     return kept
 
 
+def _entry_title(entry: Mapping[str, object], catalog_match: Mapping[str, object] | None) -> str:
+    for field in ('display_name', 'name', 'title'):
+        value = str(entry.get(field) or '').strip()
+        if value:
+            return value
+    if catalog_match:
+        for field in ('display_name', 'name', 'title'):
+            value = str(catalog_match.get(field) or '').strip()
+            if value:
+                return value
+    return resolve_tvg_id(entry)
+
+
+def _entry_category(entry: Mapping[str, object], catalog_match: Mapping[str, object] | None) -> str:
+    for field in ('group', 'category', 'league'):
+        value = str(entry.get(field) or '').strip()
+        if value:
+            return value
+    if catalog_match:
+        for field in ('group', 'category', 'league'):
+            value = str(catalog_match.get(field) or '').strip()
+            if value:
+                return value
+    return 'Live Events'
+
+
+def _entry_icon(entry: Mapping[str, object], catalog_match: Mapping[str, object] | None) -> str:
+    for field in ('poster', 'logo', 'icon'):
+        value = str(entry.get(field) or '').strip()
+        if value:
+            return value
+    if catalog_match:
+        for field in ('poster', 'logo', 'icon'):
+            value = str(catalog_match.get(field) or '').strip()
+            if value:
+                return value
+    return ''
+
+
 def build_xmltv(
     entries: Iterable[Mapping[str, object]],
     catalog: Iterable[Mapping[str, object]] | None = None,
@@ -234,3 +274,110 @@ def build_xmltv(
     now_ts = int(dt.datetime.now(dt.timezone.utc).timestamp()) if now is None else int(now)
     offset_sec = _env_shift_seconds() if shift_seconds is None else int(shift_seconds)
     cat_by_key = _catalog_index(catalog)
+
+    duration_sec = max(60, _safe_int(default_duration_seconds, DEFAULT_DURATION_SECONDS))
+    channels: dict[str, tuple[str, str]] = {}
+    programmes: list[str] = []
+
+    for entry in entries:
+        if not isinstance(entry, Mapping):
+            continue
+        referrer = str(entry.get('page') or extract_referrer(entry) or '').strip()
+        if is_blocked_referrer(referrer, extract_referrer(entry)):
+            continue
+
+        cat_match = _match_catalog(entry, cat_by_key)
+        if is_epg_expired(entry, cat_match, now=now_ts):
+            continue
+
+        channel_id = resolve_tvg_id(entry)
+        title = _entry_title(entry, cat_match)
+        category = _entry_category(entry, cat_match)
+        icon = _entry_icon(entry, cat_match)
+
+        channels.setdefault(channel_id, (title, icon))
+
+        start_epoch = (
+            _parse_utc_epoch(entry.get('start_utc'))
+            or _parse_utc_epoch(entry.get('starts_at'))
+            or (cat_match and (_parse_utc_epoch(cat_match.get('starts_at')) or _parse_utc_epoch(cat_match.get('start_utc'))))
+            or now_ts
+        )
+        end_epoch = resolve_epg_end_epoch(entry, cat_match)
+        if end_epoch <= start_epoch:
+            end_epoch = start_epoch + duration_sec
+
+        start_attr = _xmltv_ts(start_epoch + offset_sec)
+        stop_attr = _xmltv_ts(end_epoch + offset_sec)
+
+        desc_parts = [title]
+        if entry.get('start_utc') or entry.get('starts_at'):
+            desc_parts.append(f'Scheduled: {_format_pht_start(start_epoch)}')
+        if entry.get('provider'):
+            desc_parts.append(f'Source: {entry["provider"]}')
+        desc = ' | '.join(desc_parts)
+
+        prog_lines = [
+            f'  <programme start="{_xml_escape(start_attr)}" '
+            f'stop="{_xml_escape(stop_attr)}" '
+            f'channel="{_xml_escape(channel_id)}">',
+            f'    <title lang="en">{_xml_escape(title)}</title>',
+            f'    <desc lang="en">{_xml_escape(desc)}</desc>',
+            f'    <category lang="en">{_xml_escape(category)}</category>',
+        ]
+        if icon:
+            prog_lines.append(f'    <icon src="{_xml_escape(icon)}" />')
+        prog_lines.append('  </programme>')
+        programmes.append('\n'.join(prog_lines))
+
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        f'<tv generator-info-name="{_xml_escape(generator_name)}">',
+    ]
+    for channel_id, (title, icon) in channels.items():
+        lines.append(f'  <channel id="{_xml_escape(channel_id)}">')
+        lines.append(f'    <display-name>{_xml_escape(title)}</display-name>')
+        if icon:
+            lines.append(f'    <icon src="{_xml_escape(icon)}" />')
+        lines.append('  </channel>')
+
+    lines.extend(programmes)
+    lines.append('</tv>')
+    return '\n'.join(lines) + '\n'
+
+
+def write_xmltv(
+    path: str | os.PathLike[str],
+    entries: Iterable[Mapping[str, object]],
+    catalog: Iterable[Mapping[str, object]] | None = None,
+    **kwargs: object,
+) -> str:
+    """Write an XMLTV file atomically and return the generated XML string."""
+    xml_content = build_xmltv(entries, catalog=catalog, **kwargs)
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = Path(f'{path}.tmp')
+    temporary.write_text(xml_content, encoding='utf-8')
+    temporary.replace(target)
+    return xml_content
+
+
+def _cli(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description='Build XMLTV EPG from entries JSON.')
+    parser.add_argument('--entries', required=True, help='Path to JSON file containing entries.')
+    parser.add_argument('--catalog', help='Optional path to JSON file containing catalog items.')
+    parser.add_argument('--output', default='epg.xml', help='Output XMLTV path.')
+    args = parser.parse_args(argv)
+
+    entries_data = json.loads(Path(args.entries).read_text(encoding='utf-8'))
+    catalog_data = (
+        json.loads(Path(args.catalog).read_text(encoding='utf-8'))
+        if args.catalog
+        else None
+    )
+    write_xmltv(args.output, entries_data, catalog=catalog_data)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(_cli())
