@@ -864,7 +864,7 @@ def discover_base_only(base, pool=None):
 
 def select_roxie(pool=None):
     """Select a RoxieStreams mirror with failover across BASE and BACKUPS."""
-    global _LAST_ACTIVE_BASE
+    global BASE, _LAST_ACTIVE_BASE
     primary_base = BASE
     attempts = []
     best = None
@@ -879,12 +879,82 @@ def select_roxie(pool=None):
         except Exception as exc:
             pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
         attempts.append({'base': base, 'pages': len(pages), 'errors': errors.copy()})
-        if not errors:
+        if candidates:
+            BASE = base
             _LAST_ACTIVE_BASE = base
             return pages, candidates, unsupported, errors, attempts
-        if candidates:
-            if best is None or len(candidates) > len(best[2]):
-                best = (pages, candidates, unsupported, errors)
+        if best is None or len(pages) > len(best[0]):
+            best = (pages, candidates, unsupported, errors)
     if best is not None:
         pages, candidates, unsupported, errors = best
     return pages, candidates, unsupported, errors, attempts
+
+
+def main():
+    playlist_path = os.getenv('PLAYLIST_PATH', 'playlist.m3u')
+    epg_path = os.getenv('EPG_PATH', 'epg.xml')
+    report_path = os.getenv('REPORT_PATH', 'report.json')
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        if SCRAPE_ALL_BASES:
+            pages, candidates, unsupported, errors, attempts = discover_base_only(BASE, pool=pool)
+        else:
+            pages, candidates, unsupported, errors, attempts = select_roxie(pool=pool)
+
+    flat_entries = [item for items in candidates.values() for item in items]
+    flat_entries = filter_active_entries(flat_entries)
+
+    probe_results = verify_candidates(flat_entries) if flat_entries else {}
+    entries = []
+    for entry in flat_entries:
+        url = entry['url']
+        ref = _entry_referrer(entry)
+        info = probe_results.get((url, ref)) or probe_results.get(url) or {}
+        enriched = dict(entry)
+        enriched['stream_status'] = info.get('status', 'unverified')
+        if info.get('user_agent'):
+            enriched['user_agent'] = info['user_agent']
+        entries.append(enriched)
+
+    entries = decorate(entries)
+    catalog_entries = ppv_catalog(entries) if entries else []
+    playable = [e for e in entries if e.get('stream_status') in ('verified', 'reachable')]
+
+    if playable:
+        publish_entries = playable
+    elif PUBLISH_UNVERIFIED_ON_EMPTY:
+        publish_entries = entries
+    else:
+        publish_entries = []
+
+    if publish_entries:
+        write_playlist(playlist_path, render(publish_entries))
+    elif WRITE_BLANK_ON_EMPTY:
+        write_playlist(playlist_path, render([]))
+
+    try:
+        write_xmltv(epg_path, catalog_entries or entries)
+    except Exception:
+        pass
+
+    report = {
+        'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(),
+        'base': BASE,
+        'attempts': attempts,
+        'pages_crawled': len(pages),
+        'candidate_urls': len(candidates),
+        'total_entries': len(entries),
+        'playable_entries': len(playable),
+        'published_entries': len(publish_entries),
+        'unsupported_pages': unsupported,
+        'errors': errors,
+    }
+    Path(report_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(report_path).write_text(json.dumps(report, indent=2), encoding='utf-8')
+
+    if not playable and FAIL_ON_EMPTY and not PUBLISH_UNVERIFIED_ON_EMPTY:
+        raise SystemExit(1)
+
+
+if __name__ == '__main__':
+    main()
