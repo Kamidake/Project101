@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -15,7 +16,7 @@ from zoneinfo import ZoneInfo
 from metadata import event_key, extract_referrer, is_blocked_referrer
 
 DEFAULT_DURATION_SECONDS = 4 * 3600
-DEFAULT_EPG_SHIFT_HOURS = 0.0
+DEFAULT_EPG_SHIFT_HOURS = 8.0  # Warning: stacks +8h on top of Asia/Manila (+0800) timestamps.
 MAX_ENDED_EPG_SECONDS = 60 * 60
 XML_INVALID_CHARS_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
 NBA_PREFIX_RE = re.compile(r'^\s*NBA\s*[:\-–—]?\s*', re.IGNORECASE)
@@ -39,9 +40,12 @@ def _env_shift_seconds() -> int:
     if raw is None or not raw.strip():
         return int(DEFAULT_EPG_SHIFT_HOURS * 3600)
     try:
-        return int(float(raw.strip()) * 3600)
+        hours = float(raw.strip())
     except ValueError:
         return int(DEFAULT_EPG_SHIFT_HOURS * 3600)
+    if not math.isfinite(hours):
+        return int(DEFAULT_EPG_SHIFT_HOURS * 3600)
+    return int(hours * 3600)
 
 
 def _safe_int(value: object, default: int = 0) -> int:
@@ -52,8 +56,10 @@ def _safe_int(value: object, default: int = 0) -> int:
 
 
 def _parse_utc_epoch(value: object) -> int:
+    if isinstance(value, bool):
+        return 0
     if isinstance(value, (int, float)):
-        return int(value)
+        return int(value) if math.isfinite(value) else 0
     if isinstance(value, dt.datetime):
         stamp = value if value.tzinfo else value.replace(tzinfo=dt.timezone.utc)
         return int(stamp.astimezone(dt.timezone.utc).timestamp())
@@ -61,8 +67,12 @@ def _parse_utc_epoch(value: object) -> int:
         raw = value.strip()
         if not raw:
             return 0
-        if raw.isdigit():
-            return int(raw)
+        try:
+            num = float(raw)
+        except ValueError:
+            num = None
+        if num is not None:
+            return int(num) if math.isfinite(num) else 0
         try:
             parsed = dt.datetime.fromisoformat(raw.replace('Z', '+00:00'))
         except ValueError:
@@ -226,7 +236,7 @@ def build_xmltv(
     cat_by_key = _catalog_index(catalog)
 
     channels: dict[str, tuple[str, str]] = {}
-    programmes: list[str] = []
+    programmes: list[tuple[str, int, int, str]] = []
     seen_programmes: set[tuple[str, int, int]] = set()
     skipped_blocked = 0
     skipped_expired = 0
@@ -271,21 +281,19 @@ def build_xmltv(
             if not poster:
                 poster = str(cat_match.get('poster') or '').strip()
 
-        raw_schedule_epoch = start if start > 0 else now_ts
-
         if start <= 0:
             start = now_ts
             stop = now_ts + default_duration_seconds
         elif stop <= start:
             stop = start + default_duration_seconds
 
-        start_text = _format_pht_start(start)
-        title_date = _format_pht_short_date(raw_schedule_epoch)
-        clean_title = NBA_PREFIX_RE.sub('', title).strip() or title
-        prog_title = f'{title_date} | {clean_title}'
-
         start += offset_sec
         stop += offset_sec
+
+        start_text = _format_pht_start(start)
+        title_date = _format_pht_short_date(start)
+        clean_title = NBA_PREFIX_RE.sub('', title).strip() or title
+        prog_title = f'{title_date} | {clean_title}'
 
         channels.setdefault(tvg_id, (title, poster))
 
@@ -311,7 +319,9 @@ def build_xmltv(
         if poster:
             prog_lines.append(f'    <icon src="{_xml_escape(poster)}" />')
         prog_lines.append('  </programme>')
-        programmes.append('\n'.join(prog_lines))
+        programmes.append((tvg_id, start, stop, '\n'.join(prog_lines)))
+
+    programmes.sort(key=lambda item: (item[0], item[1], item[2]))
 
     print(
         f'EPG built: {len(channels)} channels, {len(programmes)} programmes '
@@ -329,7 +339,7 @@ def build_xmltv(
         if poster:
             lines.append(f'    <icon src="{_xml_escape(poster)}" />')
         lines.append('  </channel>')
-    lines.extend(programmes)
+    lines.extend(block for _, _, _, block in programmes)
     lines.append('</tv>')
     return '\n'.join(lines) + '\n'
 
@@ -345,7 +355,7 @@ def write_xmltv(
     """Atomically write XMLTV output to disk."""
     target = Path(output_path)
     xml_text = build_xmltv(entries, catalog=catalog, now=now, shift_seconds=shift_seconds)
-    tmp_path = target.with_name(target.name + '.tmp')
+    tmp_path = target.with_name(f'{target.name}.{os.getpid()}.tmp')
     tmp_path.write_text(xml_text, encoding='utf-8')
     tmp_path.replace(target)
     return target
@@ -353,6 +363,7 @@ def write_xmltv(
 
 def main() -> None:
     """Build epg.xml from status.json/ppv-catalog.json if present."""
+    now_ts = int(dt.datetime.now(dt.timezone.utc).timestamp())
     status_path = Path('status.json')
     catalog_path = Path('ppv-catalog.json')
     catalog: object = []
@@ -381,8 +392,11 @@ def main() -> None:
                         'schedule_source': stream.get('schedule_source') or 'none',
                     })
 
-    entries = [dict(item) for item in filter_expired_epg_entries(entries, catalog=catalog)]
-    write_xmltv('epg.xml', entries, catalog=catalog)
+    entries = [
+        dict(item)
+        for item in filter_expired_epg_entries(entries, catalog=catalog, now=now_ts)
+    ]
+    write_xmltv('epg.xml', entries, catalog=catalog, now=now_ts)
 
 
 if __name__ == '__main__':
