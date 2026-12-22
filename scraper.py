@@ -904,6 +904,13 @@ def main():
         else:
             pages, candidates, unsupported, errors, attempts = select_roxie(pool=pool)
 
+    if not candidates and fail_on_empty:
+        runtime_err = next(
+            (err.get('error') for err in reversed(errors) if err.get('error')),
+            'No HLS sources discovered',
+        )
+        raise RuntimeError(runtime_err)
+
     flat_entries = [item for items in candidates.values() for item in items]
     flat_entries = filter_active_entries(flat_entries)
 
@@ -953,7 +960,7 @@ def main():
         e['url'] for e in entries if e.get('stream_status') in ('verified', 'reachable')
     })
 
-    validation_mode = 'probe_ua_sweep' if PROBE_ALL_UAS else 'strict_hls'
+    validation_mode = os.getenv('VALIDATION_MODE', 'lightweight_hls')
     report = {
         'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(),
         'validation_mode': validation_mode,
@@ -972,14 +979,7 @@ def main():
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
     Path(report_path).write_text(json.dumps(report, indent=2), encoding='utf-8')
 
-    if not candidates and fail_on_empty:
-        runtime_err = next(
-            (err.get('error') for err in reversed(errors) if err.get('error')),
-            'No HLS sources discovered',
-        )
-        raise RuntimeError(runtime_err)
-
-    if flat_entries and not playable and fail_on_empty and not publish_unverified:
+    if flat_entries and not publish_entries and fail_on_empty and not publish_unverified:
         raise SystemExit(1)
 
 
