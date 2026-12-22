@@ -1,7 +1,10 @@
 import datetime as dt
+import re
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 
+import epg
 import scraper
 
 
@@ -196,6 +199,48 @@ class ExpirationFilterTests(unittest.TestCase):
 
         self.assertNotIn('https://cdn.example.com/expired.m3u8', playlist)
         self.assertIn('https://cdn.example.com/live.m3u8', playlist)
+
+
+class PlaylistEpgAlignmentTests(unittest.TestCase):
+    def test_every_playlist_tvg_id_matches_epg_channel_id(self):
+        entries = [
+            {
+                'name': 'NBA: Lakers vs Celtics',
+                'display_name': 'Lakers vs Celtics',
+                'group': 'NBA',
+                'page': 'https://roxiestreams.info/nba-1',
+                'url': 'https://cdn.example.com/nba1.m3u8',
+                'tvg_id': 'nba.lakers.celtics',
+                'stream_status': 'verified',
+            },
+            {
+                'name': 'UFC Main Card',
+                'group': 'MMA',
+                'page': 'https://roxiestreams.info/ufc',
+                'url': 'https://cdn.example.com/ufc.m3u8',
+                'stream_status': 'reachable',
+            },
+        ]
+
+        prepared = scraper.prepare_published_entries(entries)
+        playlist = scraper.render(prepared)
+        xmltv = epg.build_xmltv(prepared, shift_seconds=0)
+
+        playlist_ids = set(re.findall(r'tvg-id="([^"]+)"', playlist))
+        self.assertTrue(playlist_ids, 'Expected at least one tvg-id in playlist')
+
+        root = ET.fromstring(xmltv)
+        channel_ids = {
+            elem.attrib['id']
+            for elem in root.findall('channel')
+            if 'id' in elem.attrib
+        }
+
+        missing_in_epg = playlist_ids - channel_ids
+        self.assertFalse(
+            missing_in_epg,
+            f'Playlist tvg-id values missing from EPG channels: {sorted(missing_in_epg)}',
+        )
 
 
 if __name__ == '__main__':
