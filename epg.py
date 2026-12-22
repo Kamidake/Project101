@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import sys
 from typing import Iterable, Mapping
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
@@ -17,6 +19,7 @@ DEFAULT_EPG_SHIFT_HOURS = 16.0
 MAX_ENDED_EPG_SECONDS = 60 * 60
 XML_INVALID_CHARS_RE = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f]')
 NBA_PREFIX_RE = re.compile(r'^\s*NBA\s*[:\-–—]?\s*', re.IGNORECASE)
+SLUG_RE = re.compile(r'[^a-z0-9]+')
 
 try:
     PHT: dt.tzinfo = ZoneInfo('Asia/Manila')
@@ -80,11 +83,6 @@ def _format_pht_start(start_epoch: int) -> str:
     return start_dt.strftime('%b %d @ %I:%M %p PHT')
 
 
-def _format_pht_date(epoch_seconds: int) -> str:
-    stamp = dt.datetime.fromtimestamp(int(epoch_seconds), tz=PHT)
-    return stamp.strftime('%b %d, %Y')
-
-
 def _format_pht_short_date(epoch_seconds: int) -> str:
     stamp = dt.datetime.fromtimestamp(int(epoch_seconds), tz=PHT)
     return stamp.strftime('%b %d')
@@ -95,20 +93,62 @@ def _xml_escape(value: object) -> str:
     return escape(cleaned)
 
 
+def _fallback_tvg_id(entry: Mapping[str, object]) -> str:
+    seed = ' | '.join(
+        part
+        for part in (
+            str(entry.get('name') or entry.get('display_name') or '').strip(),
+            str(entry.get('group') or '').strip(),
+            str(entry.get('url') or '').strip(),
+        )
+        if part
+    )
+    slug = SLUG_RE.sub('.', seed.lower()).strip('.')[:40] or 'stream'
+    digest = hashlib.sha1(seed.encode('utf-8')).hexdigest()[:8]
+    return f'{slug}.{digest}'
+
+
+def _normalize_catalog(catalog: object) -> list[Mapping[str, object]]:
+    if isinstance(catalog, Mapping):
+        for key in ('events', 'items', 'streams', 'catalog'):
+            value = catalog.get(key)
+            if isinstance(value, list):
+                return [item for item in value if isinstance(item, Mapping)]
+        return []
+    if isinstance(catalog, Iterable) and not isinstance(catalog, (str, bytes)):
+        return [item for item in catalog if isinstance(item, Mapping)]
+    return []
+
+
 def _catalog_index(catalog: Iterable[Mapping[str, object]] | None) -> dict[str, Mapping[str, object]]:
     index: dict[str, Mapping[str, object]] = {}
-    if not catalog:
-        return index
-    for item in catalog:
-        if not isinstance(item, Mapping):
-            continue
-        name = str(item.get('name') or '').strip()
-        if not name:
-            continue
-        key = event_key(name)
-        if key:
-            index.setdefault(key, item)
+    for item in _normalize_catalog(catalog):
+        for field in ('name', 'display_name', 'title'):
+            label = str(item.get(field) or '').strip()
+            if label:
+                key = event_key(label)
+                if key:
+                    index.setdefault(key, item)
+        url = str(item.get('url') or '').strip()
+        if url:
+            index.setdefault(url, item)
     return index
+
+
+def _match_catalog(
+    entry: Mapping[str, object],
+    cat_by_key: Mapping[str, Mapping[str, object]],
+) -> Mapping[str, object] | None:
+    for field in ('name', 'display_name'):
+        raw = str(entry.get(field) or '').strip()
+        if raw:
+            key = event_key(raw)
+            if key and key in cat_by_key:
+                return cat_by_key[key]
+    url = str(entry.get('url') or '').strip()
+    if url and url in cat_by_key:
+        return cat_by_key[url]
+    return None
 
 
 def resolve_epg_end_epoch(
@@ -156,8 +196,7 @@ def filter_expired_epg_entries(
     for entry in entries:
         if not isinstance(entry, Mapping):
             continue
-        base_name = str(entry.get('name') or entry.get('display_name') or '').strip()
-        cat_match = cat_by_key.get(event_key(base_name)) if base_name else None
+        cat_match = _match_catalog(entry, cat_by_key)
         if is_epg_expired(entry, cat_match, now=now_ts, max_age_seconds=max_age_seconds):
             continue
         kept.append(entry)
@@ -181,25 +220,25 @@ def build_xmltv(
     channels: dict[str, tuple[str, str]] = {}
     programmes: list[str] = []
     seen_programmes: set[tuple[str, int, int]] = set()
+    skipped_blocked = 0
+    skipped_expired = 0
 
     for entry in entries:
         if not isinstance(entry, Mapping):
             continue
         page_ref = str(entry.get('page') or '')
         if is_blocked_referrer(page_ref, extract_referrer(dict(entry))):
-            continue
-
-        tvg_id = str(entry.get('tvg_id') or '').strip()
-        if not tvg_id:
+            skipped_blocked += 1
             continue
 
         title = str(entry.get('display_name') or entry.get('name') or 'Live Stream').strip()
-        base_name = str(entry.get('name') or title).strip()
         group = str(entry.get('group') or 'Live').strip()
         poster = str(entry.get('poster') or '').strip()
+        tvg_id = str(entry.get('tvg_id') or '').strip() or _fallback_tvg_id(entry)
 
-        cat_match = cat_by_key.get(event_key(base_name))
+        cat_match = _match_catalog(entry, cat_by_key)
         if is_epg_expired(entry, cat_match, now=now_ts):
+            skipped_expired += 1
             continue
 
         scraped_start = _parse_utc_epoch(entry.get('start_utc'))
@@ -266,6 +305,12 @@ def build_xmltv(
         prog_lines.append('  </programme>')
         programmes.append('\n'.join(prog_lines))
 
+    print(
+        f'EPG built: {len(channels)} channels, {len(programmes)} programmes '
+        f'(skipped expired={skipped_expired}, blocked={skipped_blocked})',
+        file=sys.stderr,
+    )
+
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<tv generator-info-name="{_xml_escape(generator_name)}">',
@@ -302,7 +347,13 @@ def main() -> None:
     """Build epg.xml from status.json/ppv-catalog.json if present."""
     status_path = Path('status.json')
     catalog_path = Path('ppv-catalog.json')
-    catalog = json.loads(catalog_path.read_text(encoding='utf-8')) if catalog_path.exists() else []
+    catalog: object = []
+    if catalog_path.exists():
+        try:
+            catalog = json.loads(catalog_path.read_text(encoding='utf-8'))
+        except Exception as exc:
+            print(f'EPG warning: failed to read {catalog_path}: {exc}', file=sys.stderr)
+            catalog = []
 
     entries: list[dict[str, object]] = []
     if status_path.exists():
