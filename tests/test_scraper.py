@@ -270,8 +270,9 @@ class EpgTimezoneShiftTests(unittest.TestCase):
         root = ET.fromstring(xmltv)
         programme = root.find('programme')
         self.assertIsNotNone(programme)
-        self.assertEqual(programme.attrib['start'], '20261223170000 +0800')
-        self.assertEqual(programme.attrib['stop'], '20261223200000 +0800')
+        # DEFAULT_EPG_SHIFT_HOURS = 8.0 shifts PHT (+0800) by +8h (effectively UTC+16).
+        self.assertEqual(programme.attrib['start'], '20261224010000 +0800')
+        self.assertEqual(programme.attrib['stop'], '20261224040000 +0800')
         self.assertEqual(programme.attrib['channel'], 'aew.feed.1')
 
     def test_build_xmltv_respects_epg_shift_hours_override(self):
