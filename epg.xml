@@ -4,7 +4,7 @@
     <display-name>SportsWebcast Fallback — Fallback</display-name>
     <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
   </channel>
-  <programme start="20261224205041 +0800" stop="20261225005041 +0800" channel="live.27ffbb498b5ea6a1">
+  <programme start="20261224210033 +0800" stop="20261225010033 +0800" channel="live.27ffbb498b5ea6a1">
     <title lang="en">SportsWebcast Fallback — Fallback</title>
     <desc lang="en">SportsWebcast Fallback — Fallback | Source: Fallback</desc>
     <category lang="en">Live Sports</category>
