@@ -1,3 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <tv generator-info-name="Project101">
+  <channel id="live.27ffbb498b5ea6a1">
+    <display-name>SportsWebcast Fallback — Fallback</display-name>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+  </channel>
+  <programme start="20261224162925 +0800" stop="20261224202925 +0800" channel="live.27ffbb498b5ea6a1">
+    <title lang="en">SportsWebcast Fallback — Fallback</title>
+    <desc lang="en">SportsWebcast Fallback — Fallback | Source: Fallback</desc>
+    <category lang="en">Live Sports</category>
+    <icon src="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" />
+  </programme>
 </tv>
