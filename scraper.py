@@ -75,12 +75,10 @@ DEFAULT_EVENT_TZ = os.getenv('EVENT_DEFAULT_TZ', 'Asia/Manila').strip() or 'Asia
 DEFAULT_EVENT_HOURS = env_int('EVENT_DEFAULT_DURATION_HOURS', 3, minimum=1)
 EVENT_GRACE_MINUTES = env_int('EVENT_EXPIRED_GRACE_MINUTES', 60, minimum=0)
 DROP_EXPIRED_EVENTS = env_bool('DROP_EXPIRED_EVENTS', True)
-EXPAND_FALLBACK_VARIANTS = env_bool('EXPAND_FALLBACK_VARIANTS', True)
+EXPAND_FALLBACK_VARIANTS = env_bool('EXPAND_FALLBACK_VARIANTS', False)
 
-FALLBACK_STREAM_URL = clean_opt(
-    os.getenv('FALLBACK_STREAM_URL', 'https://ppv.atone77721.workers.dev/SportsWebcast.m3u8')
-)
-FALLBACK_STREAM_NAME = clean_opt(os.getenv('FALLBACK_STREAM_NAME', 'SportsWebcast Fallback')) or 'SportsWebcast Fallback'
+FALLBACK_STREAM_URL = clean_opt(os.getenv('FALLBACK_STREAM_URL', ''))
+FALLBACK_STREAM_NAME = clean_opt(os.getenv('FALLBACK_STREAM_NAME', 'Fallback Stream')) or 'Fallback Stream'
 FALLBACK_STREAM_GROUP = clean_opt(os.getenv('FALLBACK_STREAM_GROUP', 'Live Sports')) or 'Live Sports'
 
 TZ_ALIASES = {
@@ -1077,11 +1075,7 @@ def main():
 
     used_fallback = False
     if not flat_entries:
-        fallback_entries = build_fallback_entries(BASE)
-        if fallback_entries:
-            flat_entries = fallback_entries
-            used_fallback = True
-        elif fail_on_empty:
+        if fail_on_empty:
             runtime_err = next(
                 (err.get('error') for err in reversed(errors) if err.get('error')),
                 'No HLS sources discovered',
@@ -1149,9 +1143,9 @@ def main():
         'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(),
         'validation_mode': os.getenv('VALIDATION_MODE', 'lightweight_hls'),
         'base': BASE,
-        'used_fallback_stream': used_fallback,
-        'fallback_stream_url': FALLBACK_STREAM_URL if used_fallback else '',
-        'fallback_expanded_count': len(entries) if used_fallback else 0,
+        'used_fallback_stream': False,
+        'fallback_stream_url': '',
+        'fallback_expanded_count': 0,
         'attempts': attempts,
         'pages_crawled': len(pages),
         'candidate_urls': len(candidates),
