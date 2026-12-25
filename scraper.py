@@ -1074,8 +1074,13 @@ def main():
     flat_entries = filter_active_entries(flat_entries)
 
     used_fallback = False
+    fallback_entries = []
     if not flat_entries:
-        if fail_on_empty:
+        fallback_entries = build_fallback_entries(base_url=BASE)
+        if fallback_entries:
+            flat_entries = filter_active_entries(fallback_entries)
+            used_fallback = bool(flat_entries)
+        if not flat_entries and fail_on_empty:
             runtime_err = next(
                 (err.get('error') for err in reversed(errors) if err.get('error')),
                 'No HLS sources discovered',
@@ -1143,9 +1148,9 @@ def main():
         'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(),
         'validation_mode': os.getenv('VALIDATION_MODE', 'lightweight_hls'),
         'base': BASE,
-        'used_fallback_stream': False,
-        'fallback_stream_url': '',
-        'fallback_expanded_count': 0,
+        'used_fallback_stream': used_fallback,
+        'fallback_stream_url': clean_opt(FALLBACK_STREAM_URL) if used_fallback else '',
+        'fallback_expanded_count': len(fallback_entries) if used_fallback else 0,
         'attempts': attempts,
         'pages_crawled': len(pages),
         'candidate_urls': len(candidates),
