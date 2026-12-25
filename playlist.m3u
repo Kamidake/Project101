@@ -1,5 +1,1 @@
 #EXTM3U x-tvg-url="https://raw.githubusercontent.com/Kamidake/Project101/main/epg.xml" url-tvg="https://raw.githubusercontent.com/Kamidake/Project101/main/epg.xml"
-#EXTINF:-1 tvg-id="live.27ffbb498b5ea6a1" tvg-name="SportsWebcast Fallback — Fallback" tvg-logo="https://raw.githubusercontent.com/Kamidake/Project101/main/assets/logos/ppv.png" group-title="Live Sports" x-stream-status="unverified",SportsWebcast Fallback — Fallback
-#EXTVLCOPT:http-referrer=https://ppv.atone77721.workers.dev/
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36
-https://ppv.atone77721.workers.dev/SportsWebcast.m3u8

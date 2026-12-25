@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-25T10:00:37.381303+00:00",
+  "generated_at": "2026-12-25T10:51:22.001919+00:00",
   "validation_mode": "lightweight_hls",
   "base": "https://roxiestreams.info/",
-  "used_fallback_stream": true,
-  "fallback_stream_url": "https://ppv.atone77721.workers.dev/SportsWebcast.m3u8",
-  "fallback_expanded_count": 1,
+  "used_fallback_stream": false,
+  "fallback_stream_url": "",
+  "fallback_expanded_count": 0,
   "attempts": [
     {
       "base": "https://roxiestreams.info/",
@@ -48,9 +48,9 @@
   ],
   "pages_crawled": 1,
   "candidate_urls": 0,
-  "total_entries": 1,
+  "total_entries": 0,
   "playable_entries": 0,
-  "published_entries": 1,
+  "published_entries": 0,
   "verified_urls": 0,
   "reachable_urls": 0,
   "unsupported_pages": [],
