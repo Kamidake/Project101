@@ -1,4 +1,5 @@
-"""Discover RoxieStreams HLS sources and export currently reachable live feeds."""
+"""Discover RoxieStreams HLS/DASH sources with roxie_scraper-style discovery and EPG export."""
+import base64
 import concurrent.futures
 import datetime as dt
 import html
@@ -6,6 +7,7 @@ from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
+import random
 import re
 import threading
 import time
@@ -13,6 +15,8 @@ from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
+
+from bs4 import BeautifulSoup
 
 from epg import EPG_URL, build_xmltv, resolve_tvg_id
 from metadata import (
@@ -24,19 +28,59 @@ from metadata import (
     roxie_group,
 )
 
-BASE = os.getenv('SOURCE_URL', 'https://roxiestreams.info/').rstrip('/') + '/'
+try:
+    from playwright.sync_api import sync_playwright
+    HAS_PLAYWRIGHT = True
+except ImportError:
+    HAS_PLAYWRIGHT = False
+
+BASE = os.getenv('SOURCE_URL', os.getenv('ROXIE_BASE', 'https://roxiestreams.info/')).rstrip('/') + '/'
 BACKUPS = tuple(
     x.rstrip('/') + '/'
-    for x in os.getenv('ROXIE_BACKUP_URLS', 'https://roxiestreams.biz/,https://roxiestreams.su/').split(',')
+    for x in os.getenv(
+        'ROXIE_BACKUP_URLS',
+        os.getenv(
+            'ROXIE_MIRRORS',
+            'https://roxiestreams.info,https://roxiestreams.su,https://roxiestreams.biz,https://roxiestreams.cc',
+        ),
+    ).split(',')
     if x.strip()
 )
-ROXIE_HOSTS = {'roxiestreams.info', 'roxiestreams.biz', 'roxiestreams.su'}
+ROXIE_HOSTS = {
+    (urlsplit(u).hostname or '').lower()
+    for u in (BASE, *BACKUPS)
+    if urlsplit(u).hostname
+} or {'roxiestreams.info', 'roxiestreams.biz', 'roxiestreams.su', 'roxiestreams.cc'}
+
 DEFAULT_UA = (
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
     'AppleWebKit/537.36 (KHTML, like Gecko) '
-    'Chrome/131.0.0.0 Safari/537.36'
+    'Chrome/159.0.0.0 Safari/537.36'
 )
 TIMEOUT = 12
+ROXIE_TZ = 'America/Los_Angeles'
+FORCE_PW = os.getenv('FORCE_PW', '0').strip().lower() in ('1', 'true', 'yes', 'on')
+
+CATEGORIES = {
+    'soccer': 'Soccer',
+    'mlb': 'MLB',
+    'nba': 'NBA',
+    'nfl': 'NFL',
+    'nhl': 'NHL',
+    'fighting': 'Fighting',
+    'motorsports': 'Motorsports',
+}
+
+CATEGORY_LOGOS = {
+    'soccer': 'https://a.espncdn.com/i/leaguelogos/soccer/500/2.png',
+    'mlb': 'https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png',
+    'nba': 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png',
+    'nfl': 'https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png',
+    'nhl': 'https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png',
+    'fighting': 'https://a.espncdn.com/i/teamlogos/leagues/500/ufc.png',
+    'motorsports': 'https://a.espncdn.com/i/teamlogos/leagues/500/f1.png',
+    'default': f'{BASE}imgs/iconn.png',
+}
 
 
 def env_bool(name, default):
@@ -105,20 +149,15 @@ UA = clean_opt(os.getenv('HTTP_USER_AGENT', DEFAULT_UA)) or DEFAULT_UA
 UA_CANDIDATES = (
     UA,
     DEFAULT_UA,
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
     'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
     'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.109 Mobile Safari/537.36',
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.4402.55',
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:145.0) Gecko/20100101 Firefox/145.0',
-    'Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0',
     'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/160.0.8195.43 Mobile/15E148 Safari/604.1',
-    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1',
     'VLC/3.0.21 LibVLC/3.0.21',
     'Lavf/61.1.100',
     'ExoPlayerLib/2.19.1 (Linux; Android 14) ExoPlayerLib/2.19.1',
     'curl/8.10.1',
-    'Mozilla/5.0 (compatible; LivePlaylist/1.0)',
 )
 
 _HOST_UA_CACHE = {}
@@ -126,6 +165,17 @@ _HOST_UA_LOCK = threading.Lock()
 _DOMAIN_CACHE = {}
 _DOMAIN_CACHE_LOCK = threading.Lock()
 _LAST_ACTIVE_BASE = BASE
+
+
+def candidate_bases():
+    seen = set()
+    out = []
+    for raw in (BASE, *BACKUPS):
+        norm = raw.rstrip('/') + '/'
+        if norm not in seen:
+            seen.add(norm)
+            out.append(norm)
+    return out
 
 
 def _resolve_tz(name):
@@ -174,7 +224,6 @@ def _parse_iso_utc(value):
 
 
 def is_stream_expired(entry, now=None, grace_minutes=EVENT_GRACE_MINUTES):
-    """Return True if the entry's scheduled end (or start + default duration) passed > grace_minutes ago."""
     now_utc = (now or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
     end_dt = _parse_iso_utc(entry.get('end_utc'))
     if end_dt is None:
@@ -194,6 +243,25 @@ def filter_active_entries(entries, now=None, grace_minutes=EVENT_GRACE_MINUTES):
 
 def _is_countdown_text(text):
     return bool(re.search(r'\b\d+\s*d\s+\d+\s*h\s+\d+\s*m', text, flags=re.IGNORECASE))
+
+
+def parse_roxie_time(when_str):
+    when_clean = re.sub(r'\s+', ' ', str(when_str or '')).strip()
+    if not when_clean:
+        return None
+    for fmt in (
+        '%B %d, %Y %I:%M %p',
+        '%b %d, %Y %I:%M %p',
+        '%B %d, %Y %H:%M',
+        '%Y-%m-%d %H:%M:%S',
+        '%Y-%m-%d %H:%M',
+    ):
+        try:
+            parsed = dt.datetime.strptime(when_clean, fmt).replace(tzinfo=ZoneInfo(ROXIE_TZ))
+            return parsed.astimezone(dt.timezone.utc)
+        except ValueError:
+            continue
+    return None
 
 
 def parse_event_datetime(raw, default_tz=DEFAULT_EVENT_TZ):
@@ -237,170 +305,149 @@ def parse_event_datetime(raw, default_tz=DEFAULT_EVENT_TZ):
             return naive.replace(tzinfo=zone).astimezone(dt.timezone.utc)
         except ValueError:
             continue
-    return None
+    return parse_roxie_time(text)
 
 
-def _extract_jsonld_schedule(text):
-    for match in re.finditer(
-        r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
-        text,
-        flags=re.IGNORECASE | re.DOTALL,
-    ):
-        raw_json = html.unescape(match.group(1)).strip()
-        if not raw_json:
-            continue
+def decode_embedded_strings(page_html):
+    chunks = [page_html or '']
+    for b64 in re.findall(r'atob\(\s*[\'"]([A-Za-z0-9+/=]{16,})[\'"]\s*\)', page_html or ''):
         try:
-            payload = json.loads(raw_json)
+            raw = base64.b64decode(b64).decode('utf-8', errors='ignore')
+            if raw:
+                chunks.append(raw)
         except Exception:
             continue
-        stack = payload if isinstance(payload, list) else [payload]
-        while stack:
-            item = stack.pop()
-            if isinstance(item, list):
-                stack.extend(item)
-                continue
-            if not isinstance(item, dict):
-                continue
-            if '@graph' in item and isinstance(item['@graph'], list):
-                stack.extend(item['@graph'])
-            kind = str(item.get('@type') or '').lower()
-            if 'event' in kind or 'broadcast' in kind:
-                start = parse_event_datetime(item.get('startDate'))
-                if start:
-                    end = parse_event_datetime(item.get('endDate'))
-                    return start, end, 'jsonld'
-    return None, None, 'none'
-
-
-class _TableScheduleParser(HTMLParser):
-    """Map event page URLs from table rows to their Start Time cell."""
-
-    def __init__(self, page_url, base_url):
-        super().__init__()
-        self.page_url = page_url
-        self.base_url = base_url
-        self.headers = []
-        self.in_row = False
-        self.in_cell = False
-        self.cell_is_th = False
-        self.cell_index = -1
-        self.cells = []
-        self.row_links = []
-        self.current_href = None
-        self.schedules = {}
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == 'table':
-            self.headers = []
-        elif tag == 'tr':
-            self.in_row = True
-            self.cells = []
-            self.row_links = []
-            self.cell_index = -1
-        elif self.in_row and tag in ('td', 'th'):
-            self.in_cell = True
-            self.cell_is_th = (tag == 'th')
-            self.cell_index += 1
-            self.cells.append('')
-        elif self.in_row and tag == 'a' and attrs.get('href'):
-            self.current_href = attrs['href']
-
-    def handle_data(self, data):
-        if self.in_row and self.in_cell:
-            self.cells[-1] += data
-
-    def handle_endtag(self, tag):
-        if self.in_row and tag == 'a' and self.current_href:
-            resolved = _norm_url(self.current_href, self.base_url or self.page_url)
-            if resolved:
-                self.row_links.append(resolved)
-            self.current_href = None
-        elif self.in_row and tag in ('td', 'th'):
-            if self.cell_is_th:
-                cleaned_hdr = ' '.join(html.unescape(self.cells[-1]).split()).lower()
-                if len(self.headers) <= self.cell_index:
-                    self.headers.extend([''] * (self.cell_index + 1 - len(self.headers)))
-                self.headers[self.cell_index] = cleaned_hdr
-            self.in_cell = False
-            self.cell_is_th = False
-        elif self.in_row and tag == 'tr':
-            if self.cells and not any(h for h in self.headers) and all(c.strip() for c in self.cells):
-                candidate_headers = [' '.join(html.unescape(c).split()).lower() for c in self.cells]
-                if any('start' in h or 'countdown' in h or 'event' in h for h in candidate_headers):
-                    self.headers = candidate_headers
-                    self.in_row = False
-                    return
-            start_col = next(
-                (i for i, h in enumerate(self.headers) if 'start' in h or ('time' in h and 'countdown' not in h)),
-                None,
-            )
-            countdown_cols = {i for i, h in enumerate(self.headers) if 'countdown' in h}
-            start_dt = None
-            if start_col is not None and start_col < len(self.cells):
-                cleaned = ' '.join(html.unescape(self.cells[start_col]).split())
-                start_dt = parse_event_datetime(cleaned)
-            else:
-                for i, cell in enumerate(self.cells):
-                    if i in countdown_cols:
-                        continue
-                    cleaned = ' '.join(html.unescape(cell).split())
-                    if _is_countdown_text(cleaned):
-                        continue
-                    parsed = parse_event_datetime(cleaned)
-                    if parsed is not None:
-                        start_dt = parsed
-                        break
-            if start_dt is not None:
-                end_dt = start_dt + dt.timedelta(hours=DEFAULT_EVENT_HOURS)
-                for link in self.row_links:
-                    self.schedules.setdefault(link, (start_dt.isoformat(), end_dt.isoformat(), 'table'))
-            self.in_row = False
-            self.in_cell = False
-            self.cell_index = -1
-
-
-def extract_table_schedules(pages, base_url=None):
-    effective_base = base_url or BASE
-    schedules = {}
-    for page, text in sorted(pages.items()):
-        if not text or '<tr' not in text.lower():
-            continue
-        parser = _TableScheduleParser(page, effective_base)
+    for b64 in re.findall(r'["\'](eyJ[A-Za-z0-9+/=]{20,})["\']', page_html or ''):
         try:
-            parser.feed(text)
+            raw = base64.b64decode(b64).decode('utf-8', errors='ignore')
+            if raw:
+                chunks.append(raw)
         except Exception:
             continue
-        for url, sched in parser.schedules.items():
-            schedules.setdefault(url, sched)
-    return schedules
+    return '\n'.join(chunks)
 
 
-def extract_event_schedule(text):
-    if not text:
-        return None, None, 'none'
-    start, end, source = _extract_jsonld_schedule(text)
-    if start:
-        return start, end or (start + dt.timedelta(hours=DEFAULT_EVENT_HOURS)), source
-    for match in re.finditer(
-        r'<(?:time|span|div|p)[^>]*(?:datetime|data-start|data-event-time|data-time)=["\']([^"\']+)["\'][^>]*>',
-        text,
-        flags=re.IGNORECASE,
+def normalize_hex_key(raw):
+    cleaned = re.sub(r'[^0-9a-fA-F]', '', str(raw or ''))
+    return cleaned.lower() if len(cleaned) == 32 else ''
+
+
+def extract_clearkeys(page_html):
+    keys = {}
+    searchable = decode_embedded_strings(page_html)
+    for block in re.findall(r'clearkeys?\s*:\s*\{([^}]*)\}', searchable, re.IGNORECASE | re.DOTALL):
+        for raw_kid, raw_key in re.findall(
+            r'["\']?([0-9a-fA-F-]{32,36})["\']?\s*:\s*["\']([0-9a-fA-F-]{32,36})["\']',
+            block,
+        ):
+            kid = normalize_hex_key(raw_kid)
+            key = normalize_hex_key(raw_key)
+            if kid and key:
+                keys[kid] = key
+    for block in re.findall(r'clearkey\s*:\s*\{([^}]*)\}', searchable, re.IGNORECASE | re.DOTALL):
+        m_kid = re.search(r'keyId\s*:\s*["\']([0-9a-fA-F-]{32,36})["\']', block, re.IGNORECASE)
+        m_key = re.search(r'\bkey\s*:\s*["\']([0-9a-fA-F-]{32,36})["\']', block, re.IGNORECASE)
+        if m_kid and m_key:
+            kid = normalize_hex_key(m_kid.group(1))
+            key = normalize_hex_key(m_key.group(1))
+            if kid and key:
+                keys[kid] = key
+    return keys
+
+
+def extract_subplayer_urls(page_html, base_url):
+    out = {}
+    searchable = decode_embedded_strings(page_html)
+    for m in re.finditer(
+        r'<(?:iframe|embed)[^>]+(?:src|data)\s*=\s*["\']([^"\']+)["\']',
+        searchable,
+        re.IGNORECASE,
     ):
-        start = parse_event_datetime(match.group(1))
-        if start:
-            return start, start + dt.timedelta(hours=DEFAULT_EVENT_HOURS), 'html_attr'
-    plain = ' '.join(re.sub(r'<[^>]+>', ' ', html.unescape(text)).split())
-    text_patterns = (
-        r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4},?\s+\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s+[A-Z]{2,5})?\b',
-        r'\b\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2})?(?:\s*(?:Z|[+-]\d{2}:?\d{2}|[A-Z]{2,5}))?\b',
-    )
-    for pattern in text_patterns:
-        for match in re.finditer(pattern, plain, flags=re.IGNORECASE):
-            start = parse_event_datetime(match.group(0))
-            if start:
-                return start, start + dt.timedelta(hours=DEFAULT_EVENT_HOURS), 'text'
-    return None, None, 'none'
+        u = m.group(1)
+        if 'youtube.com' in u.lower() or 'chatango' in u.lower():
+            continue
+        abs_u = urljoin(base_url, u)
+        if abs_u:
+            out[abs_u] = True
+    for m in re.finditer(
+        r'playIframePlayer\s*\(\s*[\'"]([^\'"]+)[\'"]\s*\)',
+        searchable,
+        re.IGNORECASE,
+    ):
+        abs_u = urljoin(base_url, m.group(1))
+        if abs_u:
+            out[abs_u] = True
+    for m in re.finditer(r'["\']((?:https?://[^"\']+)?/raw/[^"\']+)["\']', searchable, re.IGNORECASE):
+        abs_u = urljoin(base_url, m.group(1))
+        if abs_u:
+            out[abs_u] = True
+    return list(out.keys())
+
+
+def _is_hidden_node(el):
+    for n in [el, *el.parents]:
+        if not getattr(n, 'attrs', None):
+            continue
+        if n.has_attr('hidden'):
+            return True
+        style = str(n.get('style') or '').lower()
+        if re.search(r'(?:display\s*:\s*none|visibility\s*:\s*hidden)', style):
+            return True
+        classes = n.get('class') or []
+        if isinstance(classes, str):
+            classes = classes.split()
+        class_str = ' ' + ' '.join(c.lower() for c in classes) + ' '
+        if ' d-none ' in class_str or ' hidden ' in class_str:
+            return True
+    return False
+
+
+def parse_events_from_html(html_body, target_url, slug, label):
+    logo = CATEGORY_LOGOS.get(slug.lower(), CATEGORY_LOGOS['default'])
+    soup = BeautifulSoup(html_body or '', 'html.parser')
+    tables = soup.select('table#eventsTable, table.schedule-table')
+    if not tables:
+        return []
+    events = []
+    seen = set()
+    for table in tables:
+        if _is_hidden_node(table):
+            continue
+        rows = table.select('tbody tr') or table.find_all('tr')
+        for tr in rows:
+            if _is_hidden_node(tr):
+                continue
+            first_td = tr.find('td')
+            a = first_td.find('a', href=True) if first_td else None
+            td_t = tr.select_one('td.event-start-time')
+            if not a or not td_t or _is_hidden_node(a) or _is_hidden_node(td_t):
+                continue
+            title = re.sub(r'\s+', ' ', a.get_text(' ', strip=True)).strip()
+            raw_href = str(a.get('href') or '').strip()
+            if not title or not raw_href or raw_href == '#' or raw_href.lower().startswith('javascript:'):
+                continue
+            if re.match(r'^(?:no\s+events|tbd|coming\s+soon|test)', title, re.IGNORECASE):
+                continue
+            start_dt = parse_roxie_time(td_t.get_text(' ', strip=True))
+            if start_dt is None:
+                continue
+            href = urljoin(target_url, raw_href)
+            dedup_key = f'{title.lower()}|{int(start_dt.timestamp())}'
+            if dedup_key in seen:
+                continue
+            seen.add(dedup_key)
+            img = tr.find('img')
+            row_logo = urljoin(target_url, str(img.get('src'))) if img and img.get('src') else logo
+            events.append({
+                'title': title,
+                'url': href,
+                'start_utc': start_dt.isoformat(),
+                'end_utc': (start_dt + dt.timedelta(hours=DEFAULT_EVENT_HOURS)).isoformat(),
+                'cat': label,
+                'slug': slug,
+                'logo': row_logo,
+            })
+    return events
 
 
 def _origin_from_referer(referer):
@@ -423,7 +470,6 @@ def fetch(url, referer=None, base_url=None):
 
 
 def fetch_m3u8(url, referer=None, user_agent=None):
-    """Fetch an HLS manifest with matching Referer, Origin, and Accept headers."""
     parsed = urlsplit(url)
     origin = f'{parsed.scheme}://{parsed.netloc}' if parsed.scheme and parsed.netloc else ''
     ref = clean_opt(referer) or (f'{origin}/' if origin else BASE)
@@ -438,84 +484,98 @@ def fetch_m3u8(url, referer=None, user_agent=None):
         return response.read(500_000).decode('utf-8', errors='replace').lstrip('\ufeff')
 
 
-def parse_hls_manifest(url, referer=None, depth=0, max_depth=2):
-    """Parse an M3U8 manifest into variants, nested variants, keys, and sample segments."""
-    text = fetch_m3u8(url, referer=referer)
-    if not text.strip().startswith('#EXTM3U'):
-        raise ValueError(f'Not an M3U8 manifest: {url}')
-
-    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
-    variants = []
-    segments = []
-    keys = []
-    pending_inf = None
-
-    for ln in lines:
-        if ln.startswith('#EXT-X-KEY:'):
-            keys.append(ln)
-        elif ln.startswith('#EXT-X-STREAM-INF:'):
-            pending_inf = ln
-        elif ln.startswith('#EXTINF:'):
-            pending_inf = ln
-        elif not ln.startswith('#'):
-            resolved = urljoin(url, ln)
-            if pending_inf and 'STREAM-INF' in pending_inf:
-                res_match = re.search(r'RESOLUTION=(\d+x\d+)', pending_inf)
-                bw_match = re.search(r'BANDWIDTH=(\d+)', pending_inf)
-                name_match = re.search(r'(?:NAME|GROUP-ID)="([^"]+)"', pending_inf)
-                variants.append({
-                    'meta': pending_inf,
-                    'url': resolved,
-                    'resolution': res_match.group(1) if res_match else '',
-                    'bandwidth': int(bw_match.group(1)) if bw_match else 0,
-                    'label': name_match.group(1) if name_match else '',
-                })
-            else:
-                segments.append(resolved)
-            pending_inf = None
-
-    nested = []
-    if depth < max_depth:
-        for variant in variants[:6]:
-            try:
-                nested.append(parse_hls_manifest(variant['url'], referer=url, depth=depth + 1, max_depth=max_depth))
-            except Exception:
-                continue
-
-    return {
-        'url': url,
-        'is_master': bool(variants),
-        'is_live': '#EXT-X-ENDLIST' not in text,
-        'encrypted': bool(keys),
-        'keys': keys,
-        'variants': variants,
-        'nested': nested,
-        'segments_sample': segments[-5:],
-        'segment_count': len(segments),
-        'extra_urls': sorted(set(re.findall(r'https?://[^\s"\'<>]+', text))),
-    }
+def clear_domain_cache():
+    with _DOMAIN_CACHE_LOCK:
+        _DOMAIN_CACHE.clear()
 
 
-def extract_hls_variants(url, referer=None):
-    """Return leaf variant dicts for a master M3U8, or an empty list if single-media/unreachable."""
+def load_domains(url, referer, ttl_seconds=900):
+    host = (urlsplit(referer or url).hostname or '').lower()
+    key = (host, url)
+    now = time.monotonic()
+    with _DOMAIN_CACHE_LOCK:
+        cached = _DOMAIN_CACHE.get(key)
+        if cached and (now - cached[0]) < ttl_seconds:
+            return cached[1]
     try:
-        parsed = parse_hls_manifest(url, referer=referer)
+        body = fetch(url, referer)
     except Exception:
-        return []
-    found = []
+        body = ''
+    if body:
+        with _DOMAIN_CACHE_LOCK:
+            _DOMAIN_CACHE[key] = (now, body)
+    return body
+
+
+def extract_sources_detailed(text, page, domain_loader=load_domains):
+    """Extract HLS and ClearKey-backed DASH sources, matching roxie_scraper.py behavior."""
+    searchable = decode_embedded_strings(html.unescape(text or '').replace(r'\/', '/'))
+    page_keys = extract_clearkeys(searchable)
+    results = []
     seen = set()
 
-    def collect(node):
-        for v in node.get('variants') or []:
-            v_url = v['url']
-            if v_url not in seen:
-                seen.add(v_url)
-                found.append(v)
-        for child in node.get('nested') or []:
-            collect(child)
+    def add_src(src_type, src_url, keys=None):
+        clean_url = (src_url or '').strip()
+        if not clean_url or clean_url in seen:
+            return
+        norm_keys = dict(keys or {})
+        if src_type == 'dash' and not norm_keys:
+            return
+        seen.add(clean_url)
+        results.append({'type': src_type, 'url': clean_url, 'keys': norm_keys})
 
-    collect(parsed)
-    return found
+    # 1) DASH (.mpd) only with ClearKeys
+    for u in re.findall(r'https?://[^\s"\'<>]+\.mpd(?:\?[^\s"\'<>]*)?', searchable, re.IGNORECASE):
+        add_src('dash', u, page_keys)
+    for u in re.findall(
+        r'(?:manifest|file|src)\s*:\s*["\']([^"\']+\.mpd(?:\?[^"\']*)?)["\']',
+        searchable,
+        re.IGNORECASE,
+    ):
+        add_src('dash', urljoin(page, u), page_keys)
+
+    # 2) Direct HLS (.m3u8)
+    for u in re.findall(r'https?://[^\s\'"<>`]+\.m3u8(?:\?[^\s\'"<>`]*)?', searchable, re.IGNORECASE):
+        add_src('hls', u)
+    for u in re.findall(
+        r'(?:file|src|stream_url)\s*[=:]\s*["\']([^"\']+\.m3u8[^"\']*)["\']',
+        searchable,
+        re.IGNORECASE,
+    ):
+        add_src('hls', urljoin(page, u))
+
+    # 3) getRandomStream('path', 'sub')
+    calls = re.findall(
+        r'getRandomStream\(\s*[\'"]([^\'"]+)[\'"]\s*(?:,\s*[\'"]([^\'"]*)[\'"])?\s*\)',
+        searchable,
+        re.IGNORECASE,
+    )
+    if calls:
+        default_sub = re.search(r'function\s+getRandomStream\([^)]*subdomain\s*=\s*[\'"]([^\'"]+)', searchable)
+        domains = []
+        origin = _origin_from_referer(page) or page
+        domain_files = set(re.findall(r'fetch\(\s*[\'"]([^\'"]+\.txt)[\'"]', searchable))
+        domain_files.add('domainsz77.txt')
+        for name in sorted(domain_files):
+            body = domain_loader(urljoin(page, name), origin)
+            for line in body.splitlines():
+                d = line.strip()
+                if d and '.' in d and ' ' not in d and '<' not in d and re.fullmatch(r'[A-Za-z0-9.-]+', d):
+                    domains.append(d)
+        unique_domains = list(dict.fromkeys(domains))
+        if unique_domains:
+            for stream_path, subdomain in calls:
+                sub = (subdomain or (default_sub.group(1) if default_sub else 'admin')).strip()
+                pool_domains = list(unique_domains)
+                random.shuffle(pool_domains)
+                for domain in pool_domains[:8]:
+                    add_src('hls', f'https://{sub}.{domain}/{stream_path.lstrip("/")}')
+
+    return results
+
+
+def extract_sources(text, page, domain_loader=load_domains):
+    return sorted({item['url'] for item in extract_sources_detailed(text, page, domain_loader=domain_loader)})
 
 
 class Links(HTMLParser):
@@ -568,74 +628,7 @@ def internal_links(text, page, base=None):
         yield url, ' '.join(label.split())
 
 
-def clear_domain_cache():
-    with _DOMAIN_CACHE_LOCK:
-        _DOMAIN_CACHE.clear()
-
-
-def load_domains(url, referer, ttl_seconds=900):
-    host = (urlsplit(referer or url).hostname or '').lower()
-    key = (host, url)
-    now = time.monotonic()
-    with _DOMAIN_CACHE_LOCK:
-        cached = _DOMAIN_CACHE.get(key)
-        if cached and (now - cached[0]) < ttl_seconds:
-            return cached[1]
-    body = fetch(url, referer)
-    with _DOMAIN_CACHE_LOCK:
-        _DOMAIN_CACHE[key] = (now, body)
-    return body
-
-
-def extract_sources(text, page, domain_loader=load_domains):
-    text = html.unescape(text).replace(r'\/', '/')
-    sources = set(re.findall(r'https?://[^\s\'"<>`]+\.m3u8(?:\?[^\s\'"<>`]*)?', text))
-    calls = re.findall(
-        r"getRandomStream\(\s*['\"]([^'\"]+\.m3u8[^'\"]*)['\"]\s*(?:,\s*['\"]([^'\"]+)['\"])?\s*\)",
-        text,
-    )
-    if not calls:
-        return sorted(sources)
-    default = re.search(r"function\s+getRandomStream\([^)]*subdomain\s*=\s*['\"]([^'\"]+)", text)
-    domains = []
-    origin = _origin_from_referer(page) or page
-    for name in set(re.findall(r"fetch\(\s*['\"]([^'\"]+\.txt)['\"]", text)):
-        domains += [
-            d.strip()
-            for d in domain_loader(urljoin(page, name), origin).splitlines()
-            if re.fullmatch(r'[A-Za-z0-9.-]+', d.strip())
-        ]
-    if not domains:
-        raise ValueError('No current stream domains could be loaded')
-    for path, subdomain in calls:
-        for domain in sorted(set(domains)):
-            sources.add(
-                f'https://{subdomain or (default.group(1) if default else "admin2")}.{domain}/{path.lstrip("/")}'
-            )
-    return sorted(sources)
-
-
-def live_media(url, referer, depth=0):
-    """Require a live media manifest and a reachable segment, not just HTTP 200."""
-    if depth > 3:
-        return False
-    text = fetch(url, referer)
-    if not text.lstrip('\ufeff').startswith('#EXTM3U') or '#EXT-X-ENDLIST' in text:
-        return False
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
-        variants = [line for line in lines if not line.startswith('#')]
-        return any(live_media(urljoin(url, variant), referer, depth + 1) for variant in variants[:3])
-    segments = [line for line in lines if not line.startswith('#')]
-    if not segments or '#EXTINF:' not in text:
-        return False
-    segment = urljoin(url, segments[-1])
-    with urlopen(Request(segment, headers={'User-Agent': UA, 'Referer': referer, 'Range': 'bytes=0-1023'}), timeout=TIMEOUT) as response:
-        return bool(response.read(1024))
-
-
 def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0, default_referer=None):
-    """Bounded unauthenticated HLS probe using a specific User-Agent."""
     if depth > 2:
         return 'unverified', 'max_depth'
     parsed = urlsplit(url)
@@ -645,7 +638,7 @@ def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0, default_re
     headers = {
         'User-Agent': user_agent,
         'Referer': ref,
-        'Accept': 'application/vnd.apple.mpegurl, application/x-mpegURL, */*',
+        'Accept': 'application/vnd.apple.mpegurl, application/x-mpegURL, application/dash+xml, */*',
     }
     origin = _origin_from_referer(ref)
     if origin:
@@ -657,10 +650,16 @@ def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0, default_re
         return 'unverified', f'http_{exc.code}'
     except Exception as exc:
         return 'unverified', f'manifest_error:{type(exc).__name__}'
+
+    low = manifest[:120].lower()
+    if '<html' in low or '<!doctype html' in low or '403 forbidden' in low or '404 not found' in low:
+        return 'unverified', 'html_challenge'
+
+    if '<mpd' in low or 'urn:mpeg:dash:schema:mpd' in manifest:
+        return 'reachable', 'alive_mpd'
+
     if not manifest.startswith('#EXTM3U'):
-        head = manifest[:40].lower()
-        reason = 'html_challenge' if '<html' in head or '<!doctype' in head else 'not_m3u8'
-        return 'unverified', reason
+        return 'unverified', 'not_m3u8'
     lines = [line.strip() for line in manifest.splitlines() if line.strip()]
     if not any(line.startswith('#EXT-X-') for line in lines):
         return 'unverified', 'missing_hls_tags'
@@ -718,7 +717,6 @@ def inspect_hls(url, referer, timeout=6, depth=0):
 
 
 def inspect_hls_scan_uas(url, referer, timeout=6):
-    """Sweep candidate User-Agents for a URL until one verifies/reaches media."""
     host = (urlsplit(url).hostname or '').lower()
     candidates = []
     seen = set()
@@ -748,13 +746,8 @@ def inspect_hls_scan_uas(url, referer, timeout=6):
                 _HOST_UA_CACHE[host] = candidate_ua
             return status, reason, candidate_ua, attempts
         if candidate_ua == candidates[0] and status == 'unverified' and reason not in (
-            'http_400',
-            'http_401',
-            'http_403',
-            'http_406',
-            'http_429',
-            'html_challenge',
-            'manifest_error:RemoteDisconnected',
+            'http_400', 'http_401', 'http_403', 'http_406', 'http_429',
+            'html_challenge', 'manifest_error:RemoteDisconnected',
         ):
             break
 
@@ -767,9 +760,10 @@ def inspect_hls_scan_uas(url, referer, timeout=6):
 
 
 def verify_candidates(entries):
-    """Probe each (url, referrer) pair across candidate UAs and report best match."""
     pairs = {}
     for entry in entries:
+        if entry.get('stream_type') == 'dash' and not entry.get('clearkeys'):
+            continue
         ref = clean_opt(entry.get('page') or extract_referrer(entry))
         pairs.setdefault((entry['url'], ref), (entry['url'], ref))
     checked_at = dt.datetime.now(dt.timezone.utc).isoformat()
@@ -813,7 +807,6 @@ def _entry_referrer(entry):
 
 
 def prepare_published_entries(entries):
-    """Filter expired/blocked entries and lock deterministic tvg_id values."""
     prepared = []
     for entry in entries:
         if is_stream_expired(entry):
@@ -845,31 +838,90 @@ def render(entries):
         if referrer:
             entry_lines.append(f'#EXTVLCOPT:http-referrer={referrer}')
         entry_lines.append(f'#EXTVLCOPT:http-user-agent={user_agent}')
+        keys = entry.get('clearkeys') or {}
+        if entry.get('stream_type') == 'dash' and keys:
+            for kid, key in keys.items():
+                entry_lines.append('#KODIPROP:inputstream.adaptive.license_type=clearkey')
+                entry_lines.append(f'#KODIPROP:inputstream.adaptive.license_key={kid}:{key}')
         entry_lines.append(entry['url'])
         lines.extend(entry_lines)
     return '\n'.join(lines) + '\n'
 
 
-def write_playlist(path, content):
+def _atomic_write_text(path, content):
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = Path(f'{path}.tmp')
-    temporary.write_text(content, encoding='utf-8')
+    temporary = Path(f'{path}.tmp.{os.getpid()}.{threading.get_ident()}')
+    temporary.write_text(content, encoding='utf-8', newline='\n')
     temporary.replace(target)
+
+
+def write_playlist(path, content):
+    _atomic_write_text(path, content)
 
 
 def write_xmltv(path, entries, catalog=None):
     xml_content = build_xmltv(entries, catalog=catalog)
     if isinstance(xml_content, bytes):
         xml_content = xml_content.decode('utf-8')
-    target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = Path(f'{path}.tmp')
-    temporary.write_text(xml_content, encoding='utf-8')
-    temporary.replace(target)
+    _atomic_write_text(path, xml_content)
+
+
+def scrape_category_pages(base, pool):
+    pages, labels, errors = {}, {}, []
+    clean_base = base.rstrip('/')
+
+    def fetch_cat(slug, label):
+        url = f'{clean_base}/{slug}'
+        try:
+            text = fetch(url, clean_base + '/', clean_base + '/')
+            events = parse_events_from_html(text, url, slug, label)
+            return slug, label, url, text, events, None
+        except Exception as exc:
+            return slug, label, url, '', [], str(exc)
+
+    futures = [pool.submit(fetch_cat, slug, label) for slug, label in CATEGORIES.items()]
+    for fut in concurrent.futures.as_completed(futures):
+        slug, label, url, text, events, err = fut.result()
+        if text:
+            pages[url] = text
+            labels[url] = label
+        if err:
+            errors.append({'page': url, 'error': err})
+        for ev in events:
+            ev_url = ev['url']
+            labels.setdefault(ev_url, ev['title'])
+            pages.setdefault(ev_url, '')
+
+    # Fetch event detail pages and subplayers in bounded batches
+    pending_events = [u for u, body in pages.items() if body == '']
+    for i in range(0, len(pending_events), 10):
+        batch = pending_events[i:i + 10]
+        futs = {pool.submit(fetch, u, clean_base + '/', clean_base + '/'): u for u in batch}
+        for fut in concurrent.futures.as_completed(futs):
+            u = futs[fut]
+            try:
+                body = fut.result()
+                pages[u] = body
+                for sub_url in extract_subplayer_urls(body, u):
+                    if sub_url not in pages:
+                        try:
+                            pages[sub_url] = fetch(sub_url, u, clean_base + '/')
+                            labels.setdefault(sub_url, labels.get(u, 'RoxieStreams'))
+                        except Exception as exc:
+                            errors.append({'page': sub_url, 'error': str(exc)})
+            except Exception as exc:
+                pages[u] = ''
+                errors.append({'page': u, 'error': str(exc)})
+
+    return pages, labels, errors
 
 
 def discover_roxie(base, pool):
+    pages, labels, errors = scrape_category_pages(base, pool)
+    if pages:
+        return pages, labels, errors
+
     pages, errors, labels = {}, [], {base: 'RoxieStreams'}
     pending = {base}
     for _ in range(5):
@@ -906,8 +958,10 @@ def collect_roxie(pages, labels, base_url=None, now=None, grace_minutes=EVENT_GR
     table_schedules = extract_table_schedules(pages, base_url=base_url)
 
     for page, text in sorted(pages.items()):
+        if not text:
+            continue
         try:
-            sources = extract_sources(text, page)
+            detailed = extract_sources_detailed(text, page)
             start_utc, end_utc, schedule_source = extract_event_schedule(text)
             start_iso = start_utc.isoformat() if start_utc else None
             end_iso = end_utc.isoformat() if end_utc else None
@@ -915,18 +969,21 @@ def collect_roxie(pages, labels, base_url=None, now=None, grace_minutes=EVENT_GR
             table_sched = table_schedules.get(norm_page) or table_schedules.get(page)
             if table_sched and schedule_source != 'jsonld':
                 start_iso, end_iso, schedule_source = table_sched
-            for url in sources:
+            for src in detailed:
+                url = src['url']
                 candidates.setdefault(url, []).append({
                     'name': clean_title(labels.get(page) or urlsplit(page).path.strip('/')),
                     'group': roxie_group(page),
                     'provider': 'RoxieStreams',
                     'page': page,
                     'url': url,
+                    'stream_type': src['type'],
+                    'clearkeys': src.get('keys') or {},
                     'start_utc': start_iso,
                     'end_utc': end_iso,
                     'schedule_source': schedule_source,
                 })
-            if not sources and re.search(r'<(?:iframe|video)\b', text):
+            if not detailed and re.search(r'<(?:iframe|video)\b', text):
                 unsupported.append(page)
         except Exception as exc:
             errors.append({'page': page, 'error': str(exc)})
@@ -939,6 +996,51 @@ def collect_roxie(pages, labels, base_url=None, now=None, grace_minutes=EVENT_GR
             candidates.pop(url, None)
 
     return candidates, unsupported, errors
+
+
+def resolve_missing_with_playwright(pages, labels, base_url):
+    if not HAS_PLAYWRIGHT:
+        return {}
+    targets = [
+        url for url, body in pages.items()
+        if not body or not extract_sources_detailed(body, url)
+    ][:20]
+    if not targets:
+        return {}
+
+    captured = {}
+    with sync_playwright() as p:
+        browser = p.chromium.launch(
+            headless=True,
+            args=['--no-sandbox', '--disable-setuid-sandbox', '--disable-blink-features=AutomationControlled'],
+        )
+        context = browser.new_context(user_agent=UA, ignore_https_errors=True)
+        page = context.new_page()
+        for url in targets:
+            try:
+                page.goto(url, wait_until='domcontentloaded', timeout=15000)
+                page.wait_for_timeout(900)
+                btns = page.locator("[onclick*='playIframePlayer']")
+                for i in range(min(btns.count(), 5)):
+                    try:
+                        btns.nth(i).click(timeout=1200)
+                        page.wait_for_timeout(600)
+                    except Exception:
+                        continue
+                chunks = [page.content()]
+                for frame in page.frames:
+                    try:
+                        if frame.url and frame.url != 'about:blank':
+                            chunks.append(frame.content())
+                    except Exception:
+                        continue
+                captured[url] = '\n'.join(chunks)
+            except Exception:
+                continue
+        browser.close()
+
+    extra_candidates, _, _ = collect_roxie(captured, labels, base_url=base_url)
+    return extra_candidates
 
 
 def _run_pool_task(pool, fn, *args):
@@ -970,7 +1072,7 @@ def discover_base_only(base, pool=None):
 def discover_merged_bases(pool=None):
     global BASE, _LAST_ACTIVE_BASE
     merged_pages, merged_candidates, merged_unsupported, merged_errors, attempts = {}, {}, [], [], []
-    for base in dict.fromkeys((BASE, *BACKUPS)):
+    for base in candidate_bases():
         try:
             pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
             candidates, unsupported, source_errors = collect_roxie(pages, labels, base_url=base)
@@ -995,11 +1097,10 @@ def discover_merged_bases(pool=None):
 
 def select_roxie(pool=None):
     global BASE, _LAST_ACTIVE_BASE
-    primary_base = BASE
     attempts = []
     best = None
     pages, candidates, unsupported, errors = {}, {}, [], []
-    for base in dict.fromkeys((primary_base, *BACKUPS)):
+    for base in candidate_bases():
         try:
             pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
             candidates, unsupported, source_errors = collect_roxie(pages, labels, base_url=base)
@@ -1026,31 +1127,18 @@ def build_fallback_entries(base_url=None):
         return []
     parts = urlsplit(url)
     origin_ref = f'{parts.scheme}://{parts.netloc}/' if parts.scheme and parts.netloc else (clean_opt(base_url) or BASE)
-    base_entry = {
+    return [{
         'name': clean_title(FALLBACK_STREAM_NAME),
         'group': FALLBACK_STREAM_GROUP,
         'provider': 'Fallback',
         'page': origin_ref,
         'url': url,
+        'stream_type': 'dash' if '.mpd' in url.lower() else 'hls',
+        'clearkeys': {},
         'start_utc': None,
         'end_utc': None,
         'schedule_source': 'fallback',
-    }
-    if not EXPAND_FALLBACK_VARIANTS:
-        return [base_entry]
-    variants = extract_hls_variants(url, referer=origin_ref)
-    if not variants:
-        return [base_entry]
-    expanded = []
-    for idx, var in enumerate(variants, start=1):
-        suffix_parts = [p for p in (var.get('label'), var.get('resolution')) if p]
-        suffix = ' '.join(suffix_parts) or f'Variant {idx}'
-        expanded.append({
-            **base_entry,
-            'name': clean_title(f'{FALLBACK_STREAM_NAME} ({suffix})'),
-            'url': var['url'],
-        })
-    return expanded
+    }]
 
 
 def main():
@@ -1062,13 +1150,18 @@ def main():
     publish_unverified = env_bool('PUBLISH_UNVERIFIED_ON_EMPTY', PUBLISH_UNVERIFIED_ON_EMPTY)
     fail_on_empty = env_bool('FAIL_ON_EMPTY_PLAYABLE', FAIL_ON_EMPTY)
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         if SCRAPE_MERGE_BASES:
             pages, candidates, unsupported, errors, attempts = discover_merged_bases(pool=pool)
         elif SCRAPE_ALL_BASES:
             pages, candidates, unsupported, errors, attempts = discover_base_only(BASE, pool=pool)
         else:
             pages, candidates, unsupported, errors, attempts = select_roxie(pool=pool)
+
+    if (FORCE_PW or not candidates) and pages and HAS_PLAYWRIGHT:
+        extra = resolve_missing_with_playwright(pages, {}, BASE)
+        for url, items in extra.items():
+            candidates.setdefault(url, []).extend(items)
 
     flat_entries = [item for items in candidates.values() for item in items]
     flat_entries = filter_active_entries(flat_entries)
@@ -1088,12 +1181,8 @@ def main():
             raise RuntimeError(runtime_err)
 
     raw_probes = verify_candidates(flat_entries) if flat_entries else {}
-    if isinstance(raw_probes, dict) and 'by_pair' in raw_probes:
-        by_pair = raw_probes.get('by_pair') or {}
-        by_url = raw_probes.get('by_url') or {}
-    else:
-        by_pair = {}
-        by_url = raw_probes if isinstance(raw_probes, dict) else {}
+    by_pair = raw_probes.get('by_pair') or {} if isinstance(raw_probes, dict) else {}
+    by_url = raw_probes.get('by_url') or {} if isinstance(raw_probes, dict) else {}
 
     entries = []
     for entry in flat_entries:
@@ -1162,8 +1251,7 @@ def main():
         'unsupported_pages': unsupported,
         'errors': errors,
     }
-    Path(report_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(report_path).write_text(json.dumps(report, indent=2), encoding='utf-8')
+    _atomic_write_text(report_path, json.dumps(report, indent=2))
 
     if flat_entries and not published_entries and fail_on_empty and not publish_unverified and not is_partial_discovery:
         raise SystemExit(1)
