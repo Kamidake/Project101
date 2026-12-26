@@ -16,7 +16,12 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
-from bs4 import BeautifulSoup
+try:
+    from bs4 import BeautifulSoup
+    HAS_BS4 = True
+except ImportError:
+    BeautifulSoup = None
+    HAS_BS4 = False
 
 from epg import EPG_URL, build_xmltv, resolve_tvg_id
 from metadata import (
@@ -402,7 +407,151 @@ def _is_hidden_node(el):
     return False
 
 
+class _EventsTableParser(HTMLParser):
+    def __init__(self, target_url, slug, default_logo, label):
+        super().__init__(convert_charrefs=True)
+        self.target_url = target_url
+        self.slug = slug
+        self.default_logo = default_logo
+        self.label = label
+        self.events = []
+        self.seen = set()
+
+        self.table_stack = []
+        self.in_row = False
+        self.row_hidden = False
+        self.row_cells = []
+        self.cur_cell = None
+
+    @staticmethod
+    def _is_hidden_attrs(attrs_dict):
+        if 'hidden' in attrs_dict:
+            return True
+        style = str(attrs_dict.get('style') or '').lower()
+        if re.search(r'(?:display\s*:\s*none|visibility\s*:\s*hidden)', style):
+            return True
+        classes = str(attrs_dict.get('class') or '').lower().split()
+        return any(c in ('d-none', 'hidden') for c in classes)
+
+    def handle_starttag(self, tag, attrs):
+        attrs_dict = dict(attrs)
+        hidden = self._is_hidden_attrs(attrs_dict)
+
+        if tag == 'table':
+            classes = set(str(attrs_dict.get('class') or '').lower().split())
+            matched = (attrs_dict.get('id') == 'eventsTable') or ('schedule-table' in classes)
+            parent_hidden = self.table_stack[-1][1] if self.table_stack else False
+            self.table_stack.append((matched, parent_hidden or hidden))
+            return
+
+        if not self.table_stack:
+            return
+        table_matched, table_hidden = self.table_stack[-1]
+        if not table_matched or table_hidden:
+            return
+
+        if tag == 'tr':
+            self.in_row = True
+            self.row_hidden = hidden
+            self.row_cells = []
+            self.cur_cell = None
+            return
+
+        if not self.in_row:
+            return
+
+        if tag in ('td', 'th'):
+            classes = set(str(attrs_dict.get('class') or '').lower().split())
+            self.cur_cell = {
+                'is_start_time': 'event-start-time' in classes,
+                'hidden': hidden,
+                'text': [],
+                'href': '',
+                'img': '',
+            }
+            return
+
+        if self.cur_cell is None:
+            return
+
+        if hidden:
+            self.cur_cell['hidden'] = True
+        if tag == 'a' and not self.cur_cell['href']:
+            self.cur_cell['href'] = str(attrs_dict.get('href') or '').strip()
+        elif tag == 'img' and not self.cur_cell['img'] and attrs_dict.get('src'):
+            self.cur_cell['img'] = str(attrs_dict.get('src')).strip()
+
+    def handle_data(self, data):
+        if self.in_row and self.cur_cell is not None:
+            self.cur_cell['text'].append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ('td', 'th') and self.in_row and self.cur_cell is not None:
+            self.row_cells.append(self.cur_cell)
+            self.cur_cell = None
+            return
+
+        if tag == 'tr' and self.in_row:
+            self._finalize_row()
+            self.in_row = False
+            self.row_cells = []
+            return
+
+        if tag == 'table' and self.table_stack:
+            self.table_stack.pop()
+
+    def _finalize_row(self):
+        if self.row_hidden or len(self.row_cells) < 2:
+            return
+        first_td = self.row_cells[0]
+        time_td = next((c for c in self.row_cells if c['is_start_time']), None)
+        if not time_td or first_td['hidden'] or time_td['hidden']:
+            return
+
+        title = re.sub(r'\s+', ' ', ''.join(first_td['text'])).strip()
+        raw_href = first_td['href']
+        if not title or not raw_href or raw_href == '#' or raw_href.lower().startswith('javascript:'):
+            return
+        if re.match(r'^(?:no\s+events|tbd|coming\s+soon|test)', title, re.IGNORECASE):
+            return
+
+        start_dt = parse_roxie_time(' '.join(''.join(time_td['text']).split()))
+        if start_dt is None:
+            return
+
+        href = urljoin(self.target_url, raw_href)
+        dedup_key = f'{title.lower()}|{int(start_dt.timestamp())}'
+        if dedup_key in self.seen:
+            return
+        self.seen.add(dedup_key)
+
+        img_src = next((c['img'] for c in self.row_cells if c['img']), '')
+        row_logo = urljoin(self.target_url, img_src) if img_src else self.default_logo
+        self.events.append({
+            'title': title,
+            'url': href,
+            'start_utc': start_dt.isoformat(),
+            'end_utc': (start_dt + dt.timedelta(hours=DEFAULT_EVENT_HOURS)).isoformat(),
+            'cat': self.label,
+            'slug': self.slug,
+            'logo': row_logo,
+        })
+
+
+def _parse_events_stdlib(html_body, target_url, slug, label):
+    logo = CATEGORY_LOGOS.get(slug.lower(), CATEGORY_LOGOS['default'])
+    parser = _EventsTableParser(target_url, slug, logo, label)
+    try:
+        parser.feed(html_body or '')
+        parser.close()
+    except Exception:
+        return []
+    return parser.events
+
+
 def parse_events_from_html(html_body, target_url, slug, label):
+    if not HAS_BS4 or BeautifulSoup is None:
+        return _parse_events_stdlib(html_body, target_url, slug, label)
     logo = CATEGORY_LOGOS.get(slug.lower(), CATEGORY_LOGOS['default'])
     soup = BeautifulSoup(html_body or '', 'html.parser')
     tables = soup.select('table#eventsTable, table.schedule-table')
@@ -508,7 +657,6 @@ def load_domains(url, referer, ttl_seconds=900):
 
 
 def extract_sources_detailed(text, page, domain_loader=load_domains):
-    """Extract HLS and ClearKey-backed DASH sources, matching roxie_scraper.py behavior."""
     searchable = decode_embedded_strings(html.unescape(text or '').replace(r'\/', '/'))
     page_keys = extract_clearkeys(searchable)
     results = []
@@ -524,7 +672,6 @@ def extract_sources_detailed(text, page, domain_loader=load_domains):
         seen.add(clean_url)
         results.append({'type': src_type, 'url': clean_url, 'keys': norm_keys})
 
-    # 1) DASH (.mpd) only with ClearKeys
     for u in re.findall(r'https?://[^\s"\'<>]+\.mpd(?:\?[^\s"\'<>]*)?', searchable, re.IGNORECASE):
         add_src('dash', u, page_keys)
     for u in re.findall(
@@ -534,7 +681,6 @@ def extract_sources_detailed(text, page, domain_loader=load_domains):
     ):
         add_src('dash', urljoin(page, u), page_keys)
 
-    # 2) Direct HLS (.m3u8)
     for u in re.findall(r'https?://[^\s\'"<>`]+\.m3u8(?:\?[^\s\'"<>`]*)?', searchable, re.IGNORECASE):
         add_src('hls', u)
     for u in re.findall(
@@ -544,7 +690,6 @@ def extract_sources_detailed(text, page, domain_loader=load_domains):
     ):
         add_src('hls', urljoin(page, u))
 
-    # 3) getRandomStream('path', 'sub')
     calls = re.findall(
         r'getRandomStream\(\s*[\'"]([^\'"]+)[\'"]\s*(?:,\s*[\'"]([^\'"]*)[\'"])?\s*\)',
         searchable,
@@ -555,7 +700,8 @@ def extract_sources_detailed(text, page, domain_loader=load_domains):
         domains = []
         origin = _origin_from_referer(page) or page
         domain_files = set(re.findall(r'fetch\(\s*[\'"]([^\'"]+\.txt)[\'"]', searchable))
-        domain_files.add('domainsz77.txt')
+        if not domain_files:
+            domain_files.add('domainsz77.txt')
         for name in sorted(domain_files):
             body = domain_loader(urljoin(page, name), origin)
             for line in body.splitlines():
@@ -565,9 +711,10 @@ def extract_sources_detailed(text, page, domain_loader=load_domains):
         unique_domains = list(dict.fromkeys(domains))
         if unique_domains:
             for stream_path, subdomain in calls:
-                sub = (subdomain or (default_sub.group(1) if default_sub else 'admin')).strip()
+                sub = (subdomain or (default_sub.group(1) if default_sub else 'admin2')).strip()
                 pool_domains = list(unique_domains)
-                random.shuffle(pool_domains)
+                if len(pool_domains) > 1:
+                    random.shuffle(pool_domains)
                 for domain in pool_domains[:8]:
                     add_src('hls', f'https://{sub}.{domain}/{stream_path.lstrip("/")}')
 
@@ -576,6 +723,29 @@ def extract_sources_detailed(text, page, domain_loader=load_domains):
 
 def extract_sources(text, page, domain_loader=load_domains):
     return sorted({item['url'] for item in extract_sources_detailed(text, page, domain_loader=domain_loader)})
+
+
+def live_media(url, referer, depth=0):
+    if depth > 3:
+        return False
+    text = fetch(url, referer)
+    if not text.lstrip('\ufeff').startswith('#EXTM3U') or '#EXT-X-ENDLIST' in text:
+        return False
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if any(line.startswith('#EXT-X-STREAM-INF:') for line in lines):
+        variants = [line for line in lines if not line.startswith('#')]
+        return any(live_media(urljoin(url, variant), referer, depth + 1) for variant in variants[:3])
+    segments = [line for line in lines if not line.startswith('#')]
+    if not segments or '#EXTINF:' not in text:
+        return False
+    segment = urljoin(url, segments[-1])
+    response = urlopen(Request(segment, headers={'User-Agent': UA, 'Referer': referer, 'Range': 'bytes=0-1023'}), timeout=TIMEOUT)
+    try:
+        return bool(response.read(1024))
+    finally:
+        close_fn = getattr(response, 'close', None)
+        if callable(close_fn):
+            close_fn()
 
 
 class Links(HTMLParser):
@@ -644,8 +814,13 @@ def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0, default_re
     if origin:
         headers['Origin'] = origin
     try:
-        with urlopen(Request(url, headers=headers), timeout=timeout) as response:
+        response = urlopen(Request(url, headers=headers), timeout=timeout)
+        try:
             manifest = response.read(200_000).decode('utf-8', errors='replace').lstrip('\ufeff').strip()
+        finally:
+            close_fn = getattr(response, 'close', None)
+            if callable(close_fn):
+                close_fn()
     except HTTPError as exc:
         return 'unverified', f'http_{exc.code}'
     except Exception as exc:
@@ -692,8 +867,13 @@ def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0, default_re
     if segment.scheme not in ('https', 'http') or not segment.hostname or segment.username:
         return 'reachable', 'invalid_segment_url'
     try:
-        with urlopen(Request(segment_url, headers={**headers, 'Range': 'bytes=0-2047'}), timeout=timeout) as response:
+        response = urlopen(Request(segment_url, headers={**headers, 'Range': 'bytes=0-2047'}), timeout=timeout)
+        try:
             chunk = response.read(2048)
+        finally:
+            close_fn = getattr(response, 'close', None)
+            if callable(close_fn):
+                close_fn()
         if chunk and '#EXT-X-KEY:' in manifest:
             return 'verified', 'encrypted_segment'
         ts = len(chunk) >= 376 and chunk[0] == 0x47 and chunk[188] == 0x47
@@ -893,7 +1073,6 @@ def scrape_category_pages(base, pool):
             labels.setdefault(ev_url, ev['title'])
             pages.setdefault(ev_url, '')
 
-    # Fetch event detail pages and subplayers in bounded batches
     pending_events = [u for u, body in pages.items() if body == '']
     for i in range(0, len(pending_events), 10):
         batch = pending_events[i:i + 10]
@@ -996,6 +1175,160 @@ def collect_roxie(pages, labels, base_url=None, now=None, grace_minutes=EVENT_GR
             candidates.pop(url, None)
 
     return candidates, unsupported, errors
+
+
+def extract_event_schedule(text):
+    if not text:
+        return None, None, 'none'
+    for match in re.finditer(
+        r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+        text,
+        flags=re.IGNORECASE | re.DOTALL,
+    ):
+        raw_json = html.unescape(match.group(1)).strip()
+        if not raw_json:
+            continue
+        try:
+            payload = json.loads(raw_json)
+        except Exception:
+            continue
+        stack = payload if isinstance(payload, list) else [payload]
+        while stack:
+            item = stack.pop()
+            if isinstance(item, list):
+                stack.extend(item)
+                continue
+            if not isinstance(item, dict):
+                continue
+            if '@graph' in item and isinstance(item['@graph'], list):
+                stack.extend(item['@graph'])
+            kind = str(item.get('@type') or '').lower()
+            if 'event' in kind or 'broadcast' in kind:
+                start = parse_event_datetime(item.get('startDate'))
+                if start:
+                    end = parse_event_datetime(item.get('endDate'))
+                    return start, end or (start + dt.timedelta(hours=DEFAULT_EVENT_HOURS)), 'jsonld'
+    for match in re.finditer(
+        r'<(?:time|span|div|p)[^>]*(?:datetime|data-start|data-event-time|data-time)=["\']([^"\']+)["\'][^>]*>',
+        text,
+        flags=re.IGNORECASE,
+    ):
+        start = parse_event_datetime(match.group(1))
+        if start:
+            return start, start + dt.timedelta(hours=DEFAULT_EVENT_HOURS), 'html_attr'
+    plain = ' '.join(re.sub(r'<[^>]+>', ' ', html.unescape(text)).split())
+    text_patterns = (
+        r'\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2},?\s+\d{4},?\s+\d{1,2}:\d{2}\s*(?:AM|PM)(?:\s+[A-Z]{2,5})?\b',
+        r'\b\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}(?::\d{2})?(?:\s*(?:Z|[+-]\d{2}:?\d{2}|[A-Z]{2,5}))?\b',
+    )
+    for pattern in text_patterns:
+        for match in re.finditer(pattern, plain, flags=re.IGNORECASE):
+            start = parse_event_datetime(match.group(0))
+            if start:
+                return start, start + dt.timedelta(hours=DEFAULT_EVENT_HOURS), 'text'
+    return None, None, 'none'
+
+
+class _TableScheduleParser(HTMLParser):
+    def __init__(self, page_url, base_url):
+        super().__init__()
+        self.page_url = page_url
+        self.base_url = base_url
+        self.headers = []
+        self.in_row = False
+        self.in_cell = False
+        self.cell_is_th = False
+        self.cell_index = -1
+        self.cells = []
+        self.row_links = []
+        self.current_href = None
+        self.schedules = {}
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'table':
+            self.headers = []
+        elif tag == 'tr':
+            self.in_row = True
+            self.cells = []
+            self.row_links = []
+            self.cell_index = -1
+        elif self.in_row and tag in ('td', 'th'):
+            self.in_cell = True
+            self.cell_is_th = (tag == 'th')
+            self.cell_index += 1
+            self.cells.append('')
+        elif self.in_row and tag == 'a' and attrs.get('href'):
+            self.current_href = attrs['href']
+
+    def handle_data(self, data):
+        if self.in_row and self.in_cell:
+            self.cells[-1] += data
+
+    def handle_endtag(self, tag):
+        if self.in_row and tag == 'a' and self.current_href:
+            resolved = _norm_url(self.current_href, self.base_url or self.page_url)
+            if resolved:
+                self.row_links.append(resolved)
+            self.current_href = None
+        elif self.in_row and tag in ('td', 'th'):
+            if self.cell_is_th:
+                cleaned_hdr = ' '.join(html.unescape(self.cells[-1]).split()).lower()
+                if len(self.headers) <= self.cell_index:
+                    self.headers.extend([''] * (self.cell_index + 1 - len(self.headers)))
+                self.headers[self.cell_index] = cleaned_hdr
+            self.in_cell = False
+            self.cell_is_th = False
+        elif self.in_row and tag == 'tr':
+            if self.cells and not any(h for h in self.headers) and all(c.strip() for c in self.cells):
+                candidate_headers = [' '.join(html.unescape(c).split()).lower() for c in self.cells]
+                if any('start' in h or 'countdown' in h or 'event' in h for h in candidate_headers):
+                    self.headers = candidate_headers
+                    self.in_row = False
+                    return
+            start_col = next(
+                (i for i, h in enumerate(self.headers) if 'start' in h or ('time' in h and 'countdown' not in h)),
+                None,
+            )
+            countdown_cols = {i for i, h in enumerate(self.headers) if 'countdown' in h}
+            start_dt = None
+            if start_col is not None and start_col < len(self.cells):
+                cleaned = ' '.join(html.unescape(self.cells[start_col]).split())
+                start_dt = parse_event_datetime(cleaned)
+            else:
+                for i, cell in enumerate(self.cells):
+                    if i in countdown_cols:
+                        continue
+                    cleaned = ' '.join(html.unescape(cell).split())
+                    if _is_countdown_text(cleaned):
+                        continue
+                    parsed = parse_event_datetime(cleaned)
+                    if parsed is not None:
+                        start_dt = parsed
+                        break
+            if start_dt is not None:
+                end_dt = start_dt + dt.timedelta(hours=DEFAULT_EVENT_HOURS)
+                for link in self.row_links:
+                    self.schedules.setdefault(link, (start_dt.isoformat(), end_dt.isoformat(), 'table'))
+            self.in_row = False
+            self.in_cell = False
+            self.cell_index = -1
+
+
+def extract_table_schedules(pages, base_url=None):
+    effective_base = base_url or BASE
+    schedules = {}
+    for page, text in sorted(pages.items()):
+        if not text or '<tr' not in text.lower():
+            continue
+        parser = _TableScheduleParser(page, effective_base)
+        try:
+            parser.feed(text)
+        except Exception:
+            continue
+        for url, sched in parser.schedules.items():
+            schedules.setdefault(url, sched)
+    return schedules
 
 
 def resolve_missing_with_playwright(pages, labels, base_url):
@@ -1158,8 +1491,13 @@ def main():
         else:
             pages, candidates, unsupported, errors, attempts = select_roxie(pool=pool)
 
+    page_labels = {}
+    for attempt in attempts:
+        if isinstance(attempt, dict) and isinstance(attempt.get('labels'), dict):
+            page_labels.update(attempt['labels'])
+
     if (FORCE_PW or not candidates) and pages and HAS_PLAYWRIGHT:
-        extra = resolve_missing_with_playwright(pages, {}, BASE)
+        extra = resolve_missing_with_playwright(pages, page_labels, BASE)
         for url, items in extra.items():
             candidates.setdefault(url, []).extend(items)
 
