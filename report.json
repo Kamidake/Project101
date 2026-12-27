@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-27T14:30:16.104132+00:00",
+  "generated_at": "2026-12-27T14:59:57.615020+00:00",
   "validation_mode": "lightweight_hls",
-  "base": "https://roxiestreams.info/",
+  "base": "https://roxiestreams.su/",
   "used_fallback_stream": false,
   "fallback_stream_url": "",
   "fallback_expanded_count": 0,
   "attempts": [
     {
-      "base": "https://roxiestreams.info/",
+      "base": "https://roxiestreams.su/",
       "pages": 1,
       "errors": [
         {
-          "page": "https://roxiestreams.info/",
+          "page": "https://roxiestreams.su/",
           "error": "HTTP Error 401: Unauthorized"
         },
         {
@@ -20,11 +20,11 @@
       ]
     },
     {
-      "base": "https://roxiestreams.su/",
+      "base": "https://roxiestreams.info/",
       "pages": 1,
       "errors": [
         {
-          "page": "https://roxiestreams.su/",
+          "page": "https://roxiestreams.info/",
           "error": "HTTP Error 401: Unauthorized"
         },
         {
@@ -74,7 +74,7 @@
   "unsupported_pages": [],
   "errors": [
     {
-      "page": "https://roxiestreams.info/",
+      "page": "https://roxiestreams.su/",
       "error": "HTTP Error 401: Unauthorized"
     },
     {
