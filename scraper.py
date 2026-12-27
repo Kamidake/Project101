@@ -1135,6 +1135,7 @@ def scrape_category_pages_playwright(base, labels=None):
         r'(doubleclick\.net|googlesyndication|google-analytics|googletagmanager|facebook\.net|adservice|amazon-adsystem|outbrain|taboola|\.(?:png|jpe?g|gif|svg|webp|woff2?|ttf))',
         re.IGNORECASE,
     )
+    auth_header = clean_opt(os.getenv('HTTP_AUTHORIZATION', ''))
 
     with sync_playwright() as p:
         browser = p.chromium.launch(
@@ -1145,6 +1146,7 @@ def scrape_category_pages_playwright(base, labels=None):
             user_agent=UA,
             viewport={'width': 1280, 'height': 720},
             ignore_https_errors=True,
+            extra_http_headers={'Authorization': auth_header} if auth_header else None,
         )
         context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
         context.route(
@@ -1488,13 +1490,18 @@ def resolve_missing_with_playwright(pages, labels, base_url):
     captured = {}
     intercepted = []
     seen_intercepted = set()
+    auth_header = clean_opt(os.getenv('HTTP_AUTHORIZATION', ''))
 
     with sync_playwright() as p:
         browser = p.chromium.launch(
             headless=True,
             args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-blink-features=AutomationControlled'],
         )
-        context = browser.new_context(user_agent=UA, ignore_https_errors=True)
+        context = browser.new_context(
+            user_agent=UA,
+            ignore_https_errors=True,
+            extra_http_headers={'Authorization': auth_header} if auth_header else None,
+        )
         context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
         page = context.new_page()
         active_target = {'url': base_url}
