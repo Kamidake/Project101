@@ -120,6 +120,8 @@ SCRAPE_ALL_BASES = env_bool('SCRAPE_ALL_BASES', False)
 SCRAPE_MERGE_BASES = env_bool('SCRAPE_MERGE_BASES', False)
 PROBE_ALL_UAS = env_bool('PROBE_ALL_UAS', True)
 MAX_UA_PROBES = env_int('MAX_UA_PROBES', 14, minimum=1)
+PLAYWRIGHT_MAX_TARGETS = env_int('PLAYWRIGHT_MAX_TARGETS', 30, minimum=1)
+KEEP_UNKEYED_DASH = env_bool('KEEP_UNKEYED_DASH', False)
 DEFAULT_EVENT_TZ = os.getenv('EVENT_DEFAULT_TZ', 'Asia/Manila').strip() or 'Asia/Manila'
 DEFAULT_EVENT_HOURS = env_int('EVENT_DEFAULT_DURATION_HOURS', 3, minimum=1)
 EVENT_GRACE_MINUTES = env_int('EVENT_EXPIRED_GRACE_MINUTES', 60, minimum=0)
@@ -170,6 +172,11 @@ _HOST_UA_LOCK = threading.Lock()
 _DOMAIN_CACHE = {}
 _DOMAIN_CACHE_LOCK = threading.Lock()
 _LAST_ACTIVE_BASE = BASE
+_LAST_DIAGNOSTICS = {
+    'dropped_expired_entries': 0,
+    'dropped_unkeyed_dash': 0,
+    'intercepted_playwright_streams': 0,
+}
 
 
 def candidate_bases():
@@ -608,14 +615,22 @@ def _origin_from_referer(referer):
 
 def fetch(url, referer=None, base_url=None):
     default_ref = clean_opt(referer) or (base_url or BASE)
-    for attempt in range(2):
-        try:
-            with urlopen(Request(url, headers={'User-Agent': UA, 'Referer': default_ref}), timeout=TIMEOUT) as response:
-                return response.read(2_000_000).decode('utf-8', errors='replace')
-        except Exception:
-            if attempt:
-                raise
-            time.sleep(0.5)
+    uas = (UA, DEFAULT_UA) if UA != DEFAULT_UA else (UA,)
+    last_exc = None
+    for candidate_ua in uas:
+        for attempt in range(2):
+            try:
+                with urlopen(
+                    Request(url, headers={'User-Agent': candidate_ua, 'Referer': default_ref}),
+                    timeout=TIMEOUT,
+                ) as response:
+                    return response.read(2_000_000).decode('utf-8', errors='replace')
+            except Exception as exc:
+                last_exc = exc
+                if attempt == 0:
+                    time.sleep(0.5)
+    if last_exc is not None:
+        raise last_exc
 
 
 def fetch_m3u8(url, referer=None, user_agent=None):
@@ -667,7 +682,8 @@ def extract_sources_detailed(text, page, domain_loader=load_domains):
         if not clean_url or clean_url in seen:
             return
         norm_keys = dict(keys or {})
-        if src_type == 'dash' and not norm_keys:
+        if src_type == 'dash' and not norm_keys and not KEEP_UNKEYED_DASH:
+            _LAST_DIAGNOSTICS['dropped_unkeyed_dash'] += 1
             return
         seen.add(clean_url)
         results.append({'type': src_type, 'url': clean_url, 'keys': norm_keys})
@@ -942,7 +958,7 @@ def inspect_hls_scan_uas(url, referer, timeout=6):
 def verify_candidates(entries):
     pairs = {}
     for entry in entries:
-        if entry.get('stream_type') == 'dash' and not entry.get('clearkeys'):
+        if entry.get('stream_type') == 'dash' and not entry.get('clearkeys') and not KEEP_UNKEYED_DASH:
             continue
         ref = clean_opt(entry.get('page') or extract_referrer(entry))
         pairs.setdefault((entry['url'], ref), (entry['url'], ref))
@@ -1168,7 +1184,9 @@ def collect_roxie(pages, labels, base_url=None, now=None, grace_minutes=EVENT_GR
             errors.append({'page': page, 'error': str(exc)})
 
     for url in list(candidates.keys()):
+        before_count = len(candidates[url])
         active = filter_active_entries(candidates[url], now=now, grace_minutes=grace_minutes)
+        _LAST_DIAGNOSTICS['dropped_expired_entries'] += max(0, before_count - len(active))
         if active:
             candidates[url] = active
         else:
@@ -1337,11 +1355,14 @@ def resolve_missing_with_playwright(pages, labels, base_url):
     targets = [
         url for url, body in pages.items()
         if not body or not extract_sources_detailed(body, url)
-    ][:20]
+    ][:PLAYWRIGHT_MAX_TARGETS]
     if not targets:
         return {}
 
     captured = {}
+    intercepted = []
+    seen_intercepted = set()
+
     with sync_playwright() as p:
         browser = p.chromium.launch(
             headless=True,
@@ -1349,15 +1370,33 @@ def resolve_missing_with_playwright(pages, labels, base_url):
         )
         context = browser.new_context(user_agent=UA, ignore_https_errors=True)
         page = context.new_page()
+        active_target = {'url': base_url}
+
+        def on_response(resp):
+            u = resp.url
+            if re.search(r'\.(?:m3u8|mpd)(?:\?|$)', u, re.IGNORECASE):
+                ref = resp.request.headers.get('referer') or active_target['url']
+                key = (u, ref)
+                if key not in seen_intercepted:
+                    seen_intercepted.add(key)
+                    intercepted.append({
+                        'page': ref,
+                        'url': u,
+                        'stream_type': 'dash' if '.mpd' in u.lower() else 'hls',
+                    })
+
+        page.on('response', on_response)
+
         for url in targets:
+            active_target['url'] = url
             try:
                 page.goto(url, wait_until='domcontentloaded', timeout=15000)
-                page.wait_for_timeout(900)
+                page.wait_for_timeout(1200)
                 btns = page.locator("[onclick*='playIframePlayer']")
                 for i in range(min(btns.count(), 5)):
                     try:
                         btns.nth(i).click(timeout=1200)
-                        page.wait_for_timeout(600)
+                        page.wait_for_timeout(800)
                     except Exception:
                         continue
                 chunks = [page.content()]
@@ -1373,6 +1412,28 @@ def resolve_missing_with_playwright(pages, labels, base_url):
         browser.close()
 
     extra_candidates, _, _ = collect_roxie(captured, labels, base_url=base_url)
+
+    for item in intercepted:
+        src_url = item['url']
+        ref = item['page']
+        page_keys = extract_clearkeys(captured.get(ref, ''))
+        if item['stream_type'] == 'dash' and not page_keys and not KEEP_UNKEYED_DASH:
+            _LAST_DIAGNOSTICS['dropped_unkeyed_dash'] += 1
+            continue
+        _LAST_DIAGNOSTICS['intercepted_playwright_streams'] += 1
+        extra_candidates.setdefault(src_url, []).append({
+            'name': clean_title(labels.get(ref) or urlsplit(ref).path.strip('/')),
+            'group': roxie_group(ref),
+            'provider': 'RoxieStreams',
+            'page': ref,
+            'url': src_url,
+            'stream_type': item['stream_type'],
+            'clearkeys': page_keys,
+            'start_utc': None,
+            'end_utc': None,
+            'schedule_source': 'playwright_network',
+        })
+
     return extra_candidates
 
 
@@ -1397,6 +1458,7 @@ def discover_base_only(base, pool=None):
         'base': base,
         'pages': len(pages),
         'candidates': len(candidates),
+        'labels': dict(labels),
         'errors': errors.copy(),
     }]
     return pages, candidates, unsupported, errors, attempts
@@ -1406,6 +1468,7 @@ def discover_merged_bases(pool=None):
     global BASE, _LAST_ACTIVE_BASE
     merged_pages, merged_candidates, merged_unsupported, merged_errors, attempts = {}, {}, [], [], []
     for base in candidate_bases():
+        labels = {}
         try:
             pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
             candidates, unsupported, source_errors = collect_roxie(pages, labels, base_url=base)
@@ -1421,6 +1484,7 @@ def discover_merged_bases(pool=None):
             'base': base,
             'pages': len(pages),
             'candidates': len(candidates),
+            'labels': dict(labels),
             'errors': errors.copy(),
         })
         if candidates and _LAST_ACTIVE_BASE == BASE:
@@ -1434,6 +1498,7 @@ def select_roxie(pool=None):
     best = None
     pages, candidates, unsupported, errors = {}, {}, [], []
     for base in candidate_bases():
+        labels = {}
         try:
             pages, labels, errors = _run_pool_task(pool, discover_roxie, base)
             candidates, unsupported, source_errors = collect_roxie(pages, labels, base_url=base)
@@ -1442,7 +1507,12 @@ def select_roxie(pool=None):
                 errors.append({'error': 'No HLS sources discovered'})
         except Exception as exc:
             pages, candidates, unsupported, errors = {}, {}, [], [{'error': str(exc)}]
-        attempts.append({'base': base, 'pages': len(pages), 'errors': errors.copy()})
+        attempts.append({
+            'base': base,
+            'pages': len(pages),
+            'labels': dict(labels),
+            'errors': errors.copy(),
+        })
         if candidates:
             BASE = base
             _LAST_ACTIVE_BASE = base
@@ -1476,6 +1546,10 @@ def build_fallback_entries(base_url=None):
 
 def main():
     clear_domain_cache()
+    _LAST_DIAGNOSTICS['dropped_expired_entries'] = 0
+    _LAST_DIAGNOSTICS['dropped_unkeyed_dash'] = 0
+    _LAST_DIAGNOSTICS['intercepted_playwright_streams'] = 0
+
     playlist_path = os.getenv('PLAYLIST_PATH', 'playlist.m3u')
     epg_path = os.getenv('EPG_PATH', 'epg.xml')
     report_path = os.getenv('REPORT_PATH', 'report.json')
@@ -1502,7 +1576,9 @@ def main():
             candidates.setdefault(url, []).extend(items)
 
     flat_entries = [item for items in candidates.values() for item in items]
+    before_filter = len(flat_entries)
     flat_entries = filter_active_entries(flat_entries)
+    _LAST_DIAGNOSTICS['dropped_expired_entries'] += max(0, before_filter - len(flat_entries))
 
     used_fallback = False
     fallback_entries = []
@@ -1571,6 +1647,11 @@ def main():
         except Exception as exc:
             errors.append({'epg': epg_path, 'error': str(exc)})
 
+    report_attempts = [
+        {k: v for k, v in a.items() if k != 'labels'} if isinstance(a, dict) else a
+        for a in attempts
+    ]
+
     report = {
         'generated_at': dt.datetime.now(dt.timezone.utc).isoformat(),
         'validation_mode': os.getenv('VALIDATION_MODE', 'lightweight_hls'),
@@ -1578,7 +1659,7 @@ def main():
         'used_fallback_stream': used_fallback,
         'fallback_stream_url': clean_opt(FALLBACK_STREAM_URL) if used_fallback else '',
         'fallback_expanded_count': len(fallback_entries) if used_fallback else 0,
-        'attempts': attempts,
+        'attempts': report_attempts,
         'pages_crawled': len(pages),
         'candidate_urls': len(candidates),
         'total_entries': len(entries),
@@ -1586,6 +1667,7 @@ def main():
         'published_entries': len(published_entries),
         'verified_urls': len({e['url'] for e in entries if e.get('stream_status') == 'verified'}),
         'reachable_urls': len({e['url'] for e in entries if e.get('stream_status') in ('verified', 'reachable')}),
+        'diagnostics': dict(_LAST_DIAGNOSTICS),
         'unsupported_pages': unsupported,
         'errors': errors,
     }
