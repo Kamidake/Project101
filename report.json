@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T14:00:40.687367+00:00",
+  "generated_at": "2026-12-27T14:30:16.104132+00:00",
   "validation_mode": "lightweight_hls",
   "base": "https://roxiestreams.info/",
   "used_fallback_stream": false,
@@ -66,6 +66,11 @@
   "published_entries": 0,
   "verified_urls": 0,
   "reachable_urls": 0,
+  "diagnostics": {
+    "dropped_expired_entries": 0,
+    "dropped_unkeyed_dash": 0,
+    "intercepted_playwright_streams": 0
+  },
   "unsupported_pages": [],
   "errors": [
     {
