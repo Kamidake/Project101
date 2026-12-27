@@ -1,4 +1,93 @@
-- name: Run scraper
+name: Scrape Streams
+
+on:
+  workflow_dispatch:
+    inputs:
+      force_pw:
+        description: 'Force Playwright fallback (true/false)'
+        required: false
+        default: 'true'
+      publish_unverified:
+        description: 'Publish unverified entries when playable is 0 (true/false)'
+        required: false
+        default: 'true'
+      drop_expired:
+        description: 'Drop expired events (true/false)'
+        required: false
+        default: 'false'
+      use_requests:
+        description: 'Try requests before Playwright on category pages (true/false)'
+        required: false
+        default: 'false'
+      keep_unkeyed_dash:
+        description: 'Keep keyless MPD entries in verification/queue (true/false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install beautifulsoup4 playwright requests
+          python -m playwright install --with-deps chromium
+
+      - name: Probe mirrors for 401 headers and body
+        run: |
+          python - <<'EOF'
+          import os, urllib.request
+
+          bases = [
+              u.strip().rstrip('/') + '/'
+              for u in os.getenv(
+                  'ROXIE_MIRRORS',
+                  'https://roxiestreams.su,https://roxiestreams.info,https://roxiestreams.biz,https://roxiestreams.cc',
+              ).split(',')
+              if u.strip()
+          ]
+          cookie = os.getenv('HTTP_COOKIE', '').strip()
+          auth = os.getenv('HTTP_AUTHORIZATION', '').strip()
+
+          for base in bases:
+              headers = {
+                  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                  'Referer': base,
+              }
+              if cookie:
+                  headers['Cookie'] = cookie
+              if auth:
+                  headers['Authorization'] = auth
+              req = urllib.request.Request(base, headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=12) as r:
+                      print(f'OK {base} -> {r.status} headers={dict(r.headers)}')
+              except Exception as e:
+                  print(f'ERR {base} -> {e}')
+                  if hasattr(e, 'headers') and e.headers:
+                      print('  HEADERS:', dict(e.headers))
+                  if hasattr(e, 'read'):
+                      body = e.read(400).decode('utf-8', 'replace')
+                      print('  BODY:', body.replace('\n', ' '))
+          EOF
+        env:
+          HTTP_COOKIE: ${{ secrets.HTTP_COOKIE }}
+          HTTP_AUTHORIZATION: ${{ secrets.HTTP_AUTHORIZATION }}
+
+      - name: Run scraper
         env:
           ROXIE_BASE: 'https://roxiestreams.su'
           ROXIE_MIRRORS: 'https://roxiestreams.su,https://roxiestreams.info,https://roxiestreams.biz,https://roxiestreams.cc'
@@ -18,3 +107,24 @@
           HTTP_AUTHORIZATION: ${{ secrets.HTTP_AUTHORIZATION }}
         run: |
           python scraper.py
+
+      - name: Print report summary
+        if: always()
+        run: |
+          if [ -f report.json ]; then
+            cat report.json
+          else
+            echo "report.json not generated"
+          fi
+
+      - name: Upload outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scraper-outputs
+          path: |
+            report.json
+            playlist.m3u
+            epg.xml
+            mpd_needs_keys.json
+          if-no-files-found: ignore
