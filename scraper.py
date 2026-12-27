@@ -39,14 +39,14 @@ try:
 except ImportError:
     HAS_PLAYWRIGHT = False
 
-BASE = os.getenv('SOURCE_URL', os.getenv('ROXIE_BASE', 'https://roxiestreams.info/')).rstrip('/') + '/'
+BASE = os.getenv('SOURCE_URL', os.getenv('ROXIE_BASE', 'https://roxiestreams.su/')).rstrip('/') + '/'
 BACKUPS = tuple(
     x.rstrip('/') + '/'
     for x in os.getenv(
         'ROXIE_BACKUP_URLS',
         os.getenv(
             'ROXIE_MIRRORS',
-            'https://roxiestreams.info,https://roxiestreams.su,https://roxiestreams.biz,https://roxiestreams.cc',
+            'https://roxiestreams.su,https://roxiestreams.info,https://roxiestreams.biz,https://roxiestreams.cc',
         ),
     ).split(',')
     if x.strip()
@@ -55,7 +55,7 @@ ROXIE_HOSTS = {
     (urlsplit(u).hostname or '').lower()
     for u in (BASE, *BACKUPS)
     if urlsplit(u).hostname
-} or {'roxiestreams.info', 'roxiestreams.biz', 'roxiestreams.su', 'roxiestreams.cc'}
+} or {'roxiestreams.su', 'roxiestreams.info', 'roxiestreams.biz', 'roxiestreams.cc'}
 
 DEFAULT_UA = (
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
@@ -116,6 +116,8 @@ def clean_opt(value):
 FAIL_ON_EMPTY = env_bool('FAIL_ON_EMPTY_PLAYABLE', True)
 PUBLISH_UNVERIFIED_ON_EMPTY = env_bool('PUBLISH_UNVERIFIED_ON_EMPTY', False)
 WRITE_BLANK_ON_EMPTY = env_bool('WRITE_BLANK_ON_EMPTY', False)
+PRESERVE_PLAYLIST_ON_EMPTY = env_bool('PRESERVE_PLAYLIST_ON_EMPTY', True)
+USE_REQUESTS = env_bool('USE_REQUESTS', False)
 SCRAPE_ALL_BASES = env_bool('SCRAPE_ALL_BASES', False)
 SCRAPE_MERGE_BASES = env_bool('SCRAPE_MERGE_BASES', False)
 PROBE_ALL_UAS = env_bool('PROBE_ALL_UAS', True)
@@ -151,7 +153,7 @@ TZ_ALIASES = {
     'CEST': ZoneInfo('Europe/Berlin'),
 }
 
-UA = clean_opt(os.getenv('HTTP_USER_AGENT', DEFAULT_UA)) or DEFAULT_UA
+UA = clean_opt(os.getenv('HTTP_USER_AGENT', os.getenv('USER_AGENT', DEFAULT_UA))) or DEFAULT_UA
 
 UA_CANDIDATES = (
     UA,
@@ -171,6 +173,9 @@ _HOST_UA_CACHE = {}
 _HOST_UA_LOCK = threading.Lock()
 _DOMAIN_CACHE = {}
 _DOMAIN_CACHE_LOCK = threading.Lock()
+_WARMED_ORIGINS = set()
+_PW_COOKIES = {}
+_PW_COOKIES_LOCK = threading.Lock()
 _LAST_ACTIVE_BASE = BASE
 _LAST_DIAGNOSTICS = {
     'dropped_expired_entries': 0,
@@ -188,6 +193,53 @@ def candidate_bases():
             seen.add(norm)
             out.append(norm)
     return out
+
+
+def _cookie_header_value():
+    env_cookie = clean_opt(os.getenv('HTTP_COOKIE', ''))
+    with _PW_COOKIES_LOCK:
+        pw_cookie = '; '.join(f'{k}={v}' for k, v in _PW_COOKIES.items() if k and v)
+    if env_cookie and pw_cookie:
+        return f'{env_cookie}; {pw_cookie}'
+    return env_cookie or pw_cookie
+
+
+def _build_request_headers(url, referer=None, user_agent=None, accept=None, include_origin=False):
+    parsed = urlsplit(url)
+    origin = f'{parsed.scheme}://{parsed.netloc}' if parsed.scheme and parsed.netloc else ''
+    ref = clean_opt(referer) or (f'{origin}/' if origin else BASE)
+    headers = {
+        'User-Agent': clean_opt(user_agent) or UA,
+        'Referer': ref,
+    }
+    if accept:
+        headers['Accept'] = accept
+    if include_origin and origin:
+        headers['Origin'] = origin
+    auth = clean_opt(os.getenv('HTTP_AUTHORIZATION', ''))
+    if auth:
+        headers['Authorization'] = auth
+    cookie = _cookie_header_value()
+    if cookie:
+        headers['Cookie'] = cookie
+    return headers
+
+
+def warm_origin(origin):
+    clean_origin = (origin or '').rstrip('/')
+    if not clean_origin or clean_origin in _WARMED_ORIGINS:
+        return
+    _WARMED_ORIGINS.add(clean_origin)
+    try:
+        headers = _build_request_headers(
+            clean_origin + '/',
+            referer=clean_origin + '/',
+            accept='text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        )
+        with urlopen(Request(clean_origin + '/', headers=headers), timeout=TIMEOUT) as resp:
+            resp.read(4096)
+    except Exception:
+        pass
 
 
 def _resolve_tz(name):
@@ -615,16 +667,27 @@ def _origin_from_referer(referer):
 
 def fetch(url, referer=None, base_url=None):
     default_ref = clean_opt(referer) or (base_url or BASE)
+    parsed = urlsplit(url)
+    origin = f'{parsed.scheme}://{parsed.netloc}' if parsed.scheme and parsed.netloc else ''
     uas = (UA, DEFAULT_UA) if UA != DEFAULT_UA else (UA,)
     last_exc = None
+    warmed = False
+
     for candidate_ua in uas:
+        headers = _build_request_headers(url, referer=default_ref, user_agent=candidate_ua)
         for attempt in range(2):
             try:
-                with urlopen(
-                    Request(url, headers={'User-Agent': candidate_ua, 'Referer': default_ref}),
-                    timeout=TIMEOUT,
-                ) as response:
+                with urlopen(Request(url, headers=headers), timeout=TIMEOUT) as response:
                     return response.read(2_000_000).decode('utf-8', errors='replace')
+            except HTTPError as exc:
+                last_exc = exc
+                if exc.code in (401, 403) and not warmed and origin:
+                    warmed = True
+                    warm_origin(origin)
+                    headers = _build_request_headers(url, referer=default_ref, user_agent=candidate_ua)
+                    continue
+                if attempt == 0:
+                    time.sleep(0.5)
             except Exception as exc:
                 last_exc = exc
                 if attempt == 0:
@@ -634,16 +697,13 @@ def fetch(url, referer=None, base_url=None):
 
 
 def fetch_m3u8(url, referer=None, user_agent=None):
-    parsed = urlsplit(url)
-    origin = f'{parsed.scheme}://{parsed.netloc}' if parsed.scheme and parsed.netloc else ''
-    ref = clean_opt(referer) or (f'{origin}/' if origin else BASE)
-    headers = {
-        'User-Agent': clean_opt(user_agent) or UA,
-        'Referer': ref,
-        'Accept': 'application/vnd.apple.mpegurl, application/x-mpegURL, */*',
-    }
-    if origin:
-        headers['Origin'] = origin
+    headers = _build_request_headers(
+        url,
+        referer=referer,
+        user_agent=user_agent,
+        accept='application/vnd.apple.mpegurl, application/x-mpegURL, */*',
+        include_origin=True,
+    )
     with urlopen(Request(url, headers=headers), timeout=TIMEOUT) as response:
         return response.read(500_000).decode('utf-8', errors='replace').lstrip('\ufeff')
 
@@ -755,7 +815,9 @@ def live_media(url, referer, depth=0):
     if not segments or '#EXTINF:' not in text:
         return False
     segment = urljoin(url, segments[-1])
-    response = urlopen(Request(segment, headers={'User-Agent': UA, 'Referer': referer, 'Range': 'bytes=0-1023'}), timeout=TIMEOUT)
+    headers = _build_request_headers(segment, referer=referer, user_agent=UA)
+    headers['Range'] = 'bytes=0-1023'
+    response = urlopen(Request(segment, headers=headers), timeout=TIMEOUT)
     try:
         return bool(response.read(1024))
     finally:
@@ -821,14 +883,13 @@ def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0, default_re
     if parsed.scheme not in ('https', 'http') or not parsed.hostname or parsed.username:
         return 'unverified', 'invalid_url'
     ref = clean_opt(referer) or clean_opt(default_referer) or BASE
-    headers = {
-        'User-Agent': user_agent,
-        'Referer': ref,
-        'Accept': 'application/vnd.apple.mpegurl, application/x-mpegURL, application/dash+xml, */*',
-    }
-    origin = _origin_from_referer(ref)
-    if origin:
-        headers['Origin'] = origin
+    headers = _build_request_headers(
+        url,
+        referer=ref,
+        user_agent=user_agent,
+        accept='application/vnd.apple.mpegurl, application/x-mpegURL, application/dash+xml, */*',
+        include_origin=True,
+    )
     try:
         response = urlopen(Request(url, headers=headers), timeout=timeout)
         try:
@@ -883,7 +944,8 @@ def inspect_hls_with_ua(url, referer, user_agent, timeout=6, depth=0, default_re
     if segment.scheme not in ('https', 'http') or not segment.hostname or segment.username:
         return 'reachable', 'invalid_segment_url'
     try:
-        response = urlopen(Request(segment_url, headers={**headers, 'Range': 'bytes=0-2047'}), timeout=timeout)
+        seg_headers = {**headers, 'Range': 'bytes=0-2047'}
+        response = urlopen(Request(segment_url, headers=seg_headers), timeout=timeout)
         try:
             chunk = response.read(2048)
         finally:
@@ -1063,31 +1125,95 @@ def write_xmltv(path, entries, catalog=None):
     _atomic_write_text(path, xml_content)
 
 
+def scrape_category_pages_playwright(base, labels=None):
+    pages, out_labels, errors = {}, dict(labels or {}), []
+    if not HAS_PLAYWRIGHT:
+        return pages, out_labels, [{'page': base, 'error': 'Playwright not installed'}]
+
+    clean_base = base.rstrip('/')
+    block_re = re.compile(
+        r'(doubleclick\.net|googlesyndication|google-analytics|googletagmanager|facebook\.net|adservice|amazon-adsystem|outbrain|taboola|\.(?:png|jpe?g|gif|svg|webp|woff2?|ttf))',
+        re.IGNORECASE,
+    )
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(
+            headless=True,
+            args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-blink-features=AutomationControlled'],
+        )
+        context = browser.new_context(
+            user_agent=UA,
+            viewport={'width': 1280, 'height': 720},
+            ignore_https_errors=True,
+        )
+        context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
+        context.route(
+            '**/*',
+            lambda route: route.abort() if block_re.search(route.request.url) else route.continue_(),
+        )
+        page = context.new_page()
+
+        for slug, label in CATEGORIES.items():
+            url = f'{clean_base}/{slug}'
+            try:
+                resp = page.goto(url, wait_until='domcontentloaded', timeout=25000)
+                page.wait_for_timeout(1500)
+                status = resp.status if resp else 0
+                if status not in (200, 304):
+                    errors.append({'page': url, 'error': f'HTTP Error {status}'})
+                    continue
+                body = page.content()
+                pages[url] = body
+                out_labels[url] = label
+                for ev in parse_events_from_html(body, url, slug, label):
+                    ev_url = ev['url']
+                    out_labels.setdefault(ev_url, ev['title'])
+                    pages.setdefault(ev_url, '')
+            except Exception as exc:
+                errors.append({'page': url, 'error': str(exc)})
+
+        for c in context.cookies():
+            if c.get('name') and c.get('value'):
+                with _PW_COOKIES_LOCK:
+                    _PW_COOKIES[c['name']] = c['value']
+
+        browser.close()
+
+    return pages, out_labels, errors
+
+
 def scrape_category_pages(base, pool):
     pages, labels, errors = {}, {}, []
     clean_base = base.rstrip('/')
 
-    def fetch_cat(slug, label):
-        url = f'{clean_base}/{slug}'
-        try:
-            text = fetch(url, clean_base + '/', clean_base + '/')
-            events = parse_events_from_html(text, url, slug, label)
-            return slug, label, url, text, events, None
-        except Exception as exc:
-            return slug, label, url, '', [], str(exc)
+    if USE_REQUESTS:
+        def fetch_cat(slug, label):
+            url = f'{clean_base}/{slug}'
+            try:
+                text = fetch(url, clean_base + '/', clean_base + '/')
+                events = parse_events_from_html(text, url, slug, label)
+                return slug, label, url, text, events, None
+            except Exception as exc:
+                return slug, label, url, '', [], str(exc)
 
-    futures = [pool.submit(fetch_cat, slug, label) for slug, label in CATEGORIES.items()]
-    for fut in concurrent.futures.as_completed(futures):
-        slug, label, url, text, events, err = fut.result()
-        if text:
-            pages[url] = text
-            labels[url] = label
-        if err:
-            errors.append({'page': url, 'error': err})
-        for ev in events:
-            ev_url = ev['url']
-            labels.setdefault(ev_url, ev['title'])
-            pages.setdefault(ev_url, '')
+        futures = [pool.submit(fetch_cat, slug, label) for slug, label in CATEGORIES.items()]
+        for fut in concurrent.futures.as_completed(futures):
+            slug, label, url, text, events, err = fut.result()
+            if text:
+                pages[url] = text
+                labels[url] = label
+            if err:
+                errors.append({'page': url, 'error': err})
+            for ev in events:
+                ev_url = ev['url']
+                labels.setdefault(ev_url, ev['title'])
+                pages.setdefault(ev_url, '')
+
+    if not pages and HAS_PLAYWRIGHT:
+        pw_pages, pw_labels, pw_errors = scrape_category_pages_playwright(base, labels=labels)
+        pages.update(pw_pages)
+        labels.update(pw_labels)
+        errors.extend(pw_errors)
 
     pending_events = [u for u, body in pages.items() if body == '']
     for i in range(0, len(pending_events), 10):
@@ -1366,9 +1492,10 @@ def resolve_missing_with_playwright(pages, labels, base_url):
     with sync_playwright() as p:
         browser = p.chromium.launch(
             headless=True,
-            args=['--no-sandbox', '--disable-setuid-sandbox', '--disable-blink-features=AutomationControlled'],
+            args=['--no-sandbox', '--disable-dev-shm-usage', '--disable-blink-features=AutomationControlled'],
         )
         context = browser.new_context(user_agent=UA, ignore_https_errors=True)
+        context.add_init_script("Object.defineProperty(navigator, 'webdriver', {get: () => undefined});")
         page = context.new_page()
         active_target = {'url': base_url}
 
@@ -1409,6 +1536,12 @@ def resolve_missing_with_playwright(pages, labels, base_url):
                 captured[url] = '\n'.join(chunks)
             except Exception:
                 continue
+
+        for c in context.cookies():
+            if c.get('name') and c.get('value'):
+                with _PW_COOKIES_LOCK:
+                    _PW_COOKIES[c['name']] = c['value']
+
         browser.close()
 
     extra_candidates, _, _ = collect_roxie(captured, labels, base_url=base_url)
@@ -1550,9 +1683,10 @@ def main():
     _LAST_DIAGNOSTICS['dropped_unkeyed_dash'] = 0
     _LAST_DIAGNOSTICS['intercepted_playwright_streams'] = 0
 
-    playlist_path = os.getenv('PLAYLIST_PATH', 'playlist.m3u')
-    epg_path = os.getenv('EPG_PATH', 'epg.xml')
+    playlist_path = os.getenv('PLAYLIST_PATH', os.getenv('OUTPUT_M3U', 'playlist.m3u'))
+    epg_path = os.getenv('EPG_PATH', os.getenv('OUTPUT_EPG', 'epg.xml'))
     report_path = os.getenv('REPORT_PATH', 'report.json')
+    mpd_queue_path = os.getenv('MPD_QUEUE_PATH', os.getenv('OUTPUT_MPD_QUEUE', 'mpd_needs_keys.json'))
 
     publish_unverified = env_bool('PUBLISH_UNVERIFIED_ON_EMPTY', PUBLISH_UNVERIFIED_ON_EMPTY)
     fail_on_empty = env_bool('FAIL_ON_EMPTY_PLAYABLE', FAIL_ON_EMPTY)
@@ -1588,6 +1722,8 @@ def main():
             flat_entries = filter_active_entries(fallback_entries)
             used_fallback = bool(flat_entries)
         if not flat_entries and fail_on_empty:
+            if PRESERVE_PLAYLIST_ON_EMPTY and Path(playlist_path).exists() and Path(playlist_path).stat().st_size > 32:
+                print(f'No streams discovered; keeping existing {playlist_path}', flush=True)
             runtime_err = next(
                 (err.get('error') for err in reversed(errors) if err.get('error')),
                 'No HLS sources discovered',
@@ -1640,12 +1776,25 @@ def main():
     elif WRITE_BLANK_ON_EMPTY:
         write_playlist(playlist_path, render([]))
         wrote_playlist = True
+    elif PRESERVE_PLAYLIST_ON_EMPTY and Path(playlist_path).exists() and Path(playlist_path).stat().st_size > 32:
+        print(f'Published entries empty; preserving existing {playlist_path}', flush=True)
 
     if wrote_playlist:
         try:
             write_xmltv(epg_path, published_entries, catalog=catalog_items)
         except Exception as exc:
             errors.append({'epg': epg_path, 'error': str(exc)})
+
+    mpd_queue = [
+        {
+            'title': e.get('name', ''),
+            'page': _entry_referrer(e),
+            'mpd': e.get('url', ''),
+        }
+        for e in flat_entries
+        if e.get('stream_type') == 'dash' and not e.get('clearkeys')
+    ]
+    _atomic_write_text(mpd_queue_path, json.dumps(mpd_queue, indent=2))
 
     report_attempts = [
         {k: v for k, v in a.items() if k != 'labels'} if isinstance(a, dict) else a
