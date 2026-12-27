@@ -15,6 +15,14 @@ on:
         description: 'Drop expired events (true/false)'
         required: false
         default: 'false'
+      use_requests:
+        description: 'Try requests before Playwright on category pages (true/false)'
+        required: false
+        default: 'false'
+      keep_unkeyed_dash:
+        description: 'Keep keyless MPD entries in verification/queue (true/false)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: read
@@ -35,7 +43,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          pip install beautifulsoup4 playwright
+          pip install beautifulsoup4 playwright requests
           python -m playwright install --with-deps chromium
 
       - name: Probe mirrors for 401 headers and body
@@ -47,7 +55,7 @@ jobs:
               u.strip().rstrip('/') + '/'
               for u in os.getenv(
                   'ROXIE_MIRRORS',
-                  'https://roxiestreams.info,https://roxiestreams.su,https://roxiestreams.biz,https://roxiestreams.cc',
+                  'https://roxiestreams.su,https://roxiestreams.info,https://roxiestreams.biz,https://roxiestreams.cc',
               ).split(',')
               if u.strip()
           ]
@@ -81,11 +89,20 @@ jobs:
 
       - name: Run scraper
         env:
+          ROXIE_BASE: 'https://roxiestreams.su'
+          ROXIE_MIRRORS: 'https://roxiestreams.su,https://roxiestreams.info,https://roxiestreams.biz,https://roxiestreams.cc'
+          USE_REQUESTS: ${{ inputs.use_requests }}
           FORCE_PW: ${{ inputs.force_pw }}
           PUBLISH_UNVERIFIED_ON_EMPTY: ${{ inputs.publish_unverified }}
           DROP_EXPIRED_EVENTS: ${{ inputs.drop_expired }}
+          KEEP_UNKEYED_DASH: ${{ inputs.keep_unkeyed_dash }}
           PLAYWRIGHT_MAX_TARGETS: '30'
-          WRITE_BLANK_ON_EMPTY: 'true'
+          PRESERVE_PLAYLIST_ON_EMPTY: 'true'
+          WRITE_BLANK_ON_EMPTY: 'false'
+          PLAYLIST_PATH: 'playlist.m3u'
+          EPG_PATH: 'epg.xml'
+          REPORT_PATH: 'report.json'
+          MPD_QUEUE_PATH: 'mpd_needs_keys.json'
           HTTP_COOKIE: ${{ secrets.HTTP_COOKIE }}
           HTTP_AUTHORIZATION: ${{ secrets.HTTP_AUTHORIZATION }}
         run: |
@@ -109,4 +126,5 @@ jobs:
             report.json
             playlist.m3u
             epg.xml
+            mpd_needs_keys.json
           if-no-files-found: ignore
